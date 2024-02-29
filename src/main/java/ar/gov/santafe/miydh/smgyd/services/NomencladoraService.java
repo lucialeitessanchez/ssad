@@ -1,7 +1,7 @@
 package ar.gov.santafe.miydh.smgyd.services;
 
-import ar.gov.santafe.miydh.smgyd.data.SampleAddress;
-import ar.gov.santafe.miydh.smgyd.data.SampleAddressRepository;
+import ar.gov.santafe.miydh.smgyd.data.SamplePerson;
+import ar.gov.santafe.miydh.smgyd.data.SamplePersonRepository;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -9,19 +9,19 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 @Service
-public class SampleAddressService {
+public class SamplePersonService {
 
-    private final SampleAddressRepository repository;
+    private final SamplePersonRepository repository;
 
-    public SampleAddressService(SampleAddressRepository repository) {
+    public SamplePersonService(SamplePersonRepository repository) {
         this.repository = repository;
     }
 
-    public Optional<SampleAddress> get(Long id) {
+    public Optional<SamplePerson> get(Long id) {
         return repository.findById(id);
     }
 
-    public SampleAddress update(SampleAddress entity) {
+    public SamplePerson update(SamplePerson entity) {
         return repository.save(entity);
     }
 
@@ -29,11 +29,11 @@ public class SampleAddressService {
         repository.deleteById(id);
     }
 
-    public Page<SampleAddress> list(Pageable pageable) {
+    public Page<SamplePerson> list(Pageable pageable) {
         return repository.findAll(pageable);
     }
 
-    public Page<SampleAddress> list(Pageable pageable, Specification<SampleAddress> filter) {
+    public Page<SamplePerson> list(Pageable pageable, Specification<SamplePerson> filter) {
         return repository.findAll(filter, pageable);
     }
 

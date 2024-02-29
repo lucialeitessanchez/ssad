@@ -1,6 +1,8 @@
 package ar.gov.santafe.miydh.smgyd.views.salud;
 
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
+import jakarta.annotation.security.RolesAllowed;
+
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.H5;
@@ -12,14 +14,13 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
 import java.util.ArrayList;
 import java.util.List;
 
 @PageTitle("Salud")
 @Route(value = "salud", layout = MainLayout.class)
-@AnonymousAllowed
+@RolesAllowed("USER")
 public class SaludView extends Composite<VerticalLayout> {
 
     public SaludView() {
