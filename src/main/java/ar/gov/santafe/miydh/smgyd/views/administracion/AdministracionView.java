@@ -1,18 +1,15 @@
 package ar.gov.santafe.miydh.smgyd.views.administracion;
 
-
+import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
 import ar.gov.santafe.miydh.smgyd.data.TipoNomecladora;
-
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import jakarta.annotation.security.RolesAllowed;
 import com.vaadin.flow.component.grid.Grid;
-
-import java.util.HashMap;
-
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.dependency.Uses;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.notification.NotificationVariant;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
@@ -21,9 +18,16 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.accordion.Accordion;
 import com.vaadin.flow.component.accordion.AccordionPanel;
-import java.util.Map;
+import org.springframework.beans.factory.annotation.Autowired;
 import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
 import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.Text;
+import com.vaadin.flow.component.ScrollOptions.Alignment;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.HashMap;
 
 @PageTitle("Administracion")
 @Route(value = "administracion", layout = MainLayout.class)
@@ -32,8 +36,11 @@ import com.vaadin.flow.component.notification.Notification;
 
 public class AdministracionView extends Composite<VerticalLayout> {
 
-     private Map<TipoNomecladora, Accordion> accordionMap = new HashMap<>();
-     private NomencladoraService nomencladoraService; //inyeccion de dependencia
+    private Map<TipoNomecladora, Accordion> accordionMap = new HashMap<>();
+    @Autowired
+    private NomencladoraService nomencladoraService; //inyeccion de dependencia
+    private VerticalLayout accordionLayout = new VerticalLayout();
+    private boolean accordionVisible = false;
 
     public AdministracionView() {
         getContent().getStyle().set("padding-left", "5em");
@@ -42,67 +49,83 @@ public class AdministracionView extends Composite<VerticalLayout> {
 
         // Crear el grid de TipoNomecladora
         Grid<TipoNomecladora> grid = new Grid<>();
+        grid.addColumn(TipoNomecladora::toString).setHeader("Tipo de Nomecladora");
 
-        // Configurar la columna del grid para mostrar los valores de la enumeración
-        grid.addColumn(TipoNomecladora::name).setHeader("Tipo de Nomecladora");
-     
         // Configurar el manejo del clic en la fila del grid
-         grid.addItemClickListener(event -> {
-            // Obtener el tipo de Nomecladora seleccionado
-            TipoNomecladora selectedTipo = event.getItem();
-            // Obtener el Accordion correspondiente al tipo de Nomecladora
-            Accordion accordionForItem = accordionMap.get(selectedTipo);
-            // Expandir el Accordion al hacer clic en la fila
-            if (accordionForItem != null) {
-                accordionForItem.setVisible(true);
+    grid.addItemClickListener(event -> {
+        // Obtener el tipo de Nomecladora seleccionado
+    TipoNomecladora selectedTipo = event.getItem();
+    // Obtener los tipos de Nomecladora existentes
+    List<Nomencladora> nomencladoras = nomencladoraService.obtenerPorTipo(selectedTipo.toString());
+        if (accordionVisible && event.getItem() == selectedTipo) {
+            // Si es así, ocultar el acordeón
+            accordionLayout.setVisible(false);
+            accordionVisible = false;
+        } else {
+    
+    // Crear un Accordion para mostrar los tipos existentes
+    Accordion accordion = new Accordion();
+    nomencladoras.forEach(nomencladora -> {
+        // Crear un panel para cada tipo existente
+        VerticalLayout panelContent = new VerticalLayout();
+        panelContent.add(new Text(nomencladora.getDescripcion())); 
 
-            }
+        // Agregar el botón de editar dentro del ítem del acordeón
+        Button editarButton = new Button("Editar");
+        editarButton.addClickListener(editEvent -> {
+            // Lógica para manejar la edición de la nomenclatura
         });
-       
-       
-        // Configurar la columna de botones y acordeón
+        panelContent.add(editarButton);
+
+        // Agregar el panel al Accordion
+        AccordionPanel panel = accordion.add(nomencladora.getDescripcion(), panelContent); // Añadir el panel al Accordion
+
+
+    });
+    // Limpiar y actualizar el contenido del VerticalLayout que contiene el Accordion
+    accordionLayout.removeAll();
+    accordionLayout.add(accordion);
+      // Hacer visible el acordeón
+      accordionLayout.setVisible(true);
+      // Actualizar el estado del acordeón
+      accordionVisible = true;
+        }
+});
+
+
+        // Configurar la columna de botones y acciones
         grid.addComponentColumn(item -> {
-            Button editarButton = new Button("Editar");
+            // Crear los botones y otros componentes necesarios
             Button nuevoButton = new Button("Nuevo");
             TextField descripcionField = new TextField("Descripción");
             descripcionField.setVisible(false); // Ocultar el campo por defecto
             Button guardarnewButton = new Button("Guardar");
-            // Manejar acciones para el botón "Nuevo"
             guardarnewButton.setVisible(false); 
+
+            // Manejar acciones para el botón "Nuevo"
             nuevoButton.addClickListener(event -> {
                 // Mostrar el campo de texto al hacer clic en "Nuevo"
+                nuevoButton.setVisible(false);
                 descripcionField.setVisible(true);
                 guardarnewButton.setVisible(true); 
             });
+        //guarda nuevo nomeclador
+        guardarnewButton.addClickListener(event -> {
+            String descripcion = descripcionField.getValue();
+            if (Objects.nonNull(item) && !descripcion.isEmpty() && nomencladoraService.crearNomenclacion(item.toString(), descripcion)) {
+                Notification.show("Guardado correctamente").addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+            } else {
+                Notification.show("Fallo al guardar").addThemeVariants(NotificationVariant.LUMO_ERROR);
+            }
+        });
 
-            // Agregar el botón y el campo de texto al layout vertical
-            HorizontalLayout layoutH = new HorizontalLayout();
-            VerticalLayout layout = new VerticalLayout();
 
-            layoutH.add(nuevoButton);
-            layout.add(layoutH, descripcionField,guardarnewButton);
-
-            //guarda nuevo nomeclador
-                guardarnewButton.addClickListener(event->{
-                if(nomencladoraService.crearNomenclacion(item.toString(), descripcionField.getValue())){
-                    Notification.show("Guardado correctamente").addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                }
-                else{
-                    Notification.show("Fallo al guardar").addThemeVariants(NotificationVariant.LUMO_ERROR);
-                }
-            });
-            // Manejar acciones para el botón "Editar"
-            editarButton.addClickListener(event -> {
-                // Obtener el tipo de Nomecladora seleccionado
-                TipoNomecladora selectedTipo = item;
-                // Obtener el Accordion correspondiente al tipo de Nomecladora
-                Accordion accordionForItem = accordionMap.get(selectedTipo);
-                // Expandir el Accordion al hacer clic en "Editar"
-                if (accordionForItem != null) {
-                    accordionForItem.setVisible(true);
-                }
-            });
-
+            // Crear un layout horizontal y agregar los componentes
+            HorizontalLayout layout = new HorizontalLayout();
+             // Establecer la alineación vertical del layout
+            
+            layout.add(nuevoButton, descripcionField, guardarnewButton);
+            
             return layout;
         }).setHeader("Acciones");
 
@@ -119,12 +142,7 @@ public class AdministracionView extends Composite<VerticalLayout> {
 
         // Agregar el grid al contenido del VerticalLayout
         getContent().add(grid);
+        // Agregar el accordionLayout al contenido del VerticalLayout
+        getContent().add(accordionLayout);
     }
-
-
-      // Método para manejar la acción de editar un ítem
-      private void editarItem(TipoNomecladora item) {
-        // Lógica para editar el ítem
-    }
-
 }
