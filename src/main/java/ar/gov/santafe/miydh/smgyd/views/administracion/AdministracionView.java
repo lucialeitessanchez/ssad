@@ -10,6 +10,7 @@ import com.vaadin.flow.component.dependency.Uses;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
@@ -22,7 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.Text;
-import com.vaadin.flow.component.ScrollOptions.Alignment;
+import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 
 import java.util.List;
 import java.util.Map;
@@ -122,9 +123,12 @@ public class AdministracionView extends Composite<VerticalLayout> {
 
             // Crear un layout horizontal y agregar los componentes
             HorizontalLayout layout = new HorizontalLayout();
-             // Establecer la alineación vertical del layout
-            
             layout.add(nuevoButton, descripcionField, guardarnewButton);
+            // Establecer la alineación vertical del layout
+             layout.setWidth("100px");
+             layout.getStyle().set("flex-grow", "1");
+             layout.setJustifyContentMode(JustifyContentMode.CENTER);
+            layout.setAlignItems(Alignment.CENTER);
             
             return layout;
         }).setHeader("Acciones");
