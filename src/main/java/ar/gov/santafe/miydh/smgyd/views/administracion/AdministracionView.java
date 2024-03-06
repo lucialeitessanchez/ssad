@@ -8,6 +8,7 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.dependency.Uses;
 import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.messages.MessageInput;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
@@ -25,6 +26,7 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 
+
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -35,6 +37,8 @@ import java.util.HashMap;
 @RolesAllowed("USER")
 @Uses(Icon.class)
 
+
+
 public class AdministracionView extends Composite<VerticalLayout> {
 
     private Map<TipoNomecladora, Accordion> accordionMap = new HashMap<>();
@@ -42,6 +46,7 @@ public class AdministracionView extends Composite<VerticalLayout> {
     private NomencladoraService nomencladoraService; //inyeccion de dependencia
     private VerticalLayout accordionLayout = new VerticalLayout();
     private boolean accordionVisible = false;
+
 
     public AdministracionView() {
         getContent().getStyle().set("padding-left", "5em");
@@ -98,38 +103,40 @@ public class AdministracionView extends Composite<VerticalLayout> {
         grid.addComponentColumn(item -> {
             // Crear los botones y otros componentes necesarios
             Button nuevoButton = new Button("Nuevo");
-            TextField descripcionField = new TextField("Descripción");
-            descripcionField.setVisible(false); // Ocultar el campo por defecto
+            // Reemplaza la creación de MessageInput con TextField
+            TextField input = new TextField();
+            input.setPlaceholder("Descripción");
+            input.setVisible(false);
             Button guardarnewButton = new Button("Guardar");
-            guardarnewButton.setVisible(false); 
+            guardarnewButton.setVisible(false);
+            
+             // Crear un layout horizontal y agregar los componentes
+            HorizontalLayout layout = new HorizontalLayout();
+            layout.add(nuevoButton,input);
 
+            
             // Manejar acciones para el botón "Nuevo"
             nuevoButton.addClickListener(event -> {
                 // Mostrar el campo de texto al hacer clic en "Nuevo"
                 nuevoButton.setVisible(false);
-                descripcionField.setVisible(true);
-                guardarnewButton.setVisible(true); 
+                input.setVisible(true);
+                guardarnewButton.setVisible(true);
+            //    guardarnewButton.setVisible(true); 
+                
             });
-        //guarda nuevo nomeclador
-        guardarnewButton.addClickListener(event -> {
-            String descripcion = descripcionField.getValue();
-            if (Objects.nonNull(item) && !descripcion.isEmpty() && nomencladoraService.crearNomenclacion(item.toString(), descripcion)) {
-                Notification.show("Guardado correctamente").addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-            } else {
-                Notification.show("Fallo al guardar").addThemeVariants(NotificationVariant.LUMO_ERROR);
-            }
-        });
-
+           // Guardar nuevo nomeclador
+            guardarnewButton.addClickListener(event -> {
+                String inputText = input.getValue();
+                if (Objects.nonNull(item) && !inputText.isEmpty() && nomencladoraService.crearNomenclacion(item.toString(), inputText)) {
+                    Notification.show("Guardado correctamente").addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                } else {
+                    Notification.show("Fallo al guardar").addThemeVariants(NotificationVariant.LUMO_ERROR);
+                }
+            });
 
             // Crear un layout horizontal y agregar los componentes
-            HorizontalLayout layout = new HorizontalLayout();
-            layout.add(nuevoButton, descripcionField, guardarnewButton);
-            // Establecer la alineación vertical del layout
-             layout.setWidth("100px");
-             layout.getStyle().set("flex-grow", "1");
-             layout.setJustifyContentMode(JustifyContentMode.CENTER);
-            layout.setAlignItems(Alignment.CENTER);
-            
+            layout.add(nuevoButton, input, guardarnewButton);
+
             return layout;
         }).setHeader("Acciones");
 
