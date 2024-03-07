@@ -129,6 +129,7 @@ public class AdministracionView extends Composite<VerticalLayout> {
                 String inputText = input.getValue();
                 if (Objects.nonNull(item) && !inputText.isEmpty() && nomencladoraService.crearNomenclacion(item.toString(), inputText)) {
                     Notification.show("Guardado correctamente").addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                    input.setVisible(false);
                 } else {
                     Notification.show("Fallo al guardar").addThemeVariants(NotificationVariant.LUMO_ERROR);
                 }
