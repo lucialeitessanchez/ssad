@@ -16,6 +16,21 @@ public class FichaService {
     @Autowired
     private FichaRepository fr;
 
+    public List<Ficha> buscarPorDNI(String value) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'buscarPorDNI'");
+    }
+
+    public List<Ficha> buscarPorId(int idFicha) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'buscarPorId'");
+    }
+
+    public void crearFicha(String value) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'crearFicha'");
+    }
+
     /*
     public List<Ficha> buscarPorDNI(String aDNI){
         return fr.findByDniContaining(aDNI);

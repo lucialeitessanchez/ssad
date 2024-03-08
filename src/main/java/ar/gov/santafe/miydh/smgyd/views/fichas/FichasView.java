@@ -27,7 +27,6 @@ import com.vaadin.flow.router.Route;
 @RolesAllowed("USER")
 @Uses(Icon.class)
 public class FichasView extends Composite<VerticalLayout> {
-    private static final String Integer = null;
     @Autowired
     private FichaService fs;
     private final RadioButtonGroup tipoBusquedaRBG;
@@ -56,13 +55,13 @@ public class FichasView extends Composite<VerticalLayout> {
 
 
         //busqueda de fichas preexistentes
-        gridFichas.addColumn(Ficha::getId).setHeader("ID");
-        gridFichas.addColumn(Ficha::getDni).setHeader("DNI");
+        gridFichas.addColumn(Ficha::getFichaId).setHeader("ID");
+        gridFichas.addColumn(ficha -> ficha.getPersonaPersona().getNrodoc()).setHeader("DNI");
         gridFichas.addComponentColumn(ficha -> {
             Button selectButton = new Button("Seleccionar");
             selectButton.addClickListener(e -> {
                 // Hacá va la lógica de seleccionar esta ficha y asociarla a la sesion mediante los servicios
-                Notification.show("Ficha con ID:" + ficha.getId());
+                Notification.show("Ficha con ID:" + ficha.getFichaId());
             });
             return selectButton;
         }).setHeader(" ");
@@ -83,12 +82,12 @@ public class FichasView extends Composite<VerticalLayout> {
             } else if (tipoBusquedaRBG.getValue().equals("Apellido")){//por ID de ficha
                 Notification.show("Funcionalidad aún no implementada, pendiente a creacion personas");
             } else {//por id de ficha
-                Long idFicha;
+                int idFicha;
                 try{
-                    idFicha=Long.parseLong(textoBusquedaField.getValue());
+                    idFicha=Integer.parseInt(textoBusquedaField.getValue());
                 } catch (Exception f){
                     Notification.show("Los ID de ficha solo pueden ser números");
-                    idFicha=0L;
+                    idFicha=0;
                 }
                 fichasObtenidas= fs.buscarPorId(idFicha);
                 if(fichasObtenidas.size()<=0){//no se encontraron
