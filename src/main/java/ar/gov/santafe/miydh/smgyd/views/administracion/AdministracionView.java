@@ -127,9 +127,11 @@ public class AdministracionView extends Composite<VerticalLayout> {
            // Guardar nuevo nomeclador
             guardarnewButton.addClickListener(event -> {
                 String inputText = input.getValue();
-                if (Objects.nonNull(item) && !inputText.isEmpty() && nomencladoraService.crearNomenclacion(item.toString(), inputText)) {
+                if (Objects.nonNull(item) && !inputText.isEmpty() && nomencladoraService.crearNomenclacion(item.toString(), inputText.toString())) {
                     Notification.show("Guardado correctamente").addThemeVariants(NotificationVariant.LUMO_SUCCESS);
                     input.setVisible(false);
+                    guardarnewButton.setVisible(false);
+                    nuevoButton.setVisible(true);
                 } else {
                     Notification.show("Fallo al guardar").addThemeVariants(NotificationVariant.LUMO_ERROR);
                 }

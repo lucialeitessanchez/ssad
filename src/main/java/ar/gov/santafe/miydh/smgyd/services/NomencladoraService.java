@@ -17,13 +17,13 @@ public class NomencladoraService {
     public List<Nomencladora> obtenerPorTipo(String tipoNomencladora){
         return this.nr.findAllByTipoNomenclador(tipoNomencladora);
     }
-    /*
+    
     public boolean crearNomenclacion(String tipoNomencladora, String aDescripcion){
         Nomencladora newNomencladora=new Nomencladora(tipoNomencladora, aDescripcion);
         Nomencladora savedNomencladora=nr.save(newNomencladora);
-        if(savedNomencladora.getId()>0){
+        if(savedNomencladora.getNomencladoraId()>0){
             return true;
         }else return false;
     }
-    */
+    
 }
