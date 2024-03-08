@@ -20,7 +20,7 @@ public class EducacionService {
         Optional<Educacion> result =er.findById(id);
         return result;
     }
-
+    /*
     public boolean crearEducacion(Boolean cursaActualmente,String observaciones, String descripcionEducativa){
         //LLAMADA A NOMENCLADORA SERVICE obtener por tipo y descripción tipo=nivel_educativo descripcion=descripcionEducativa
         Nomencladora tipoEducacion=new Nomencladora();//esto no va.. es para que funcione ahora
@@ -30,5 +30,5 @@ public class EducacionService {
             return true;
         }else return false;
     }
-
+    */
 }

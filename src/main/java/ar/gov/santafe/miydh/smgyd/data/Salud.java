@@ -1,0 +1,307 @@
+package ar.gov.santafe.miydh.smgyd.data;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.SequenceGenerator;
+import java.time.LocalDate;
+import java.util.Set;
+
+
+@Entity
+public class Salud {
+
+    @Id
+    @Column(nullable = false, updatable = false)
+    @SequenceGenerator(
+            name = "primary_sequence",
+            sequenceName = "primary_sequence",
+            allocationSize = 1,
+            initialValue = 10000
+    )
+    @GeneratedValue(
+            strategy = GenerationType.SEQUENCE,
+            generator = "primary_sequence"
+    )
+    private Integer saludId;
+
+    @Column
+    private Integer efectorObrasocial;
+
+    @Column
+    private String cual;
+
+    @Column
+    private String causaAsistencia;
+
+    @Column
+    private String profesionalReferencia;
+
+    @Column
+    private Integer tratHormonizacion;
+
+    @Column
+    private Integer controlMedico;
+
+    @Column
+    private Integer otrosTrat;
+
+    @Column
+    private String tratCual;
+
+    @Column
+    private String medicoCabecera;
+
+    @Column
+    private Integer discapacitado;
+
+    @Column
+    private String discapacidadCual;
+
+    @Column
+    private Integer certificadoCud;
+
+    @Column
+    private String nroCud;
+
+    @Column
+    private String obsDiscapacidad;
+
+    @Column
+    private Integer atencionSaludMental;
+
+    @Column
+    private String profesionalSaludMental;
+
+    @Column
+    private Integer consumoSustancias;
+
+    @Column
+    private Integer consumoTratamiento;
+
+    @Column
+    private String obsConsumo;
+
+    @Column
+    private String observaciones;
+
+    @Column
+    private LocalDate fechaBaja;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ficha_ficha_id", nullable = false)
+    private Ficha fichaFicha;
+
+    private Nomencladora cirugiaModCorporalNomencladora;
+
+    @OneToMany(mappedBy = "saludSalud")
+    private Set<Persona> saludSaludPersonae;
+
+    public Integer getSaludId() {
+        return saludId;
+    }
+
+    public void setSaludId(final Integer saludId) {
+        this.saludId = saludId;
+    }
+
+    public Integer getEfectorObrasocial() {
+        return efectorObrasocial;
+    }
+
+    public void setEfectorObrasocial(final Integer efectorObrasocial) {
+        this.efectorObrasocial = efectorObrasocial;
+    }
+
+    public String getCual() {
+        return cual;
+    }
+
+    public void setCual(final String cual) {
+        this.cual = cual;
+    }
+
+    public String getCausaAsistencia() {
+        return causaAsistencia;
+    }
+
+    public void setCausaAsistencia(final String causaAsistencia) {
+        this.causaAsistencia = causaAsistencia;
+    }
+
+    public String getProfesionalReferencia() {
+        return profesionalReferencia;
+    }
+
+    public void setProfesionalReferencia(final String profesionalReferencia) {
+        this.profesionalReferencia = profesionalReferencia;
+    }
+
+    public Integer getTratHormonizacion() {
+        return tratHormonizacion;
+    }
+
+    public void setTratHormonizacion(final Integer tratHormonizacion) {
+        this.tratHormonizacion = tratHormonizacion;
+    }
+
+    public Integer getControlMedico() {
+        return controlMedico;
+    }
+
+    public void setControlMedico(final Integer controlMedico) {
+        this.controlMedico = controlMedico;
+    }
+
+    public Integer getOtrosTrat() {
+        return otrosTrat;
+    }
+
+    public void setOtrosTrat(final Integer otrosTrat) {
+        this.otrosTrat = otrosTrat;
+    }
+
+    public String getTratCual() {
+        return tratCual;
+    }
+
+    public void setTratCual(final String tratCual) {
+        this.tratCual = tratCual;
+    }
+
+    public String getMedicoCabecera() {
+        return medicoCabecera;
+    }
+
+    public void setMedicoCabecera(final String medicoCabecera) {
+        this.medicoCabecera = medicoCabecera;
+    }
+
+    public Integer getDiscapacitado() {
+        return discapacitado;
+    }
+
+    public void setDiscapacitado(final Integer discapacitado) {
+        this.discapacitado = discapacitado;
+    }
+
+    public String getDiscapacidadCual() {
+        return discapacidadCual;
+    }
+
+    public void setDiscapacidadCual(final String discapacidadCual) {
+        this.discapacidadCual = discapacidadCual;
+    }
+
+    public Integer getCertificadoCud() {
+        return certificadoCud;
+    }
+
+    public void setCertificadoCud(final Integer certificadoCud) {
+        this.certificadoCud = certificadoCud;
+    }
+
+    public String getNroCud() {
+        return nroCud;
+    }
+
+    public void setNroCud(final String nroCud) {
+        this.nroCud = nroCud;
+    }
+
+    public String getObsDiscapacidad() {
+        return obsDiscapacidad;
+    }
+
+    public void setObsDiscapacidad(final String obsDiscapacidad) {
+        this.obsDiscapacidad = obsDiscapacidad;
+    }
+
+    public Integer getAtencionSaludMental() {
+        return atencionSaludMental;
+    }
+
+    public void setAtencionSaludMental(final Integer atencionSaludMental) {
+        this.atencionSaludMental = atencionSaludMental;
+    }
+
+    public String getProfesionalSaludMental() {
+        return profesionalSaludMental;
+    }
+
+    public void setProfesionalSaludMental(final String profesionalSaludMental) {
+        this.profesionalSaludMental = profesionalSaludMental;
+    }
+
+    public Integer getConsumoSustancias() {
+        return consumoSustancias;
+    }
+
+    public void setConsumoSustancias(final Integer consumoSustancias) {
+        this.consumoSustancias = consumoSustancias;
+    }
+
+    public Integer getConsumoTratamiento() {
+        return consumoTratamiento;
+    }
+
+    public void setConsumoTratamiento(final Integer consumoTratamiento) {
+        this.consumoTratamiento = consumoTratamiento;
+    }
+
+    public String getObsConsumo() {
+        return obsConsumo;
+    }
+
+    public void setObsConsumo(final String obsConsumo) {
+        this.obsConsumo = obsConsumo;
+    }
+
+    public String getObservaciones() {
+        return observaciones;
+    }
+
+    public void setObservaciones(final String observaciones) {
+        this.observaciones = observaciones;
+    }
+
+    public LocalDate getFechaBaja() {
+        return fechaBaja;
+    }
+
+    public void setFechaBaja(final LocalDate fechaBaja) {
+        this.fechaBaja = fechaBaja;
+    }
+
+    public Ficha getFichaFicha() {
+        return fichaFicha;
+    }
+
+    public void setFichaFicha(final Ficha fichaFicha) {
+        this.fichaFicha = fichaFicha;
+    }
+
+    public Nomencladora getCirugiaModCorporalNomencladora() {
+        return cirugiaModCorporalNomencladora;
+    }
+
+    public void setCirugiaModCorporalNomencladora(
+            final Nomencladora cirugiaModCorporalNomencladora) {
+        this.cirugiaModCorporalNomencladora = cirugiaModCorporalNomencladora;
+    }
+
+    public Set<Persona> getSaludSaludPersonae() {
+        return saludSaludPersonae;
+    }
+
+    public void setSaludSaludPersonae(final Set<Persona> saludSaludPersonae) {
+        this.saludSaludPersonae = saludSaludPersonae;
+    }
+
+}

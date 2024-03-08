@@ -16,6 +16,7 @@ public class FichaService {
     @Autowired
     private FichaRepository fr;
 
+    /*
     public List<Ficha> buscarPorDNI(String aDNI){
         return fr.findByDniContaining(aDNI);
     }
@@ -35,5 +36,5 @@ public class FichaService {
             result.add(fichaBuscada.get());
         }
         return result;
-    }
+    }*/
 }

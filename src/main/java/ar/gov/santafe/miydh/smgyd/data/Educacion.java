@@ -1,5 +1,6 @@
 package ar.gov.santafe.miydh.smgyd.data;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -7,43 +8,125 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.SequenceGenerator;
+import java.time.OffsetDateTime;
+
 
 @Entity
 public class Educacion {
+
     @Id
-    @GeneratedValue(strategy =GenerationType.AUTO)
-    private Long id;
-    private Boolean cursaActualmente;
+    @Column(nullable = false, updatable = false)
+    @SequenceGenerator(
+            name = "primary_sequence",
+            sequenceName = "primary_sequence",
+            allocationSize = 1,
+            initialValue = 10000
+    )
+    @GeneratedValue(
+            strategy = GenerationType.SEQUENCE,
+            generator = "primary_sequence"
+    )
+    private Integer educacionId;
+
+    @Column
+    private Integer cursaActualmente;
+
+    @Column
+    private String tallerCual;
+
+    @Column
     private String observaciones;
-    @ManyToOne (fetch = FetchType.LAZY)
-    @JoinColumn(name = "nomencladora_id")
-    private Nomencladora nivelEducacionNomencladora;
-    public Educacion(Boolean cursaActualmente, String observaciones, Nomencladora nivelEducacionNomencladora) {
-        this.cursaActualmente = cursaActualmente;
-        this.observaciones = observaciones;
-        this.nivelEducacionNomencladora = nivelEducacionNomencladora;
+
+    @Column
+    private OffsetDateTime fechaBaja;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "persona_persona_id", nullable = false)
+    private Persona personaPersona;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ficha_ficha_id", nullable = false)
+    private Ficha fichaFicha;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "nivel_estudios_nomencladora_id", nullable = false)
+    private Nomencladora nivelEstudiosNomencladora;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "max_nivel_estudios_nomencladora_id", nullable = false)
+    private Nomencladora maxNivelEstudiosNomencladora;
+
+    public Integer getEducacionId() {
+        return educacionId;
     }
-    public Educacion() {
+
+    public void setEducacionId(final Integer educacionId) {
+        this.educacionId = educacionId;
     }
-    public Long getId() {
-        return id;
-    }
-    public Boolean getCursaActualmente() {
+
+    public Integer getCursaActualmente() {
         return cursaActualmente;
     }
-    public void setCursaActualmente(Boolean cursaActualmente) {
+
+    public void setCursaActualmente(final Integer cursaActualmente) {
         this.cursaActualmente = cursaActualmente;
     }
+
+    public String getTallerCual() {
+        return tallerCual;
+    }
+
+    public void setTallerCual(final String tallerCual) {
+        this.tallerCual = tallerCual;
+    }
+
     public String getObservaciones() {
         return observaciones;
     }
-    public void setObservaciones(String observaciones) {
+
+    public void setObservaciones(final String observaciones) {
         this.observaciones = observaciones;
     }
-    public Nomencladora getNivelEducacionNomencladora() {
-        return nivelEducacionNomencladora;
+
+    public OffsetDateTime getFechaBaja() {
+        return fechaBaja;
     }
-    public void setNivelEducacionNomencladora(Nomencladora nivelEducacionNomencladora) {
-        this.nivelEducacionNomencladora = nivelEducacionNomencladora;
+
+    public void setFechaBaja(final OffsetDateTime fechaBaja) {
+        this.fechaBaja = fechaBaja;
     }
+
+    public Persona getPersonaPersona() {
+        return personaPersona;
+    }
+
+    public void setPersonaPersona(final Persona personaPersona) {
+        this.personaPersona = personaPersona;
+    }
+
+    public Ficha getFichaFicha() {
+        return fichaFicha;
+    }
+
+    public void setFichaFicha(final Ficha fichaFicha) {
+        this.fichaFicha = fichaFicha;
+    }
+
+    public Nomencladora getNivelEstudiosNomencladora() {
+        return nivelEstudiosNomencladora;
+    }
+
+    public void setNivelEstudiosNomencladora(final Nomencladora nivelEstudiosNomencladora) {
+        this.nivelEstudiosNomencladora = nivelEstudiosNomencladora;
+    }
+
+    public Nomencladora getMaxNivelEstudiosNomencladora() {
+        return maxNivelEstudiosNomencladora;
+    }
+
+    public void setMaxNivelEstudiosNomencladora(final Nomencladora maxNivelEstudiosNomencladora) {
+        this.maxNivelEstudiosNomencladora = maxNivelEstudiosNomencladora;
+    }
+
 }
