@@ -13,6 +13,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.SequenceGenerator;
 
 
+
 @Entity
 public class Nomencladora implements Serializable {
 
@@ -26,6 +27,9 @@ public class Nomencladora implements Serializable {
 
     @Column
     private String descripcion;
+    
+    public Nomencladora() {
+    }
     
     public Nomencladora(String tipoNomenclador, String descripcion) {
         this.tipoNomenclador = tipoNomenclador;

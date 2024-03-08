@@ -98,7 +98,6 @@ public class AdministracionView extends Composite<VerticalLayout> {
         }
 });
 
-
         // Configurar la columna de botones y acciones
         grid.addComponentColumn(item -> {
             // Crear los botones y otros componentes necesarios
