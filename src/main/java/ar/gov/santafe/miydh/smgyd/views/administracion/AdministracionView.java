@@ -165,7 +165,7 @@ public class AdministracionView extends Composite<VerticalLayout> {
                     String nuevaDescripcion = nuevaDescripcionField.getValue();
                     // Realizar la lógica para guardar los cambios
                     // Aquí puedes utilizar el servicio nomencladoraService para actualizar la descripción
-                    if (nomencladoraService.actualizarDescripcionNomencladora(tipo.toString(), descripcion, nuevaDescripcion)) {
+                    if (!nuevaDescripcion.isEmpty() && nomencladoraService.actualizarDescripcionNomencladora(tipo.toString(), descripcion, nuevaDescripcion)) {
                         Notification.show("Nomencladora actualizada correctamente").addThemeVariants(NotificationVariant.LUMO_SUCCESS);
                         descripcionText.setText(nuevaDescripcion);
                     } else {
