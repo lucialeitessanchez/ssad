@@ -26,4 +26,22 @@ public class NomencladoraService {
         }else return false;
     }
     
+    public boolean actualizarDescripcionNomencladora(String tipoNomencladora, String descripcionNomencladora, String nuevaDescripcion) {
+        // Obtener la nomencladora a actualizar
+        Nomencladora nomencladora = nr.findByTipoNomencladorAndDescripcion(tipoNomencladora, descripcionNomencladora);
+        
+        if (nomencladora != null) {
+            // Actualizar la descripción
+            nomencladora.setDescripcion(nuevaDescripcion);
+            
+            // Guardar la nomencladora actualizada
+            Nomencladora updatedNomencladora = nr.save(nomencladora);
+            
+            // Verificar si la actualización fue exitosa
+            return updatedNomencladora != null;
+        } else {
+            // La nomencladora no fue encontrada
+            return false;
+        }
+    }
 }
