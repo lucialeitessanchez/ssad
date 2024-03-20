@@ -16,5 +16,7 @@ public class ViviendaView extends Composite<VerticalLayout> {
     public ViviendaView() {
         getContent().setWidth("100%");
         getContent().getStyle().set("flex-grow", "1");
+
+        
     }
 }
