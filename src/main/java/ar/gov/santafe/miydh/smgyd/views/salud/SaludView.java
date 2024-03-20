@@ -3,10 +3,12 @@ package ar.gov.santafe.miydh.smgyd.views.salud;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import jakarta.annotation.security.RolesAllowed;
 
+import com.vaadin.componentfactory.ToggleButton;
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.H5;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
@@ -28,7 +30,7 @@ public class SaludView extends Composite<VerticalLayout> {
 
     public SaludView() {
         HorizontalLayout layoutRow = new HorizontalLayout();
-        
+        FormLayout formLayout = new FormLayout();
         H5 h5 = new H5();
         TextField textField = new TextField();
         HorizontalLayout layoutRow2 = new HorizontalLayout();
@@ -49,80 +51,67 @@ public class SaludView extends Composite<VerticalLayout> {
         h5.setText("Número de ficha:");
         layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
         h5.setWidth("max-content");
-        textField.setLabel(".");
+        textField.setLabel("");
         textField.setWidth("min-content");
         layoutRow2.setWidthFull();
         getContent().setFlexGrow(1.0, layoutRow2);
         layoutRow2.addClassName(Gap.MEDIUM);
         layoutRow2.setWidth("100%");
         layoutRow2.getStyle().set("flex-grow", "1");
-        
+        layoutRow2.setJustifyContentMode(JustifyContentMode.END);
+        layoutRow2.add(h5,textField);
         //radioButtom
-        RadioButtonGroup obraSocialRB;
-        obraSocialRB=new RadioButtonGroup<String>("Obra Social");
-        obraSocialRB.setItems(List.of("SI","NO"));
-        obraSocialRB.setValue("NO");
-        obraSocialRB.setWidth("200px");
+        ToggleButton obraSocialRB = new ToggleButton();
+        obraSocialRB.setLabel("Obra Social");
+ 
 
         textField2.setLabel("Cuál obra social / Efector");
         textField2.setWidth("300px");
         getContent().add(layoutRow);
-        layoutRow.add(h5);
-        layoutRow.add(textField);
-        getContent().add(layoutRow2);
-        layoutRow2.add(obraSocialRB);
-        layoutRow2.add(textField2);
 
+        getContent().add(layoutRow2);
+ 
         TextField textField3  = new TextField();
         textField3.setLabel("Causa de asistencia al efector");
         textField3.setWidth("430px");
-        layoutRow2.add(textField3);
+   
         TextField textField4  = new TextField();
         textField4.setLabel("Profesional de referencia");
         textField4.setWidth("270px");
-        layoutRow2.add(textField4);
 
+        
         HorizontalLayout layoutRow3 = new HorizontalLayout();
         layoutRow3.setWidthFull();
         getContent().setFlexGrow(1.0, layoutRow3);
         layoutRow3.addClassName(Gap.MEDIUM);
         layoutRow3.setWidth("100%");
         layoutRow3.getStyle().set("flex-grow", "1");
-        getContent().add(layoutRow3);
 
-        RadioButtonGroup tratamientoRB;
-        tratamientoRB=new RadioButtonGroup<String>("Trat. de Hormonización?");
-        tratamientoRB.setItems(List.of("SI","NO"));
-        tratamientoRB.setValue("NO");
-        tratamientoRB.setWidth("200px");
-        layoutRow3.add(tratamientoRB);
 
-        RadioButtonGroup controlMRB;
-        controlMRB=new RadioButtonGroup<String>("Control médico?");
-        controlMRB.setItems(List.of("SI","NO"));
-        controlMRB.setValue("NO");
-        controlMRB.setWidth("140px");
-        layoutRow3.add(controlMRB);
 
-        RadioButtonGroup otrosTRB;
-        otrosTRB=new RadioButtonGroup<String>("Otros tratamientos?");
-        otrosTRB.setItems(List.of("SI","NO"));
-        otrosTRB.setValue("NO");
-        otrosTRB.setWidth("140px");
-        layoutRow3.add(otrosTRB);
+        ToggleButton tratamientoRB = new ToggleButton();
+        tratamientoRB.setLabel("Trat. de Hormonización?");
+
+        ToggleButton controlMRB = new ToggleButton();
+        controlMRB.setLabel("Control médico?");
+
+
+        ToggleButton otrosTRB = new ToggleButton();
+        otrosTRB.setLabel("Otros tratamientos?");
+  
        
         TextField textField5  = new TextField();
         textField5.setLabel("Cuál?");
         textField5.setWidth("200px");
-        layoutRow3.add(textField5);
+
         comboBox.setLabel("Cirugía de modificación corporal");
         comboBox.setWidth("220px");
         setComboBoxSampleData(comboBox);
-        layoutRow3.add(comboBox);
+
         TextField textField6  = new TextField();
         textField6.setLabel("Médico de cabecera");
         textField6.setWidth("270px");
-        layoutRow3.add(textField6);
+
 
         HorizontalLayout layoutRow4 = new HorizontalLayout();
         layoutRow4.setWidthFull();
@@ -130,67 +119,49 @@ public class SaludView extends Composite<VerticalLayout> {
         layoutRow4.addClassName(Gap.MEDIUM);
         layoutRow4.setWidth("100%");
         layoutRow4.getStyle().set("flex-grow", "1");
-        getContent().add(layoutRow4);
 
-        RadioButtonGroup discapacitadoRB;
-        discapacitadoRB=new RadioButtonGroup<String>("Discapacitado?");
-        discapacitadoRB.setItems(List.of("SI","NO"));
-        discapacitadoRB.setValue("NO");
-        discapacitadoRB.setWidth("200px");
-        layoutRow4.add(discapacitadoRB);
+
+
+        ToggleButton discapacitadoRB = new ToggleButton();
+        discapacitadoRB.setLabel("Discapacitado?");
+
         TextField textField7  = new TextField();
         textField7.setLabel("Cuál?");
         textField7.setWidth("300px");
-        layoutRow4.add(textField7);
-        RadioButtonGroup cudRB;
-        cudRB=new RadioButtonGroup<String>("Tiene CUD?");
-        cudRB.setItems(List.of("SI","NO"));
-        cudRB.setValue("NO");
-        cudRB.setWidth("120px");
-        layoutRow4.add(cudRB);
+
+    
+        ToggleButton cudRB = new ToggleButton();
+        cudRB.setLabel("Tiene CUD?");
+
         TextField textField8  = new TextField();
         textField8.setLabel("Nro CUD");
         textField8.setWidth("190px");
-        layoutRow4.add(textField8);
         TextField textField9  = new TextField();
         textField9.setLabel("Observaciones");
         textField9.setWidth("380px");
-        layoutRow4.add(textField9);
 
+        
         HorizontalLayout layoutRow5 = new HorizontalLayout();
         layoutRow5.setWidthFull();
-        //getContent().setFlexGrow(1.0, layoutRow4);
-        //layoutRow4.addClassName(Gap.MEDIUM);
-        //layoutRow4.setWidth("100%");
-        //layoutRow4.getStyle().set("flex-grow", "1");
-        getContent().add(layoutRow5);
 
-        RadioButtonGroup saludMentalRB;
-        saludMentalRB=new RadioButtonGroup<String>("Atención por salud mental?");
-        saludMentalRB.setItems(List.of("SI","NO"));
-        saludMentalRB.setValue("NO");
-        saludMentalRB.setWidth("200px");
-        layoutRow5.add(saludMentalRB);
+        ToggleButton saludMentalRB = new ToggleButton(); 
+        saludMentalRB.setLabel("Atención por salud mental?");
         TextField textField10  = new TextField();
         textField10.setLabel("Profesional");
         textField10.setWidth("300px");
-        layoutRow5.add(textField10);
-        RadioButtonGroup consumoRB;
-        consumoRB=new RadioButtonGroup<String>("Consumo de sustancias?");
-        consumoRB.setItems(List.of("SI","NO"));
-        consumoRB.setValue("NO");
-        consumoRB.setWidth("180px");
-        layoutRow5.add(consumoRB);
-        RadioButtonGroup tratConsumoRB;
-        tratConsumoRB=new RadioButtonGroup<String>("Trat. por consumo?");
-        tratConsumoRB.setItems(List.of("SI","NO"));
-        tratConsumoRB.setValue("NO");
+
+        
+        ToggleButton consumoRB = new ToggleButton(); 
+        consumoRB.setLabel("Consumo de sustancias?");
+
+        ToggleButton tratConsumoRB = new ToggleButton(); 
+        tratConsumoRB.setLabel("Trat. por consumo?");
         tratConsumoRB.setWidth("135px");
-        layoutRow5.add(tratConsumoRB);
+
         TextField textField11  = new TextField();
         textField11.setLabel("Observaciones");
         textField11.setWidth("370px");
-        layoutRow5.add(textField11);
+
 
         HorizontalLayout layoutRow6 = new HorizontalLayout();
         layoutRow6.setWidthFull();
@@ -198,14 +169,30 @@ public class SaludView extends Composite<VerticalLayout> {
         TextField textField12  = new TextField();
         textField12.setLabel("Observaciones");
         textField12.setWidth("840px");
-        layoutRow6.add(textField12);
-               
-        buttonPrimary.setText("Actualizar Datos");
-        buttonPrimary.setWidth("min-content");
-        buttonPrimary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-        layoutRow6.add(buttonPrimary);
+
+        
         
 
+        buttonPrimary.setText("Actualizar Datos");
+        buttonPrimary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+
+        // Agregar el botón a un diseño horizontal
+        HorizontalLayout buttonLayout = new HorizontalLayout(buttonPrimary);
+        buttonLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
+
+        // Agregar los componentes al formulario
+        formLayout.add(obraSocialRB, textField2, textField3, textField4, tratamientoRB, controlMRB, otrosTRB,
+                        textField5, comboBox, textField6, discapacitadoRB, textField7, cudRB, textField8, 
+                        textField9, saludMentalRB, textField10, consumoRB, tratConsumoRB, textField11,
+                        textField12);
+
+        // Agregar el diseño horizontal con el botón al formulario
+        formLayout.add(buttonLayout);
+
+        // Agregar el formulario al contenido
+        getContent().add(formLayout);
+        
+        
     }
 
     record SampleItem(String value, String label, Boolean disabled) {
