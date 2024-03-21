@@ -32,10 +32,10 @@ public class Intervencion {
     )
     private Integer intervencionId;
 
-    @Column(nullable = false)
+    @Column
     private LocalDate fechaIntervencion;
 
-    @Column(nullable = false)
+    @Column
     private String descripcionSituacion;
 
     @Column
@@ -44,29 +44,29 @@ public class Intervencion {
     @Column
     private String observaciones;
 
-    @Column(nullable = false)
+    @Column
     private Boolean estado;
 
-    @Column(nullable = false)
+    @Column
     private LocalDate fechaAlta;
 
     @Column
     private LocalDate fechaBaja;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "persona_persona_id", nullable = false)
+    @JoinColumn(name = "persona_id")
     private Persona personaPersona;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "equipo_equipo_id", nullable = false)
+    @JoinColumn(name = "equipo_equipo_id")
     private Equipo equipoEquipo;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "integrante_equipo_integrante_equipo_id", nullable = false)
+    @JoinColumn(name = "integrante_equipo_integrante_equipo_id")
     private IntegranteEquipo integranteEquipoIntegranteEquipo;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "situacion_situacion_id", nullable = false)
+    @JoinColumn(name = "situacion_situacion_id")
     private Situacion situacionSituacion;
 
     private Nomencladora tipoIntervencionNomencladora;

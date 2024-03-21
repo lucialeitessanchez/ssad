@@ -32,7 +32,7 @@ public class Situacion {
     )
     private Integer situacionId;
 
-    @Column(nullable = false)
+    @Column
     private LocalDate fechaContacto;
 
     @Column
@@ -45,15 +45,15 @@ public class Situacion {
     private LocalDate fechaAlta;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "ficha_ficha_id", nullable = false)
-    private Ficha fichaFicha;
+    @JoinColumn(name = "ficha_id")
+    private Ficha ficha;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "equipo_equipo_id", nullable = false)
+    @JoinColumn(name = "equipo_equipo_id")
     private Equipo equipoEquipo;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "integrante_equipo_integrante_equipo_id", nullable = false)
+    @JoinColumn(name = "integrante_equipo_integrante_equipo_id")
     private IntegranteEquipo integranteEquipoIntegranteEquipo;
 
     @OneToMany(mappedBy = "situacionSituacion")
@@ -99,12 +99,12 @@ public class Situacion {
         this.fechaAlta = fechaAlta;
     }
 
-    public Ficha getFichaFicha() {
-        return fichaFicha;
+    public Ficha getFicha() {
+        return ficha;
     }
 
-    public void setFichaFicha(final Ficha fichaFicha) {
-        this.fichaFicha = fichaFicha;
+    public void setFicha(final Ficha ficha) {
+        this.ficha = ficha;
     }
 
     public Equipo getEquipoEquipo() {

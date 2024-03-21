@@ -42,20 +42,25 @@ public class Educacion {
     private OffsetDateTime fechaBaja;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "persona_persona_id", nullable = false)
+    @JoinColumn(name = "persona_id")
     private Persona personaPersona;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "ficha_ficha_id", nullable = false)
-    private Ficha fichaFicha;
+    @JoinColumn(name = "ficha_id")
+    private Ficha ficha;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "nivel_estudios_nomencladora_id", nullable = false)
+    @JoinColumn(name = "nivel_estudios_nomencladora_id")
     private Nomencladora nivelEstudiosNomencladora;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "max_nivel_estudios_nomencladora_id", nullable = false)
+    @JoinColumn(name = "max_nivel_estudios_nomencladora_id")
     private Nomencladora maxNivelEstudiosNomencladora;
+
+    public Educacion(Ficha aFicha,Persona aPersona) {
+        this.ficha=aFicha;
+        this.personaPersona=aPersona;
+    }
 
     public Integer getEducacionId() {
         return educacionId;
@@ -105,12 +110,12 @@ public class Educacion {
         this.personaPersona = personaPersona;
     }
 
-    public Ficha getFichaFicha() {
-        return fichaFicha;
+    public Ficha getFicha() {
+        return ficha;
     }
 
-    public void setFichaFicha(final Ficha fichaFicha) {
-        this.fichaFicha = fichaFicha;
+    public void setFicha(final Ficha ficha) {
+        this.ficha = ficha;
     }
 
     public Nomencladora getNivelEstudiosNomencladora() {

@@ -25,5 +25,27 @@ public class NomencladoraService {
             return true;
         }else return false;
     }
+
+    public Nomencladora obtenerPorTipoYDescripcion(String tipo, String desc) {
+        List<Nomencladora> tiposTrabajo= this.obtenerPorTipo(tipo);
+        Nomencladora result=tiposTrabajo.get(0);
+        int i=0;
+        Boolean encontrado=false;
+        while(i<tiposTrabajo.size()&&!encontrado){
+            if(tiposTrabajo.get(i).equals(desc)){
+                result=tiposTrabajo.get(i);
+                encontrado=true;
+            }
+            i++;
+        }
+        try{
+            if(result.getDescripcion().isEmpty()){
+                
+            }
+        }catch (Exception e){
+            System.out.println("NO SE HA ENCONTRADO EL PAR TIPO - DESCRIPCION");
+        }
+        return result;
+    }
     
 }
