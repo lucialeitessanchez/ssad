@@ -32,68 +32,72 @@ public class Ficha {
     )
     private Integer fichaId;
 
-    @Column(nullable = false)
+    @Column
     private LocalDate fechaCreacion;
 
-    @Column(nullable = false)
+    @Column
     private LocalDate fechaAlta;
 
     private LocalDate fechaBaja;
 
-    @Column(nullable = false)
+    @Column
     private Integer integranteEquipoPersonaPersonaId;
 
-    @OneToMany(mappedBy = "fichaFicha")
-    private Set<Salud> fichaFichaSaluds;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "condicion_vida_condicion_vida_id", nullable = false)
-    private CondicionVida condicionVidaCondicionVida;
+    @OneToMany(mappedBy = "ficha")
+    private Set<Salud> fichaSaluds;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "institucion_institucion_id")
     private Institucion institucionInstitucion;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "persona_persona_id", nullable = false)
-    private Persona personaPersona;
+    @JoinColumn(name = "persona_id")
+    private Persona persona;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "equipo_equipo_id", nullable = false)
+    @JoinColumn(name = "equipo_equipo_id")
     private Equipo equipoEquipo;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "integrante_equipo_integrante_equipo_id", nullable = false)
+    @JoinColumn(name = "integrante_equipo_integrante_equipo_id")
     private IntegranteEquipo integranteEquipoIntegranteEquipo;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "nomencladora_id", insertable = false, updatable = false)
+    @JoinColumn(name = "tipo_ingreso_nomencladora_id")
     private Nomencladora tipoIngresoNomencladora;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "nomencladora_id", insertable = false, updatable = false)
+    @JoinColumn(name = "tipo_contacto_nomencladora_id")
     private Nomencladora tipoContactoNomencladora;
 
-    @OneToMany(mappedBy = "fichaFicha")
-    private Set<PersonaConviviente> fichaFichaPersonaConvivientes;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "condicion_vida_nomencladora_id")
+    private Nomencladora condicionVidaNomencladora;
 
-    @OneToMany(mappedBy = "fichaFicha")
-    private Set<RedAfectiva> fichaFichaRedAfectivas;
+    @OneToMany(mappedBy = "ficha")
+    private Set<PersonaConviviente> fichaPersonaConvivientes;
 
-    @OneToMany(mappedBy = "fichaFicha")
-    private Set<Educacion> fichaFichaEducacions;
+    @OneToMany(mappedBy = "ficha")
+    private Set<RedAfectiva> fichaRedAfectivas;
 
-    @OneToMany(mappedBy = "fichaFicha")
-    private Set<Trabajo> fichaFichaTrabajoes;
+    @OneToMany(mappedBy = "ficha")
+    private Set<Educacion> fichaEducacions;
 
-    @OneToMany(mappedBy = "fichaFicha")
-    private Set<Vivienda> fichaFichaViviendas;
+    @OneToMany(mappedBy = "ficha")
+    private Set<Trabajo> fichaTrabajoes;
 
-    @OneToMany(mappedBy = "fichaFicha")
-    private Set<Beneficio> fichaFichaBeneficios;
+    @OneToMany(mappedBy = "ficha")
+    private Set<Vivienda> fichaViviendas;
 
-    @OneToMany(mappedBy = "fichaFicha")
-    private Set<Situacion> fichaFichaSituacions;
+    @OneToMany(mappedBy = "ficha")
+    private Set<Beneficio> fichaBeneficios;
+
+    @OneToMany(mappedBy = "ficha")
+    private Set<Situacion> fichaSituacions;
+
+    public Ficha( ){
+
+    }
 
     public Integer getFichaId() {
         return fichaId;
@@ -136,20 +140,12 @@ public class Ficha {
         this.integranteEquipoPersonaPersonaId = integranteEquipoPersonaPersonaId;
     }
 
-    public Set<Salud> getFichaFichaSaluds() {
-        return fichaFichaSaluds;
+    public Set<Salud> getfichaSaluds() {
+        return fichaSaluds;
     }
 
-    public void setFichaFichaSaluds(final Set<Salud> fichaFichaSaluds) {
-        this.fichaFichaSaluds = fichaFichaSaluds;
-    }
-
-    public CondicionVida getCondicionVidaCondicionVida() {
-        return condicionVidaCondicionVida;
-    }
-
-    public void setCondicionVidaCondicionVida(final CondicionVida condicionVidaCondicionVida) {
-        this.condicionVidaCondicionVida = condicionVidaCondicionVida;
+    public void setfichaSaluds(final Set<Salud> fichaSaluds) {
+        this.fichaSaluds = fichaSaluds;
     }
 
     public Institucion getInstitucionInstitucion() {
@@ -160,12 +156,16 @@ public class Ficha {
         this.institucionInstitucion = institucionInstitucion;
     }
 
-    public Persona getPersonaPersona() {
-        return personaPersona;
+    public void setPersona(Persona aPersona){
+        this.persona=aPersona;
     }
 
-    public void setPersonaPersona(final Persona personaPersona) {
-        this.personaPersona = personaPersona;
+    public Persona getPersonaPersona() {
+        return persona;
+    }
+
+    public void getPersonaPersona(final Persona persona) {
+        this.persona = persona;
     }
 
     public Equipo getEquipoEquipo() {
@@ -201,61 +201,61 @@ public class Ficha {
         this.tipoContactoNomencladora = tipoContactoNomencladora;
     }
 
-    public Set<PersonaConviviente> getFichaFichaPersonaConvivientes() {
-        return fichaFichaPersonaConvivientes;
+    public Set<PersonaConviviente> getfichaPersonaConvivientes() {
+        return fichaPersonaConvivientes;
     }
 
-    public void setFichaFichaPersonaConvivientes(
-            final Set<PersonaConviviente> fichaFichaPersonaConvivientes) {
-        this.fichaFichaPersonaConvivientes = fichaFichaPersonaConvivientes;
+    public void setfichaPersonaConvivientes(
+            final Set<PersonaConviviente> fichaPersonaConvivientes) {
+        this.fichaPersonaConvivientes = fichaPersonaConvivientes;
     }
 
-    public Set<RedAfectiva> getFichaFichaRedAfectivas() {
-        return fichaFichaRedAfectivas;
+    public Set<RedAfectiva> getfichaRedAfectivas() {
+        return fichaRedAfectivas;
     }
 
-    public void setFichaFichaRedAfectivas(final Set<RedAfectiva> fichaFichaRedAfectivas) {
-        this.fichaFichaRedAfectivas = fichaFichaRedAfectivas;
+    public void setfichaRedAfectivas(final Set<RedAfectiva> fichaRedAfectivas) {
+        this.fichaRedAfectivas = fichaRedAfectivas;
     }
 
-    public Set<Educacion> getFichaFichaEducacions() {
-        return fichaFichaEducacions;
+    public Set<Educacion> getfichaEducacions() {
+        return fichaEducacions;
     }
 
-    public void setFichaFichaEducacions(final Set<Educacion> fichaFichaEducacions) {
-        this.fichaFichaEducacions = fichaFichaEducacions;
+    public void setfichaEducacions(final Set<Educacion> fichaEducacions) {
+        this.fichaEducacions = fichaEducacions;
     }
 
-    public Set<Trabajo> getFichaFichaTrabajoes() {
-        return fichaFichaTrabajoes;
+    public Set<Trabajo> getfichaTrabajoes() {
+        return fichaTrabajoes;
     }
 
-    public void setFichaFichaTrabajoes(final Set<Trabajo> fichaFichaTrabajoes) {
-        this.fichaFichaTrabajoes = fichaFichaTrabajoes;
+    public void setfichaTrabajoes(final Set<Trabajo> fichaTrabajoes) {
+        this.fichaTrabajoes = fichaTrabajoes;
     }
 
-    public Set<Vivienda> getFichaFichaViviendas() {
-        return fichaFichaViviendas;
+    public Set<Vivienda> getFichaViviendas() {
+        return fichaViviendas;
     }
 
-    public void setFichaFichaViviendas(final Set<Vivienda> fichaFichaViviendas) {
-        this.fichaFichaViviendas = fichaFichaViviendas;
+    public void setFichaViviendas(final Set<Vivienda> fichaViviendas) {
+        this.fichaViviendas = fichaViviendas;
     }
 
-    public Set<Beneficio> getFichaFichaBeneficios() {
-        return fichaFichaBeneficios;
+    public Set<Beneficio> getfichaBeneficios() {
+        return fichaBeneficios;
     }
 
-    public void setFichaFichaBeneficios(final Set<Beneficio> fichaFichaBeneficios) {
-        this.fichaFichaBeneficios = fichaFichaBeneficios;
+    public void setfichaBeneficios(final Set<Beneficio> fichaBeneficios) {
+        this.fichaBeneficios = fichaBeneficios;
     }
 
-    public Set<Situacion> getFichaFichaSituacions() {
-        return fichaFichaSituacions;
+    public Set<Situacion> getfichaSituacions() {
+        return fichaSituacions;
     }
 
-    public void setFichaFichaSituacions(final Set<Situacion> fichaFichaSituacions) {
-        this.fichaFichaSituacions = fichaFichaSituacions;
+    public void setfichaSituacions(final Set<Situacion> fichaSituacions) {
+        this.fichaSituacions = fichaSituacions;
     }
 
 }

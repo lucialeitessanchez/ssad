@@ -6,15 +6,33 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+
+import com.vaadin.flow.spring.security.AuthenticationContext;
 
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.data.FichaRepository;
+import ar.gov.santafe.miydh.smgyd.data.Persona;
 
 @Service
 public class FichaService {
     @Autowired
     private FichaRepository fr;
+    @Autowired
+    private EducacionService educacionS;
+    @Autowired
+    private BeneficioService beneficioS;
+    @Autowired
+    private PersonaService personaS;
+    @Autowired
+    private TrabajoService trabajoS;
+    @Autowired
+    private ViviendaService viviendaS;
+    @Autowired
+    private RedAfectivaService redAfectivaS;
+    @Autowired
+    private SaludService saludS;
 
     public List<Ficha> buscarPorDNI(String value) {
         // TODO Auto-generated method stub
@@ -26,11 +44,39 @@ public class FichaService {
         throw new UnsupportedOperationException("Unimplemented method 'buscarPorId'");
     }
 
-    public void crearFicha(String value) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'crearFicha'");
+    public void asociarFicha(Long idFicha){
+        //se debería llamar al servicio de equipo para que haga esta lógica
+        Boolean permitirEdicion=true;//cambiar por metodo que valide permisos
+        AuthenticationContext authenticationContext;
+        SecurityContextHolder.getContext().getAuthentication();
     }
 
+    public Boolean crearFicha(String aDni) {
+        Persona personaFicha=personaS.obtenerCrearPersonaParaFicha(aDni);
+
+        /*
+        if(this.buscarPorDNI(aDni).size()>0){
+            return false;
+        }
+        */
+        Ficha fichaAGuardar= new Ficha();
+        fichaAGuardar.setPersona(personaFicha);
+        Ficha fichaGuardada=fr.save(fichaAGuardar);
+        if(fichaGuardada.getFichaId()>0){
+            educacionS.crearEducacion(fichaGuardada,personaFicha);
+            beneficioS.crearBeneficio(fichaGuardada,personaFicha);
+            saludS.crearSalud(fichaGuardada);
+            trabajoS.crearTrabajo(fichaGuardada,personaFicha); //trabajo necesita persona
+            viviendaS.crearVivienda(fichaGuardada,personaFicha); //vivienda necesita persona
+            redAfectivaS.crearReadAfectiva(fichaGuardada,personaFicha);//red afectiva necesita persona
+
+            return true;
+        }else {
+            return false;
+        }
+
+    }
+    
     /*
     public List<Ficha> buscarPorDNI(String aDNI){
         return fr.findByDniContaining(aDNI);

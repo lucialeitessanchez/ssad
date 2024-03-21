@@ -30,7 +30,7 @@ public class Institucion {
     )
     private Integer institucionId;
 
-    @Column(nullable = false)
+    @Column
     private String nombreInsti;
 
     @Column
@@ -52,7 +52,7 @@ public class Institucion {
     private String mail;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "localidad_localidad_id", nullable = false)
+    @JoinColumn(name = "localidad_localidad_id")
     private Localidad localidadLocalidad;
 
     private Nomencladora nomencladoraNomencladora;

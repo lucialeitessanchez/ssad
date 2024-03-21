@@ -36,12 +36,17 @@ public class RedAfectiva {
     private LocalDate fechaBaja;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "ficha_ficha_id", nullable = false)
-    private Ficha fichaFicha;
+    @JoinColumn(name = "ficha_id")
+    private Ficha ficha;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "persona_persona_id", nullable = false)
+    @JoinColumn(name = "persona_id")
     private Persona personaPersona;
+
+    public RedAfectiva(Ficha aFicha, Persona personaFicha) {
+        this.ficha=aFicha;
+        this.personaPersona=personaFicha;
+    }
 
     public Integer getRedAfectivaId() {
         return redAfectivaId;
@@ -67,12 +72,12 @@ public class RedAfectiva {
         this.fechaBaja = fechaBaja;
     }
 
-    public Ficha getFichaFicha() {
-        return fichaFicha;
+    public Ficha getFicha() {
+        return ficha;
     }
 
-    public void setFichaFicha(final Ficha fichaFicha) {
-        this.fichaFicha = fichaFicha;
+    public void setFicha(final Ficha ficha) {
+        this.ficha = ficha;
     }
 
     public Persona getPersonaPersona() {
