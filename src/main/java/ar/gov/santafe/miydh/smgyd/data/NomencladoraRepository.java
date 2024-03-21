@@ -9,4 +9,6 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 public interface NomencladoraRepository extends JpaRepository<Nomencladora, Long>, JpaSpecificationExecutor<Nomencladora> {
 
     List<Nomencladora> findAllByTipoNomenclador(String aTipoNomenclador);
+    Nomencladora findByTipoNomencladorAndDescripcion(String tipoNomenclador, String descripcion);
+    
 }
