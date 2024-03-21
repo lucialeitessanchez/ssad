@@ -99,15 +99,15 @@ public class Persona {
     private Integer cantHijos;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "localidad_localidad_id_residencia_id", nullable = false)
+    @JoinColumn(name = "localidad_localidad_id_residencia_id")
     private Localidad localidadLocalidadIdResidencia;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "localidad_localidad_id", nullable = false)
+    @JoinColumn(name = "localidad_localidad_id")
     private Localidad localidadLocalidad;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "salud_salud_id", nullable = false)
+    @JoinColumn(name = "salud_salud_id")
     private Salud saludSalud;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -121,7 +121,7 @@ public class Persona {
     @OneToMany(mappedBy = "personaPersona")
     private Set<IntegranteEquipo> personaPersonaIntegranteEquipoes;
 
-    @OneToMany(mappedBy = "personaPersona")
+    @OneToMany(mappedBy = "persona")
     private Set<Ficha> personaPersonaFichas;
 
     @OneToMany(mappedBy = "personaPersona")
@@ -147,6 +147,13 @@ public class Persona {
 
     @OneToMany(mappedBy = "personaPersona")
     private Set<Usuario> personaPersonaUsuarios;
+
+    public Persona(){
+        
+    }
+    public Persona(String aDNI) {
+        this.nrodoc=aDNI;
+    }
 
     public Integer getPersonaId() {
         return personaId;

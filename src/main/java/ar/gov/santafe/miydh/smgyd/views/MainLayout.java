@@ -160,6 +160,8 @@ public class MainLayout extends AppLayout {
 
     private MenuItemInfo[] createMenuItems() {
         return new MenuItemInfo[]{ //
+                new MenuItemInfo("Fichas", LineAwesomeIcon.FILE_ALT.create(), FichasView.class), //
+
                 new MenuItemInfo("Datos Personales", LineAwesomeIcon.USER.create(), DatosPersonalesView.class), //
 
                 new MenuItemInfo("Salud", LineAwesomeIcon.HEARTBEAT_SOLID.create(), SaludView.class), //
@@ -172,13 +174,9 @@ public class MainLayout extends AppLayout {
 
                 new MenuItemInfo("Trabajo", LineAwesomeIcon.BRUSH_SOLID.create(), TrabajoView.class), //
 
-                new MenuItemInfo("Red Afectiva", LineAwesomeIcon.HAND_HOLDING_HEART_SOLID.create(),
-                        RedAfectivaView.class), //
+                new MenuItemInfo("Red Afectiva", LineAwesomeIcon.HAND_HOLDING_HEART_SOLID.create(), RedAfectivaView.class), //
 
-                new MenuItemInfo("Fichas", LineAwesomeIcon.FILE_ALT.create(), FichasView.class), //
-
-                new MenuItemInfo("Intervenir", LineAwesomeIcon.EXCLAMATION_TRIANGLE_SOLID.create(),
-                        IntervenirView.class), //
+                new MenuItemInfo("Intervenir", LineAwesomeIcon.EXCLAMATION_TRIANGLE_SOLID.create(), IntervenirView.class), //
 
                 new MenuItemInfo("Administracion", LineAwesomeIcon.TOOLS_SOLID.create(), AdministracionView.class), //
 

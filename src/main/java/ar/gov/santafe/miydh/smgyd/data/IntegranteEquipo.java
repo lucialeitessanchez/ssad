@@ -31,18 +31,18 @@ public class IntegranteEquipo {
     )
     private Integer integranteEquipoId;
 
-    @Column(nullable = false)
+    @Column
     private LocalDate fechaAlta;
 
     @Column
     private LocalDate fechaBaja;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "equipo_equipo_id", nullable = false)
+    @JoinColumn(name = "equipo_equipo_id")
     private Equipo equipoEquipo;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "persona_persona_id", nullable = false)
+    @JoinColumn(name = "persona_id")
     private Persona personaPersona;
 
     @OneToMany(mappedBy = "integranteEquipoIntegranteEquipo")

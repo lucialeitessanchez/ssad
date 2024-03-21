@@ -27,10 +27,10 @@ public class Localidad {
     )
     private Integer localidadId;
 
-    @Column(nullable = false)
+    @Column
     private String localidad;
 
-    @Column(nullable = false)
+    @Column
     private Integer deptoId;
 
     @Column

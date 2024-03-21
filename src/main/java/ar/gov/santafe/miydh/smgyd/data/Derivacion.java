@@ -11,6 +11,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.Set;
 
@@ -32,23 +33,23 @@ public class Derivacion {
     )
     private Integer derivacionId;
 
-    @Column(nullable = false)
+    @Column
     private LocalDate fechaDerivacion;
 
-    @Column(columnDefinition = "varchar(max)")
+    @Column
     private String motivo;
 
-    @Column(nullable = false, columnDefinition = "datetime2")
-    private OffsetDateTime fechaAlta;
+    @Column
+    private LocalDateTime fechaAlta;
 
     @Column
-    private OffsetDateTime fechaBaja;
+    private LocalDateTime fechaBaja;
 
     @Column(length = 45)
     private String observaciones;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "equipo_equipo_id_origen_id", nullable = false)
+    @JoinColumn(name = "equipo_equipo_id_origen_id")
     private Equipo equipoEquipoIdOrigen;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -60,7 +61,7 @@ public class Derivacion {
     private Institucion institucionInstitucionIdDestino;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "intervencion_intervencion_id", nullable = false)
+    @JoinColumn(name = "intervencion_intervencion_id")
     private Intervencion intervencionIntervencion;
 
     @OneToMany(mappedBy = "derivacionDerivacion")
@@ -90,19 +91,19 @@ public class Derivacion {
         this.motivo = motivo;
     }
 
-    public OffsetDateTime getFechaAlta() {
+    public LocalDateTime getFechaAlta() {
         return fechaAlta;
     }
 
-    public void setFechaAlta(final OffsetDateTime fechaAlta) {
+    public void setFechaAlta(final LocalDateTime fechaAlta) {
         this.fechaAlta = fechaAlta;
     }
 
-    public OffsetDateTime getFechaBaja() {
+    public LocalDateTime getFechaBaja() {
         return fechaBaja;
     }
 
-    public void setFechaBaja(final OffsetDateTime fechaBaja) {
+    public void setFechaBaja(final LocalDateTime fechaBaja) {
         this.fechaBaja = fechaBaja;
     }
 

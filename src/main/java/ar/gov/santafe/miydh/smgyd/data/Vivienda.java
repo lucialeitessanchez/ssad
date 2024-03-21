@@ -50,20 +50,25 @@ public class Vivienda {
     private String fechaBaja;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "ficha_ficha_id", nullable = false)
-    private Ficha fichaFicha;
+    @JoinColumn(name = "ficha_id")
+    private Ficha ficha;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "persona_persona_id", nullable = false)
+    @JoinColumn(name = "persona_id")
     private Persona personaPersona;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "nomencladora_id", insertable = false, updatable = false)
+    @JoinColumn(name = "tipo_vivienda_nomencladora_id")
     private Nomencladora tipoViviendaNomencladora;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "nomencladora_id", insertable = false, updatable = false)
+    @JoinColumn(name = "condicion_vivienda_nomencladora_id")
     private Nomencladora condicionViviendaNomencladora;
+
+    public Vivienda(Ficha aFicha, Persona personaFicha) {
+        this.ficha=aFicha;
+        this.personaPersona=personaFicha;
+    }
 
     public Integer getViviendaId() {
         return viviendaId;
@@ -129,12 +134,12 @@ public class Vivienda {
         this.fechaBaja = fechaBaja;
     }
 
-    public Ficha getFichaFicha() {
-        return fichaFicha;
+    public Ficha getFicha() {
+        return ficha;
     }
 
-    public void setFichaFicha(final Ficha fichaFicha) {
-        this.fichaFicha = fichaFicha;
+    public void setficha(final Ficha ficha) {
+        this.ficha = ficha;
     }
 
     public Persona getPersonaPersona() {
