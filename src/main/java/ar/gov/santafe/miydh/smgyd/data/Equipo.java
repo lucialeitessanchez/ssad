@@ -31,7 +31,7 @@ public class Equipo {
     )
     private Integer equipoId;
 
-    @Column(nullable = false)
+    @Column
     private String nombreEquipo;
 
     @Column(length = 155)
@@ -41,7 +41,7 @@ public class Equipo {
     private OffsetDateTime fechaBaja;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "localidad_localidad_id", nullable = false)
+    @JoinColumn(name = "localidad_localidad_id")
     private Localidad localidadLocalidad;
 
     @OneToMany(mappedBy = "equipoEquipo")

@@ -13,6 +13,24 @@ public class AuthenticatedUser {
 
     private final UserRepository userRepository;
     private final AuthenticationContext authenticationContext;
+    private Long nroFicha=0L;
+    private Boolean permiteEdicion=false;
+
+    public Long getNroFicha() {
+        return nroFicha;
+    }
+
+    public void setNroFicha(Long nroFicha) {
+        this.nroFicha = nroFicha;
+    }
+    
+    public Boolean getPermiteEdicion() {
+        return permiteEdicion;
+    }
+
+    public void setPermiteEdicion(Boolean permiteEdicion) {
+        this.permiteEdicion = permiteEdicion;
+    }
 
     public AuthenticatedUser(AuthenticationContext authenticationContext, UserRepository userRepository) {
         this.userRepository = userRepository;

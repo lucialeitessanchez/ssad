@@ -29,23 +29,23 @@ public class RespuestaDerivacion {
     )
     private Integer respuestaDerivacionId;
 
-    @Column(nullable = false)
+    @Column
     private LocalDate fechaRespuesta;
 
-    @Column(columnDefinition = "varchar(max)")
+    @Column
     private String respuesta;
 
     @Column
     private String observaciones;
 
-    @Column(nullable = false)
+    @Column
     private LocalDate fechaAlta;
 
     @Column
     private LocalDate fechaBaja;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "derivacion_derivacion_id", nullable = false)
+    @JoinColumn(name = "derivacion_derivacion_id")
     private Derivacion derivacionDerivacion;
 
     public Integer getRespuestaDerivacionId() {

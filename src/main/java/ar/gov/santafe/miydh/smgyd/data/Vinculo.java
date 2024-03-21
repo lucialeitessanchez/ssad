@@ -27,7 +27,7 @@ public class Vinculo {
     )
     private Integer vinculoId;
 
-    @Column(nullable = false)
+    @Column
     private String vinculo;
 
     @OneToMany(mappedBy = "vinculoVinculo")
