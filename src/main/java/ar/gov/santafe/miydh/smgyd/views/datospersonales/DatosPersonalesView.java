@@ -88,6 +88,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         otroGeneroT.setVisible(false);
 
         ComboBox<String> comboBoxOrientacion = new ComboBox<>("Orientación sexual");//hacer la opcion de otro
+        setOrientacion(comboBoxOrientacion);
         TextField otroOrientacionSexT = new TextField("");
         otroOrientacionSexT.setVisible(false);
         
@@ -114,10 +115,10 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         telefonoT.setLabel("Teléfono");
         
         NumberField codigoAreaAlT = new NumberField();
-        codigoAreaT.setLabel("Código de Area - alternativo");
-        codigoAreaT.setHelperText("sin 0");
+        codigoAreaAlT.setLabel("Código de Area - alternativo");
+        codigoAreaAlT.setHelperText("sin 0");
         NumberField telefonoAlT = new NumberField();
-        telefonoT.setLabel("Teléfono - alternativo");
+        telefonoAlT.setLabel("Teléfono - alternativo");
 
         NumberField edadContacto = new NumberField();
         edadContacto.setLabel("Edad en el primer contacto");
@@ -195,6 +196,16 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         opciones.add("Varón trans");
         opciones.add("No binarie");
         opciones.add("Género fluido");
+        opciones.add("Otro:");
+        comboBox.setItems(opciones);
+    }
+
+    private void setOrientacion(ComboBox<String> comboBox) {
+        List<String> opciones = new ArrayList<>();
+        opciones.add("Bixesual");
+        opciones.add("Heterosexual");
+        opciones.add("Lesbiana");
+        opciones.add("Varon gay");
         opciones.add("Otro:");
         comboBox.setItems(opciones);
     }
