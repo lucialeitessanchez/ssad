@@ -15,5 +15,6 @@ insert into sample_person(version, id,first_name,last_name,email,phone,date_of_b
 insert into sample_person(version, id,first_name,last_name,email,phone,date_of_birth,occupation,role,important) values (1, 15,'Barbara','Matthieu','barbara.matthieu@derwogi.jm','(940) 463-7299','1929-11-02','Instructional Aide','External',false)
 insert into application_user (version, id, username,name,hashed_password,profile_picture) values (1, '1','user','John Normal','$2a$10$xdbKoM48VySZqVSU/cSlVeJn0Z04XCZ7KZBjUBC00eKo5uLswyOpe',null)
 insert into application_user (version, id, username,name,hashed_password,profile_picture) values (1, '2','admin','Emma Executive','$2a$10$jpLNVNeA7Ar/ZQ2DKbKCm.MuT2ESe.Qop96jipKMq7RaUgCoQedV.',null)
+INSERT INTO `nomencladora` (`nomencladora_id`, `tipo_nomenclador`, `descripcion`) VALUES (252, 'TIPO_TRABAJO', 'SIN EMPLEO')
 insert into user_roles (user_id, roles) values ('2', 'USER')
 insert into user_roles (user_id, roles) values ('2', 'ADMIN')

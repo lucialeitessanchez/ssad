@@ -32,15 +32,15 @@ public class Usuario {
     private Integer integranteEquipoPersonaPersonaId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "persona_persona_id", nullable = false)
+    @JoinColumn(name = "persona_id")
     private Persona personaPersona;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "integrante_equipo_integrante_equipo_id", nullable = false)
+    @JoinColumn(name = "integrante_equipo_integrante_equipo_id")
     private IntegranteEquipo integranteEquipoIntegranteEquipo;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "rol_rol_id", nullable = false)
+    @JoinColumn(name = "rol_rol_id")
     private Rol rolRol;
 
     public Integer getUsuarioId() {

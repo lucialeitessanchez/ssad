@@ -27,7 +27,7 @@ public class Rol {
     )
     private Integer rolId;
 
-    @Column(nullable = false)
+    @Column
     private String rol;
 
     @OneToMany(mappedBy = "rolRol")
