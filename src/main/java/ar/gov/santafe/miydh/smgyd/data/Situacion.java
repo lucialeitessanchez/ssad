@@ -38,6 +38,14 @@ public class Situacion {
     @Column
     private String descripcionSituacion;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "tipo_contacto_nomencladora_id")
+    private Nomencladora tipoContactoNomencladora;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "tipo_motivo_contacto_nomencladora_id")
+    private Nomencladora tipoMotivoContactoNomencladora;
+
     @Column
     private String observaciones;
 
@@ -131,6 +139,22 @@ public class Situacion {
     public void setSituacionSituacionIntervencions(
             final Set<Intervencion> situacionSituacionIntervencions) {
         this.situacionSituacionIntervencions = situacionSituacionIntervencions;
+    }
+
+    public Nomencladora getTipoContactoNomencladora() {
+        return tipoContactoNomencladora;
+    }
+
+    public void setTipoContactoNomencladora(Nomencladora tipoContactoNomencladora) {
+        this.tipoContactoNomencladora = tipoContactoNomencladora;
+    }
+
+    public Nomencladora getTipoMotivoContactoNomencladora() {
+        return tipoMotivoContactoNomencladora;
+    }
+
+    public void setTipoMotivoContactoNomencladora(Nomencladora tipoMotivoContactoNomencladora) {
+        this.tipoMotivoContactoNomencladora = tipoMotivoContactoNomencladora;
     }
 
 }

@@ -50,7 +50,7 @@ public class Ficha {
     @JoinColumn(name = "institucion_institucion_id")
     private Institucion institucionInstitucion;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "persona_id")
     private Persona persona;
 
