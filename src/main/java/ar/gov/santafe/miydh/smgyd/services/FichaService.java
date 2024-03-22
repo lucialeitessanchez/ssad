@@ -1,16 +1,12 @@
 package ar.gov.santafe.miydh.smgyd.services;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-import com.vaadin.flow.spring.security.AuthenticationContext;
 
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.data.FichaRepository;
@@ -44,7 +40,17 @@ public class FichaService {
             }
         }
         return result;
-        
+    }
+
+    public List<Ficha> buscarPorApellido(String value) {
+        List<Ficha> result=new ArrayList<Ficha>();
+        List<Ficha> fichas=fr.findAll();
+        for(Ficha f: fichas){
+            if(f.getPersonaPersona().getApellido().contains(value)){
+                result.add(f);
+            }
+        }
+        return result;
     }
 
     public List<Ficha> buscarPorId(int idFicha) {
@@ -55,6 +61,8 @@ public class FichaService {
         }
         return result;
     }
+
+    
 
     public void asociarFicha(Long idFicha){
         //se debería llamar al servicio de equipo para que haga esta lógica
