@@ -1,11 +1,15 @@
 package ar.gov.santafe.miydh.smgyd.views.vivienda;
 
+import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
+import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import jakarta.annotation.security.RolesAllowed;
 
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
 
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.button.Button;
@@ -28,13 +32,19 @@ import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.component.upload.receivers.MultiFileMemoryBuffer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
 
 @PageTitle("Vivienda")
 @Route(value = "vivienda", layout = MainLayout.class)
 @RolesAllowed("USER")
-public class ViviendaView extends Composite<VerticalLayout> {
 
-    public ViviendaView() {
+public class ViviendaView extends Composite<VerticalLayout> {
+    private final NomencladoraService nomencladoraService; //inyeccion de dependencia
+    @Autowired
+    public ViviendaView(NomencladoraService nomencladoraS) {
+        nomencladoraService = nomencladoraS;
         getContent().setWidth("100%");
         getContent().getStyle().set("flex-grow", "1");
 
@@ -151,12 +161,20 @@ public class ViviendaView extends Composite<VerticalLayout> {
 
     // Métodos para establecer las opciones de los ComboBox
     private void setComboBoxTipovivienda(ComboBox<String> comboBox) {
-        List<String> opciones = new ArrayList<>();
+        /*List<String> opciones = new ArrayList<>();
         opciones.add("Propia");
         opciones.add("Trabajo Formal");
         opciones.add("Trabajo Independiente");
         opciones.add("Cooperativa de trabajo");
-        comboBox.setItems(opciones);
+        comboBox.setItems(opciones);*/
+       
+        List<Nomencladora> nomencladoras = nomencladoraService.obtenerPorTipo("TIPO_VIVIENDA");
+        ArrayList<String> nombres = new ArrayList<String>();
+        for (Nomencladora nomencladora : nomencladoras) {
+            System.out.println(nomencladora.getDescripcion());
+            nombres.add(nomencladora.getDescripcion());
+        }
+        comboBox.setItems(nombres); 
     }
 
     private void setComboBoxCondicionBaño(ComboBox<String> comboBox) {
