@@ -1,5 +1,7 @@
 package ar.gov.santafe.miydh.smgyd.services;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -30,6 +32,9 @@ public class PersonaService {
             return false;
         }
         
+    }
+    public List<Persona> buscarPorDNI(String value) {
+        return pr.findByNrodocContaining(value);
     }
     
 }

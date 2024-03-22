@@ -13,6 +13,7 @@ import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dependency.Uses;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Main;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -21,6 +22,7 @@ import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.server.VaadinSession;
 
 @PageTitle("Fichas")
 @Route(value = "fichas", layout = MainLayout.class)
@@ -60,8 +62,16 @@ public class FichasView extends Composite<VerticalLayout> {
         gridFichas.addComponentColumn(ficha -> {
             Button selectButton = new Button("Seleccionar");
             selectButton.addClickListener(e -> {
-                // Hacá va la lógica de seleccionar esta ficha y asociarla a la sesion mediante los servicios
-                Notification.show("Ficha con ID:" + ficha.getFichaId());
+                // Ficha seleccionada
+                Integer fichaId = ficha.getFichaId();
+                VaadinSession.getCurrent().setAttribute("fichaId", fichaId);
+
+                //LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
+                Boolean editable = true;
+                VaadinSession.getCurrent().setAttribute("editable", editable);
+
+                
+
             });
             return selectButton;
         }).setHeader(" ");
@@ -82,14 +92,14 @@ public class FichasView extends Composite<VerticalLayout> {
             } else if (tipoBusquedaRBG.getValue().equals("Apellido")){//por ID de ficha
                 Notification.show("Funcionalidad aún no implementada, pendiente a creacion personas");
             } else {//por id de ficha
-                int idFicha;
+                int idFichaBuscar;
                 try{
-                    idFicha=Integer.parseInt(textoBusquedaField.getValue());
+                    idFichaBuscar=Integer.parseInt(textoBusquedaField.getValue());
                 } catch (Exception f){
                     Notification.show("Los ID de ficha solo pueden ser números");
-                    idFicha=0;
+                    idFichaBuscar=0;
                 }
-                fichasObtenidas= fs.buscarPorId(idFicha);
+                fichasObtenidas= fs.buscarPorId(idFichaBuscar);
                 if(fichasObtenidas.size()<=0){//no se encontraron
                     gridFichas.setVisible(false);//se vuelve a ocultar la grilla
                     Notification.show("No se encontraron fichas.");
@@ -106,6 +116,7 @@ public class FichasView extends Composite<VerticalLayout> {
         Button crearFichaButton=new Button("Crear");
         crearFichaButton.addClickListener(e ->{
             //llamar al servicio donde se validara cada uno de los campos. y desarmar los errores en notificaciones como se muestra a cont. si todo ok llamar a crear
+            
             if(dniTextField.getValue().equals("")){
                 Notification.show("Debe ingresar un DNI de persona");
             }else {
