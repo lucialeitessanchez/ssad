@@ -1,6 +1,7 @@
 package ar.gov.santafe.miydh.smgyd.views.vivienda;
 
 import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
+import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import jakarta.annotation.security.RolesAllowed;
@@ -32,6 +33,8 @@ import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.component.upload.receivers.MultiFileMemoryBuffer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.server.VaadinSession;
+
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 
@@ -42,9 +45,18 @@ import org.springframework.context.annotation.Configuration;
 
 public class ViviendaView extends Composite<VerticalLayout> {
     private final NomencladoraService nomencladoraService; //inyeccion de dependencia
+    private final FichaService fichaService;
     @Autowired
-    public ViviendaView(NomencladoraService nomencladoraS) {
+    public ViviendaView(NomencladoraService nomencladoraS,FichaService fichaS) {
         nomencladoraService = nomencladoraS;
+        fichaService=fichaS;
+
+        
+        Integer fichaId= (int) VaadinSession.getCurrent().getAttribute("fichaId");
+        //LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
+        Boolean booleanValue = (boolean) VaadinSession.getCurrent().getAttribute("editable");
+
+        
         getContent().setWidth("100%");
         getContent().getStyle().set("flex-grow", "1");
 
@@ -56,7 +68,7 @@ public class ViviendaView extends Composite<VerticalLayout> {
         h5.setWidth("max-content");
         TextField field = new TextField();
         field.setEnabled(false);
-        field.setLabel("Ficha número");
+        field.setValue(String.valueOf(fichaId));
         layoutRow.setWidthFull();
         layoutRow.setHeight("min-content");
         layoutRow.setAlignItems(Alignment.CENTER);
@@ -171,7 +183,6 @@ public class ViviendaView extends Composite<VerticalLayout> {
         List<Nomencladora> nomencladoras = nomencladoraService.obtenerPorTipo("TIPO_VIVIENDA");
         ArrayList<String> nombres = new ArrayList<String>();
         for (Nomencladora nomencladora : nomencladoras) {
-            System.out.println(nomencladora.getDescripcion());
             nombres.add(nomencladora.getDescripcion());
         }
         comboBox.setItems(nombres); 
