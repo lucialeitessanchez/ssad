@@ -46,7 +46,6 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
 
     public DatosPersonalesView() {
         
-
         HorizontalLayout layoutRow = new HorizontalLayout();
         layoutRow.setAlignItems(FlexComponent.Alignment.CENTER);
         H5 h5 = new H5();

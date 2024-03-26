@@ -1,17 +1,22 @@
 package ar.gov.santafe.miydh.smgyd.views.trabajo;
 
+import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
+import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
 import jakarta.annotation.security.RolesAllowed;
 
 import java.util.ArrayList;
 
 import com.vaadin.componentfactory.ToggleButton;
 import com.vaadin.flow.component.Composite;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.formlayout.FormLayout.ResponsiveStep;
 import com.vaadin.flow.component.html.H5;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
@@ -21,17 +26,54 @@ import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.router.RouterLink;
+import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
+import com.vaadin.flow.component.html.Span;
 
 import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+
 import com.vaadin.flow.component.button.Button;
 
 @PageTitle("Trabajo")
 @Route(value = "trabajo", layout = MainLayout.class)
 @RolesAllowed("USER")
 public class TrabajoView extends Composite<VerticalLayout> {
+    private final FichaService fichaService;
+    private Span ventana;
 
-    public TrabajoView() {
+    @Autowired
+    public TrabajoView(FichaService fichaS) {
+        fichaService=fichaS;
+
+        Integer fichaId;
+        Boolean fichaEditable;
+        try{        
+            fichaId= (int) VaadinSession.getCurrent().getAttribute("fichaId");
+            //LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
+            fichaEditable = (boolean) VaadinSession.getCurrent().getAttribute("editable");
+            //buscar datos asociados a esta entidad mediante su servicio
+            } catch (Exception e ){
+                fichaId=0;
+                fichaEditable=false;
+                ventana = new Span(); //aviso de si no tiene ficha
+                ventana.setVisible(false);
+                ConfirmDialog dialog = new ConfirmDialog(); //ventana de dialogo
+                dialog.setHeader("No existe una ficha asociada a la sesión");
+                dialog.setText(
+                "Asegúrate de elegir una en la pestaña de ''Fichas''");
+                RouterLink link = new RouterLink("Ir a Fichas", FichasView.class); //se crea el link a fichas
+        
+                dialog.setConfirmText("Ir a ficha");
+                dialog.addConfirmListener(event -> {
+                   // setStatus("Saved");
+                    UI.getCurrent().navigate(FichasView.class); //se agrega al boton "ir a ficha" el link creado
+                });
+                dialog.open(); //se agrega a la vista la ventana 
+            }
+
         getContent().setWidth("100%");
         getContent().getStyle().set("flex-grow", "1");
 
@@ -45,6 +87,7 @@ public class TrabajoView extends Composite<VerticalLayout> {
         getContent().setAlignItems(Alignment.END);
         field.setEnabled(false);
         field.setLabel("Ficha número");
+        field.setValue(String.valueOf(fichaId));
         //CUANDO ANDE LA BASE DE DATOS TIENE QUE TOMARLA DE AHI HACER LOGICA DESPUES
         layoutRow.setWidthFull();
         getContent().setFlexGrow(1.0, layoutRow);
@@ -71,6 +114,7 @@ public class TrabajoView extends Composite<VerticalLayout> {
         ToggleButton eempaSino = new ToggleButton();
         Button  buttonPrimary = new Button("Primary");
         buttonPrimary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+     
 
         trabajoFormal.setLabel("Trabajo formal?");
         pensionNoContributiva.setLabel("Pension no contributiva?");
@@ -110,5 +154,10 @@ public class TrabajoView extends Composite<VerticalLayout> {
         opciones.add("Municipal");
         opciones.add("Provincial");
         comboBox.setItems(opciones);
+    }
+
+    private void setStatus(String value) {
+        ventana.setText("Status: " + value);
+        ventana.setVisible(true);
     }
 }
