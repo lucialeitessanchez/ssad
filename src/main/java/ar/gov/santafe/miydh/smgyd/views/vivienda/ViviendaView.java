@@ -20,6 +20,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.charts.model.Navigator;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.formlayout.FormLayout.ResponsiveStep;
@@ -27,6 +28,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H5;
 import com.vaadin.flow.component.html.H6;
 import com.vaadin.flow.component.html.NativeLabel;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
@@ -54,6 +56,7 @@ import org.springframework.context.annotation.Configuration;
 public class ViviendaView extends Composite<VerticalLayout> {
     private final NomencladoraService nomencladoraService; //inyeccion de dependencia
     private final FichaService fichaService;
+    private Span ventana;
     
     @Autowired
     public ViviendaView(NomencladoraService nomencladoraS,FichaService fichaS) {
@@ -64,24 +67,30 @@ public class ViviendaView extends Composite<VerticalLayout> {
         
         Integer fichaId;
         Boolean fichaEditable;
-        try{        
-        fichaId= (int) VaadinSession.getCurrent().getAttribute("fichaId");
-        //LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
-        fichaEditable = (boolean) VaadinSession.getCurrent().getAttribute("editable");
-        //buscar datos asociados a esta entidad mediante su servicio
-        } catch (Exception e ){
-            fichaId=0;
-            fichaEditable=false;
+     try{        
+            fichaId= (int) VaadinSession.getCurrent().getAttribute("fichaId");
+            //LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
+            fichaEditable = (boolean) VaadinSession.getCurrent().getAttribute("editable");
+            //buscar datos asociados a esta entidad mediante su servicio
+            } catch (Exception e ){
+                fichaId=0;
+                fichaEditable=false;
+                ventana = new Span(); //aviso de si no tiene ficha
+                ventana.setVisible(false);
+                ConfirmDialog dialog = new ConfirmDialog(); //ventana de dialogo
+                dialog.setHeader("No existe una ficha asociada a la sesión");
+                dialog.setText(
+                "Asegúrate de elegir una en la pestaña de ''Fichas''");
+                RouterLink link = new RouterLink("Ir a Fichas", FichasView.class); //se crea el link a fichas
+        
+                dialog.setConfirmText("Ir a ficha");
+                dialog.addConfirmListener(event -> {
+                   // setStatus("Saved");
+                    UI.getCurrent().navigate(FichasView.class); //se agrega al boton "ir a ficha" el link creado
+                });
+                dialog.open(); //se agrega a la vista la ventana 
+            }
 
-            Dialog noFichaAsoc=new Dialog();
-            noFichaAsoc.setHeaderTitle("Ficha inexistente");
-            H6 textoNoFicha=new H6("No existe una ficha asociada a la sesión, asegúrate de elegir una en la pestaña de ''Fichas''");
-            RouterLink link = new RouterLink("Ir a Fichas", FichasView.class);
-            Element linkElement = link.getElement();
-            linkElement.addEventListener("click", f -> noFichaAsoc.close());
-            noFichaAsoc.add(textoNoFicha,link);
-            noFichaAsoc.open();
-        }
 
         
         getContent().setWidth("100%");
@@ -265,4 +274,11 @@ public class ViviendaView extends Composite<VerticalLayout> {
         opciones.add("USUARIO/A/E DE LA EPE");
         comboBox.setItems(opciones);
     }
+
+    private void setStatus(String value) {
+        ventana.setText("Status: " + value);
+        ventana.setVisible(true);
+    }
+
+
 }
