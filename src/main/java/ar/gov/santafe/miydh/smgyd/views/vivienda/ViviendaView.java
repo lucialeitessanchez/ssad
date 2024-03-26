@@ -46,6 +46,7 @@ import org.springframework.context.annotation.Configuration;
 public class ViviendaView extends Composite<VerticalLayout> {
     private final NomencladoraService nomencladoraService; //inyeccion de dependencia
     private final FichaService fichaService;
+    
     @Autowired
     public ViviendaView(NomencladoraService nomencladoraS,FichaService fichaS) {
         nomencladoraService = nomencladoraS;
