@@ -1,9 +1,11 @@
 package ar.gov.santafe.miydh.smgyd.views.vivienda;
 
+import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
+import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
 import jakarta.annotation.security.RolesAllowed;
 
 import java.io.InputStream;
@@ -13,13 +15,17 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.vaadin.flow.component.Composite;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.charts.model.Navigator;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.formlayout.FormLayout.ResponsiveStep;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H5;
+import com.vaadin.flow.component.html.H6;
 import com.vaadin.flow.component.html.NativeLabel;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
@@ -33,7 +39,9 @@ import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.component.upload.receivers.MultiFileMemoryBuffer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.VaadinSession;
+import com.vaadin.flow.dom.Element;
 
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -51,10 +59,28 @@ public class ViviendaView extends Composite<VerticalLayout> {
         nomencladoraService = nomencladoraS;
         fichaService=fichaS;
 
+
         
-        Integer fichaId= (int) VaadinSession.getCurrent().getAttribute("fichaId");
+        Integer fichaId;
+        Boolean fichaEditable;
+        try{        
+        fichaId= (int) VaadinSession.getCurrent().getAttribute("fichaId");
         //LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
-        Boolean booleanValue = (boolean) VaadinSession.getCurrent().getAttribute("editable");
+        fichaEditable = (boolean) VaadinSession.getCurrent().getAttribute("editable");
+        //buscar datos asociados a esta entidad mediante su servicio
+        } catch (Exception e ){
+            fichaId=0;
+            fichaEditable=false;
+
+            Dialog noFichaAsoc=new Dialog();
+            noFichaAsoc.setHeaderTitle("Ficha inexistente");
+            H6 textoNoFicha=new H6("No existe una ficha asociada a la sesión, asegúrate de elegir una en la pestaña de ''Fichas''");
+            RouterLink link = new RouterLink("Ir a Fichas", FichasView.class);
+            Element linkElement = link.getElement();
+            linkElement.addEventListener("click", f -> noFichaAsoc.close());
+            noFichaAsoc.add(textoNoFicha,link);
+            noFichaAsoc.open();
+        }
 
         
         getContent().setWidth("100%");
