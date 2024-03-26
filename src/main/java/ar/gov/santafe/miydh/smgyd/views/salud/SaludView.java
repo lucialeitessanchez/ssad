@@ -45,7 +45,7 @@ public class SaludView extends Composite<VerticalLayout> {
         getContent().setFlexGrow(1.0, layoutRow);
         layoutRow.addClassName(Gap.MEDIUM);
         layoutRow.setWidth("100%");
-        layoutRow.setHeight("70px");
+     //   layoutRow.setHeight("70px");
         layoutRow.setAlignItems(Alignment.CENTER);
         layoutRow.setJustifyContentMode(JustifyContentMode.END);
         h5.setText("Número de ficha:");
@@ -78,7 +78,6 @@ public class SaludView extends Composite<VerticalLayout> {
         TextField textField4  = new TextField();
         textField4.setLabel("Profesional de referencia");
         textField4.setWidth("270px");
-
         
         HorizontalLayout layoutRow3 = new HorizontalLayout();
         layoutRow3.setWidthFull();
@@ -87,18 +86,14 @@ public class SaludView extends Composite<VerticalLayout> {
         layoutRow3.setWidth("100%");
         layoutRow3.getStyle().set("flex-grow", "1");
 
-
-
         ToggleButton tratamientoRB = new ToggleButton();
         tratamientoRB.setLabel("Trat. de Hormonización?");
 
         ToggleButton controlMRB = new ToggleButton();
         controlMRB.setLabel("Control médico?");
 
-
         ToggleButton otrosTRB = new ToggleButton();
         otrosTRB.setLabel("Otros tratamientos?");
-  
        
         TextField textField5  = new TextField();
         textField5.setLabel("Cuál?");
@@ -112,7 +107,6 @@ public class SaludView extends Composite<VerticalLayout> {
         textField6.setLabel("Médico de cabecera");
         textField6.setWidth("270px");
 
-
         HorizontalLayout layoutRow4 = new HorizontalLayout();
         layoutRow4.setWidthFull();
         getContent().setFlexGrow(1.0, layoutRow4);
@@ -120,15 +114,12 @@ public class SaludView extends Composite<VerticalLayout> {
         layoutRow4.setWidth("100%");
         layoutRow4.getStyle().set("flex-grow", "1");
 
-
-
         ToggleButton discapacitadoRB = new ToggleButton();
         discapacitadoRB.setLabel("Discapacitado?");
 
         TextField textField7  = new TextField();
         textField7.setLabel("Cuál?");
         textField7.setWidth("300px");
-
     
         ToggleButton cudRB = new ToggleButton();
         cudRB.setLabel("Tiene CUD?");
@@ -139,7 +130,6 @@ public class SaludView extends Composite<VerticalLayout> {
         TextField textField9  = new TextField();
         textField9.setLabel("Observaciones");
         textField9.setWidth("380px");
-
         
         HorizontalLayout layoutRow5 = new HorizontalLayout();
         layoutRow5.setWidthFull();
@@ -149,7 +139,6 @@ public class SaludView extends Composite<VerticalLayout> {
         TextField textField10  = new TextField();
         textField10.setLabel("Profesional");
         textField10.setWidth("300px");
-
         
         ToggleButton consumoRB = new ToggleButton(); 
         consumoRB.setLabel("Consumo de sustancias?");
@@ -162,16 +151,12 @@ public class SaludView extends Composite<VerticalLayout> {
         textField11.setLabel("Observaciones");
         textField11.setWidth("370px");
 
-
         HorizontalLayout layoutRow6 = new HorizontalLayout();
         layoutRow6.setWidthFull();
         getContent().add(layoutRow6);
         TextField textField12  = new TextField();
         textField12.setLabel("Observaciones");
         textField12.setWidth("840px");
-
-        
-        
 
         buttonPrimary.setText("Actualizar Datos");
         buttonPrimary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);

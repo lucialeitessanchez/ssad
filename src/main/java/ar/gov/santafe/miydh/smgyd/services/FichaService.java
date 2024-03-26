@@ -1,15 +1,12 @@
 package ar.gov.santafe.miydh.smgyd.services;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-import com.vaadin.flow.spring.security.AuthenticationContext;
 
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.data.FichaRepository;
@@ -35,30 +32,48 @@ public class FichaService {
     private SaludService saludS;
 
     public List<Ficha> buscarPorDNI(String value) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'buscarPorDNI'");
+        List<Ficha> result=new ArrayList<Ficha>();
+        List<Ficha> fichas=fr.findAll();
+        for(Ficha f: fichas){
+            if(f.getPersonaPersona().getNrodoc().contains(value)){
+                result.add(f);
+            }
+        }
+        return result;
+    }
+
+    public List<Ficha> buscarPorApellido(String value) {
+        List<Ficha> result=new ArrayList<Ficha>();
+        List<Ficha> fichas=fr.findAll();
+        for(Ficha f: fichas){
+            if(f.getPersonaPersona().getApellido().contains(value)){
+                result.add(f);
+            }
+        }
+        return result;
     }
 
     public List<Ficha> buscarPorId(int idFicha) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'buscarPorId'");
+        List<Ficha> result = new ArrayList<Ficha>();
+        Optional<Ficha> optFicha=fr.findById(Long.valueOf(idFicha));
+        if(optFicha.isPresent()){
+            result.add(optFicha.get());
+        }
+        return result;
     }
+
+    
 
     public void asociarFicha(Long idFicha){
         //se debería llamar al servicio de equipo para que haga esta lógica
         Boolean permitirEdicion=true;//cambiar por metodo que valide permisos
-        AuthenticationContext authenticationContext;
-        SecurityContextHolder.getContext().getAuthentication();
+        
+        
     }
 
     public Boolean crearFicha(String aDni) {
         Persona personaFicha=personaS.obtenerCrearPersonaParaFicha(aDni);
 
-        /*
-        if(this.buscarPorDNI(aDni).size()>0){
-            return false;
-        }
-        */
         Ficha fichaAGuardar= new Ficha();
         fichaAGuardar.setPersona(personaFicha);
         Ficha fichaGuardada=fr.save(fichaAGuardar);

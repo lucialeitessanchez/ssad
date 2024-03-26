@@ -98,6 +98,8 @@ public class Persona {
     @Column
     private Integer cantHijos;
 
+    private Boolean cambioRegistral;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "localidad_localidad_id_residencia_id")
     private Localidad localidadLocalidadIdResidencia;
@@ -323,6 +325,18 @@ public class Persona {
         this.fechaBaja = fechaBaja;
     }
 
+    public LocalDate getfNac() {
+        return fNac;
+    }
+    public void setfNac(LocalDate fNac) {
+        this.fNac = fNac;
+    }
+    public Boolean getCambioRegistral() {
+        return cambioRegistral;
+    }
+    public void setCambioRegistral(Boolean cambioRegistral) {
+        this.cambioRegistral = cambioRegistral;
+    }
     public Integer getHijos() {
         return hijos;
     }

@@ -1,12 +1,17 @@
 package ar.gov.santafe.miydh.smgyd.views.datospersonales;
 
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
+
+import com.vaadin.componentfactory.ToggleButton;
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.dependency.Uses;
+import com.vaadin.flow.component.formlayout.FormLayout;
+import com.vaadin.flow.component.formlayout.FormLayout.ResponsiveStep;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H5;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
@@ -14,14 +19,21 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.splitlayout.SplitLayout;
 import com.vaadin.flow.component.textfield.EmailField;
+import com.vaadin.flow.component.textfield.IntegerField;
+import com.vaadin.flow.component.textfield.NumberField;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.component.upload.Upload;
+import com.vaadin.flow.component.upload.receivers.MultiFileMemoryBuffer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouteAlias;
 import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
 import com.vaadin.flow.theme.lumo.LumoUtility.Padding;
 import jakarta.annotation.security.RolesAllowed;
+
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,196 +45,168 @@ import java.util.List;
 public class DatosPersonalesView extends Composite<VerticalLayout> {
 
     public DatosPersonalesView() {
+        
+
         HorizontalLayout layoutRow = new HorizontalLayout();
+        layoutRow.setAlignItems(FlexComponent.Alignment.CENTER);
         H5 h5 = new H5();
-        TextField textField = new TextField();
-        VerticalLayout layoutColumn2 = new VerticalLayout();
-        HorizontalLayout layoutRow2 = new HorizontalLayout();
-        TextField textField2 = new TextField();
-        TextField textField3 = new TextField();
-        DatePicker datePicker = new DatePicker();
-        HorizontalLayout layoutRow3 = new HorizontalLayout();
-        TextField textField4 = new TextField();
-        TextField textField5 = new TextField();
-        EmailField emailField = new EmailField();
-        HorizontalLayout layoutRow4 = new HorizontalLayout();
-        ComboBox comboBox = new ComboBox();
-        ComboBox comboBox2 = new ComboBox();
-        ComboBox comboBox3 = new ComboBox();
-        HorizontalLayout layoutRow5 = new HorizontalLayout();
-        ComboBox comboBox4 = new ComboBox();
-        TextField textField6 = new TextField();
-        TextField textField7 = new TextField();
-        HorizontalLayout layoutRow6 = new HorizontalLayout();
-        ComboBox comboBox5 = new ComboBox();
-        TextField textField8 = new TextField();
-        TextField textField9 = new TextField();
-        HorizontalLayout layoutRow7 = new HorizontalLayout();
-        TextField textField10 = new TextField();
-        TextField textField11 = new TextField();
-        HorizontalLayout layoutRow8 = new HorizontalLayout();
-        ComboBox comboBox6 = new ComboBox();
-        TextField textField12 = new TextField();
-        Button buttonPrimary = new Button();
-        getContent().addClassName(Padding.SMALL);
-        getContent().setWidth("100%");
-        getContent().getStyle().set("flex-grow", "1");
-        getContent().setJustifyContentMode(JustifyContentMode.START);
-        getContent().setAlignItems(Alignment.CENTER);
-        layoutRow.setWidthFull();
-        getContent().setFlexGrow(1.0, layoutRow);
-        layoutRow.addClassName(Gap.MEDIUM);
-        layoutRow.setWidth("100%");
-        layoutRow.setHeight("min-content");
-        layoutRow.setAlignItems(Alignment.CENTER);
-        layoutRow.setJustifyContentMode(JustifyContentMode.END);
         h5.setText("Ficha número:");
         layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
         h5.setWidth("max-content");
-        textField.setLabel(".");
-        textField.setWidth("min-content");
-        textField.setHeight("30px");
-        layoutColumn2.setWidthFull();
-        getContent().setFlexGrow(1.0, layoutColumn2);
-        layoutColumn2.setWidth("1200px");
-        layoutColumn2.getStyle().set("flex-grow", "1");
-        layoutColumn2.setJustifyContentMode(JustifyContentMode.CENTER);
-        layoutColumn2.setAlignItems(Alignment.CENTER);
-        layoutRow2.setWidthFull();
-        layoutColumn2.setFlexGrow(1.0, layoutRow2);
-        layoutRow2.addClassName(Gap.MEDIUM);
-        layoutRow2.setWidth("100%");
-        layoutRow2.getStyle().set("flex-grow", "1");
-        layoutRow2.setAlignItems(Alignment.START);
-        layoutRow2.setJustifyContentMode(JustifyContentMode.START);
-        textField2.setLabel("Apellidos");
-        textField2.setWidth("300px");
-        textField3.setLabel("Nombres");
-        textField3.setWidth("300px");
-        datePicker.setLabel("Fecha de nacimiento");
-        datePicker.setWidth("300px");
-        layoutRow3.setWidthFull();
-        layoutColumn2.setFlexGrow(1.0, layoutRow3);
-        layoutRow3.addClassName(Gap.MEDIUM);
-        layoutRow3.setWidth("100%");
-        layoutRow3.getStyle().set("flex-grow", "1");
-        layoutRow3.setAlignItems(Alignment.START);
-        layoutRow3.setJustifyContentMode(JustifyContentMode.START);
-        textField4.setLabel("CUIL");
-        textField4.setWidth("300px");
-        textField5.setLabel("DNI");
-        textField5.setWidth("300px");
-        emailField.setLabel("Correo Electrónico");
-        emailField.setWidth("300px");
-        layoutRow4.setWidthFull();
-        layoutColumn2.setFlexGrow(1.0, layoutRow4);
-        layoutRow4.addClassName(Gap.MEDIUM);
-        layoutRow4.setWidth("100%");
-        layoutRow4.getStyle().set("flex-grow", "1");
-        layoutRow4.setAlignItems(Alignment.START);
-        layoutRow4.setJustifyContentMode(JustifyContentMode.START);
-        comboBox.setLabel("Género");
-        comboBox.setWidth("300px");
-        setComboBoxSampleData(comboBox);
-        comboBox2.setLabel("Orientación sexual");
-        comboBox2.setWidth("300px");
-        setComboBoxSampleData(comboBox2);
-        comboBox3.setLabel("Estado civil");
-        comboBox3.setWidth("300px");
-        setComboBoxSampleData(comboBox3);
-        layoutRow5.setWidthFull();
-        layoutColumn2.setFlexGrow(1.0, layoutRow5);
-        layoutRow5.addClassName(Gap.MEDIUM);
-        layoutRow5.setWidth("100%");
-        layoutRow5.getStyle().set("flex-grow", "1");
-        layoutRow5.setAlignItems(Alignment.START);
-        layoutRow5.setJustifyContentMode(JustifyContentMode.START);
-        comboBox4.setLabel("Localidad documento");
-        comboBox4.setWidth("300px");
-        setComboBoxSampleData(comboBox4);
-        textField6.setLabel("Calle y altura documento");
-        textField6.setWidth("300px");
-        textField7.setLabel("Departamento/interno documento");
-        textField7.setWidth("300px");
-        layoutRow6.setWidthFull();
-        layoutColumn2.setFlexGrow(1.0, layoutRow6);
-        layoutRow6.addClassName(Gap.MEDIUM);
-        layoutRow6.setWidth("100%");
-        layoutRow6.getStyle().set("flex-grow", "1");
-        layoutRow6.setAlignItems(Alignment.START);
-        layoutRow6.setJustifyContentMode(JustifyContentMode.START);
-        comboBox5.setLabel("Localidad real");
-        comboBox5.setWidth("300px");
-        setComboBoxSampleData(comboBox5);
-        textField8.setLabel("Calle y altura real");
-        textField8.setWidth("300px");
-        textField9.setLabel("Departamento/interno real");
-        textField9.setWidth("300px");
-        layoutRow7.setWidthFull();
-        layoutColumn2.setFlexGrow(1.0, layoutRow7);
-        layoutRow7.addClassName(Gap.MEDIUM);
-        layoutRow7.setWidth("100%");
-        layoutRow7.getStyle().set("flex-grow", "1");
-        textField10.setLabel("Teléfono Cód. área y número");
-        textField10.setWidth("300px");
-        textField11.setLabel("Teléfono Cód. área y número Alternativo");
-        textField11.setWidth("300px");
-        layoutRow8.setWidthFull();
-        layoutColumn2.setFlexGrow(1.0, layoutRow8);
-        layoutRow8.addClassName(Gap.MEDIUM);
-        layoutRow8.setWidth("100%");
-        layoutRow8.getStyle().set("flex-grow", "1");
-        comboBox6.setLabel("Edad en el primer contacto");
-        comboBox6.setWidth("300px");
-        setComboBoxSampleData(comboBox6);
-        textField12.setLabel("¿Ficha activa?");
-        textField12.setWidth("300px");
-        buttonPrimary.setText("Actualizar Datos");
-        buttonPrimary.setWidth("min-content");
-        buttonPrimary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        TextField field = new TextField();
+        field.setEnabled(false);
+        field.setLabel("Ficha número");
+        layoutRow.setWidthFull();
+        layoutRow.setHeight("min-content");
+        layoutRow.setAlignItems(Alignment.CENTER);
+        layoutRow.setJustifyContentMode(JustifyContentMode.END);
+        layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
+        h5.setWidth("max-content");
+        field.setLabel("");
+        field.setWidth("min-content");
+        field.setHeight("30px");
+        layoutRow.add(h5, field);
         getContent().add(layoutRow);
-        layoutRow.add(h5);
-        layoutRow.add(textField);
-        getContent().add(layoutColumn2);
-        layoutColumn2.add(layoutRow2);
-        layoutRow2.add(textField2);
-        layoutRow2.add(textField3);
-        layoutRow2.add(datePicker);
-        layoutColumn2.add(layoutRow3);
-        layoutRow3.add(textField4);
-        layoutRow3.add(textField5);
-        layoutRow3.add(emailField);
-        layoutColumn2.add(layoutRow4);
-        layoutRow4.add(comboBox);
-        layoutRow4.add(comboBox2);
-        layoutRow4.add(comboBox3);
-        layoutColumn2.add(layoutRow5);
-        layoutRow5.add(comboBox4);
-        layoutRow5.add(textField6);
-        layoutRow5.add(textField7);
-        layoutColumn2.add(layoutRow6);
-        layoutRow6.add(comboBox5);
-        layoutRow6.add(textField8);
-        layoutRow6.add(textField9);
-        layoutColumn2.add(layoutRow7);
-        layoutRow7.add(textField10);
-        layoutRow7.add(textField11);
-        layoutColumn2.add(layoutRow8);
-        layoutRow8.add(comboBox6);
-        layoutRow8.add(textField12);
-        layoutColumn2.add(buttonPrimary);
+
+        //formulario
+        FormLayout formLayout = new FormLayout();
+        getContent().setWidth("80%");
+        getContent().getStyle().set("flex-grow", "1");
+        getContent().setAlignItems(Alignment.CENTER);
+        
+        TextField nombreT = new TextField("Nombre");
+        TextField apellidoT = new TextField("Apellido");
+        DatePicker fechaNacT = new DatePicker("Fecha de nacimiento");
+        TextField cuilT = new TextField("CUIL");
+        NumberField dniT = new NumberField();
+        dniT.setLabel("DNI");
+        EmailField correoET = new EmailField("Correo Electrónico");
+
+        ComboBox<String> comboBoxGenero = new ComboBox<>("Género"); //hacer la opcion de otro
+        setComboBoxGenero(comboBoxGenero);
+        TextField otroGeneroT = new TextField("");
+        otroGeneroT.setVisible(false);
+
+        ComboBox<String> comboBoxOrientacion = new ComboBox<>("Orientación sexual");//hacer la opcion de otro
+        setOrientacion(comboBoxOrientacion);
+        TextField otroOrientacionSexT = new TextField("");
+        otroOrientacionSexT.setVisible(false);
+        
+        ToggleButton cambioRegistral = new ToggleButton();
+        cambioRegistral.setLabel("Cambio registral?");
+        ComboBox<String> comboBoxEstadocivil = new ComboBox<>("Estado civil");
+
+        ComboBox<String> comboBoxLocalidadDoc = new ComboBox<>("Localidad documento"); //localidad solo
+        TextField calleLegalT = new TextField("Calle del documento");
+        NumberField alturaLegalT = new NumberField();
+        alturaLegalT.setLabel("Altura");
+        TextField departamentoLegalT = new TextField("Departamento/interno documento");
+
+        ComboBox<String> comboBoxLocalidadReal = new ComboBox<>("Localidad real"); //es el de residencia
+        TextField calleResidenciaT = new TextField("Calle real");
+        NumberField alturaResidenciaT = new NumberField();
+        alturaResidenciaT.setLabel("Altura real");
+        TextField departamentoRealT = new TextField("Departamento/interno real");
+
+        NumberField codigoAreaT = new NumberField();
+        codigoAreaT.setLabel("Código de Area");
+        codigoAreaT.setHelperText("sin 0");
+        NumberField telefonoT = new NumberField();
+        telefonoT.setLabel("Teléfono");
+        
+        NumberField codigoAreaAlT = new NumberField();
+        codigoAreaAlT.setLabel("Código de Area - alternativo");
+        codigoAreaAlT.setHelperText("sin 0");
+        NumberField telefonoAlT = new NumberField();
+        telefonoAlT.setLabel("Teléfono - alternativo");
+
+        NumberField edadContacto = new NumberField();
+        edadContacto.setLabel("Edad en el primer contacto");
+
+        MultiFileMemoryBuffer archivo = new MultiFileMemoryBuffer();
+        Upload upload = new Upload(archivo);
+        
+        upload.setUploadButton(new Button("Subir Archivo"));
+        //js para que cambie el label del drop
+        upload.getElement().executeJs("setTimeout(() => {" +
+        "const upload = document.querySelector('vaadin-upload');" +
+        "if (upload) {" +
+        "   const dropArea = upload.shadowRoot.querySelector('[part=drop-label]');" +
+        "   if (dropArea) {" +
+        "       dropArea.textContent = 'Soltar Archivo';" +
+        "   }" +
+        "}" +
+        "}, 0);");
+    
+
+        Button  buttonPrimary = new Button("Primary");
+        buttonPrimary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        buttonPrimary.setText("Actualizar Datos");
+
+        // Listener para mostrar el TextField cuando se seleccione "Otro"
+        comboBoxOrientacion.addValueChangeListener(event -> {
+            if ("Otro".equals(event.getValue())) {
+                otroOrientacionSexT.setVisible(true);
+            } else {
+                otroOrientacionSexT.setVisible(false);
+            }
+        });
+
+        comboBoxGenero.addValueChangeListener(event -> {
+            if ("Otro".equals(event.getValue())) {
+                otroGeneroT.setVisible(true);
+            } else {
+                otroGeneroT.setVisible(false);
+            }
+        });
+        
+        //accion de la subida del archivo va aca
+        upload.addSucceededListener(event -> {
+            String fileName = event.getFileName();
+            InputStream inputStream = archivo.getInputStream(fileName);
+
+            // Do something with the file data
+            // processFile(inputStream, fileName);
+        });
+        
+        //centro los elementos
+        getContent().setAlignItems(Alignment.CENTER);
+        formLayout.add(apellidoT,nombreT,fechaNacT,cuilT,dniT,correoET,comboBoxGenero,otroGeneroT,comboBoxOrientacion,otroOrientacionSexT, cambioRegistral,
+        comboBoxEstadocivil,comboBoxLocalidadDoc,calleLegalT,alturaLegalT,departamentoLegalT,comboBoxLocalidadReal,
+        calleResidenciaT,alturaResidenciaT,departamentoRealT,codigoAreaT,telefonoT,codigoAreaAlT,telefonoAlT,edadContacto,upload);
+        formLayout.setResponsiveSteps(
+                // Use one column by default
+                new ResponsiveStep("0", 1),
+                // Use two columns, if the layout's width exceeds 320px
+                new ResponsiveStep("320px", 2),
+                // Use three columns, if the layout's width exceeds 500px
+                new ResponsiveStep("300px", 3));
+
+        SplitLayout splitLayout = new SplitLayout(formLayout, new Div());
+        getContent().add(splitLayout,buttonPrimary);
     }
 
     record SampleItem(String value, String label, Boolean disabled) {
     }
 
-    private void setComboBoxSampleData(ComboBox comboBox) {
-        List<SampleItem> sampleItems = new ArrayList<>();
-        sampleItems.add(new SampleItem("first", "First", null));
-        sampleItems.add(new SampleItem("second", "Second", null));
-        sampleItems.add(new SampleItem("third", "Third", Boolean.TRUE));
-        sampleItems.add(new SampleItem("fourth", "Fourth", null));
-        comboBox.setItems(sampleItems);
-        comboBox.setItemLabelGenerator(item -> ((SampleItem) item).label());
+    private void setComboBoxGenero(ComboBox<String> comboBox) {
+        List<String> opciones = new ArrayList<>();
+        opciones.add("Travesti");
+        opciones.add("Mujer trans");
+        opciones.add("Varón trans");
+        opciones.add("No binarie");
+        opciones.add("Género fluido");
+        opciones.add("Otro:");
+        comboBox.setItems(opciones);
+    }
+
+    private void setOrientacion(ComboBox<String> comboBox) {
+        List<String> opciones = new ArrayList<>();
+        opciones.add("Bixesual");
+        opciones.add("Heterosexual");
+        opciones.add("Lesbiana");
+        opciones.add("Varon gay");
+        opciones.add("Otro:");
+        comboBox.setItems(opciones);
     }
 }

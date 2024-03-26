@@ -182,9 +182,6 @@ public class AdministracionView extends Composite<VerticalLayout> {
                 dialog.open();
             });
 
-
-
-
         panelContent.add(editarButton);
 
         AccordionPanel panel = new AccordionPanel(tipo.toString(), panelContent);
