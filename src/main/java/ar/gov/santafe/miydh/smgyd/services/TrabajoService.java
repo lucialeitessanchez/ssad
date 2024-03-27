@@ -53,10 +53,10 @@ public class TrabajoService {
         Boolean pensionNoContributiva, Boolean sabeEempa, String observacionEempa,
         String observaciones) {
         // Buscar el trabajo asociado a la ficha por su ID
-        List<Trabajo> trabajos = tr.findByFichaId(fichaId);
+        Optional<Trabajo> trabajos = tr.findByFichaId(fichaId);
         if (!trabajos.isEmpty()) {
         // Supongamos que solo hay un trabajo asociado a la ficha (puedes ajustar esto según tus necesidades)
-        Trabajo trabajo = trabajos.get(0);
+        Trabajo trabajo = trabajos.get();
 
         // Actualizar los campos del trabajo
         /* 

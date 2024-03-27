@@ -1,6 +1,8 @@
 package ar.gov.santafe.miydh.smgyd.views.trabajo;
 
+import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
+import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
 import ar.gov.santafe.miydh.smgyd.services.TrabajoService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
@@ -48,12 +50,11 @@ import com.vaadin.flow.component.button.Button;
 public class TrabajoView extends Composite<VerticalLayout> {
     private final FichaService fichaService;
     private final TrabajoService trabajoService;
+    private final NomencladoraService nomencladoraService; 
     private Span ventana;
 
     //componentes
-     // Otros campos del formulario
     private ToggleButton trabajoFormal = new ToggleButton();
-    private TextField lastName = new TextField("Last name");
     private TextField observacionEEMPA = new TextField("Observacion EEMPA");
     private TextField observaciones = new TextField("Observaciones");
     private ToggleButton pensionNoContributiva = new ToggleButton();
@@ -61,11 +62,14 @@ public class TrabajoView extends Composite<VerticalLayout> {
     private Button  buttonPrimary = new Button("Primary");
     private Integer fichaId;
     private Boolean fichaEditable;
-    
+    private ComboBox<String> comboBoxTipoIngreso = new ComboBox<>("Tipo Ingreso");
+    private ComboBox<String> comboBoxCupoLaboral = new ComboBox<>("Cupo Laboral");
+
     @Autowired
-    public TrabajoView(FichaService fichaS,TrabajoService trabajoS) {
+    public TrabajoView(FichaService fichaS,TrabajoService trabajoS,NomencladoraService nomecladoraS) {
         fichaService=fichaS;
         trabajoService=trabajoS;
+        nomencladoraService=nomecladoraS;
 
         
         try{        
@@ -133,10 +137,9 @@ public class TrabajoView extends Composite<VerticalLayout> {
 
         buttonPrimary.setText("Actualizar Datos");
         // ComboBox para Tipo de Ingreso
-        ComboBox<String> comboBoxTipoIngreso = new ComboBox<>("Tipo Ingreso");
         setComboBoxTipoIngreso(comboBoxTipoIngreso);
 
-        ComboBox<String> comboBoxCupoLaboral = new ComboBox<>("Cupo Laboral");
+        
         setComboBoxCupoLaboral(comboBoxCupoLaboral);
 
 
@@ -181,12 +184,20 @@ public class TrabajoView extends Composite<VerticalLayout> {
     }
 
     private void setComboBoxTipoIngreso(ComboBox<String> comboBox) {
+        /* 
         List<String> opciones = new ArrayList<>();
         opciones.add("Changas");
         opciones.add("Trabajo Formal");
         opciones.add("Trabajo Independiente");
         opciones.add("Cooperativa de trabajo"); //hacer la logica si trabajo de cooperativa que se abra cual
-        comboBox.setItems(opciones);
+        comboBox.setItems(opciones);*/
+
+          List<Nomencladora> nomencladoras = nomencladoraService.obtenerPorTipo("TIPO_INGRESO");
+        ArrayList<String> nombres = new ArrayList<String>();
+        for (Nomencladora nomencladora : nomencladoras) {
+            nombres.add(nomencladora.getDescripcion());
+        }
+        comboBox.setItems(nombres); 
     }
 
     private void setComboBoxCupoLaboral(ComboBox<String> comboBox) {
