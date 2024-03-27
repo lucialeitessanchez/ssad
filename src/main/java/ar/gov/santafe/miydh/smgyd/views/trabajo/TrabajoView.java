@@ -1,6 +1,7 @@
 package ar.gov.santafe.miydh.smgyd.views.trabajo;
 
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
+import ar.gov.santafe.miydh.smgyd.services.TrabajoService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
 import jakarta.annotation.security.RolesAllowed;
@@ -13,10 +14,14 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
+
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.formlayout.FormLayout.ResponsiveStep;
 import com.vaadin.flow.component.html.H5;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
+import com.vaadin.flow.component.notification.Notification.Position;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
@@ -42,14 +47,27 @@ import com.vaadin.flow.component.button.Button;
 @RolesAllowed("USER")
 public class TrabajoView extends Composite<VerticalLayout> {
     private final FichaService fichaService;
+    private final TrabajoService trabajoService;
     private Span ventana;
 
+    //componentes
+     // Otros campos del formulario
+    private ToggleButton trabajoFormal = new ToggleButton();
+    private TextField lastName = new TextField("Last name");
+    private TextField observacionEEMPA = new TextField("Observacion EEMPA");
+    private TextField observaciones = new TextField("Observaciones");
+    private ToggleButton pensionNoContributiva = new ToggleButton();
+    private ToggleButton eempaSino = new ToggleButton();
+    private Button  buttonPrimary = new Button("Primary");
+    private Integer fichaId;
+    private Boolean fichaEditable;
+    
     @Autowired
-    public TrabajoView(FichaService fichaS) {
+    public TrabajoView(FichaService fichaS,TrabajoService trabajoS) {
         fichaService=fichaS;
+        trabajoService=trabajoS;
 
-        Integer fichaId;
-        Boolean fichaEditable;
+        
         try{        
             fichaId= (int) VaadinSession.getCurrent().getAttribute("fichaId");
             //LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
@@ -100,21 +118,14 @@ public class TrabajoView extends Composite<VerticalLayout> {
         layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
         h5.setWidth("max-content");
         field.setLabel(".");
-       field.setWidth("min-content");
-       field.setHeight("30px");
-       layoutRow.add(h5,field);
+        field.setWidth("min-content");
+        field.setHeight("30px");
+        layoutRow.add(h5,field);
         getContent().add(layoutRow);
 
-         // Otros campos del formulario
-        ToggleButton trabajoFormal = new ToggleButton();
-        TextField lastName = new TextField("Last name");
-        TextField observacionEEMPA = new TextField("Observacion EEMPA");
-        TextField observaciones = new TextField("Observaciones");
-        ToggleButton pensionNoContributiva = new ToggleButton();
-        ToggleButton eempaSino = new ToggleButton();
-        Button  buttonPrimary = new Button("Primary");
+        
         buttonPrimary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-     
+    
 
         trabajoFormal.setLabel("Trabajo formal?");
         pensionNoContributiva.setLabel("Pension no contributiva?");
@@ -136,7 +147,37 @@ public class TrabajoView extends Composite<VerticalLayout> {
                 new ResponsiveStep("500px", 2));
      //   formLayout.setColspan(username, 2);
 
+            
+            //actualizar datos
+            buttonPrimary.addClickListener(event -> {
+            // Obtener los valores de los campos del formulario
+            String tipoIngreso = comboBoxTipoIngreso.getValue();
+            Boolean trabajoFormalBoolean = trabajoFormal.getValue();
+            String cupoLaboral = comboBoxCupoLaboral.getValue();
+            Boolean pensionNoContributiv = pensionNoContributiva.getValue();
+            Boolean sabeEmpa = eempaSino.getValue();
+            String observacionEmpa = observacionEEMPA.getValue();
+            String observacionesValue = observaciones.getValue();
+            Integer ficha = (Integer) VaadinSession.getCurrent().getAttribute("fichaId");
+           // Integer fichaIdi = Integer.valueOf(field.getValue());
+
+            // Actualizar los datos del trabajo mediante el servicio de trabajo
+            boolean actualizado = trabajoService.actualizarTrabajo(ficha, tipoIngreso, trabajoFormalBoolean,
+                    cupoLaboral, pensionNoContributiv, sabeEmpa, observacionEmpa, observacionesValue);
+
+            // Mostrar una notificación según el resultado de la actualización
+            if (actualizado) {
+                Notification.show("Datos del trabajo actualizados correctamente", 3000, Position.TOP_CENTER)
+                        .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+            } else {
+                Notification.show("No se pudo actualizar los datos del trabajo", 3000, Position.TOP_CENTER)
+                        .addThemeVariants(NotificationVariant.LUMO_ERROR);
+            }
+        });
+
+
         getContent().add(formLayout, buttonPrimary);
+
     }
 
     private void setComboBoxTipoIngreso(ComboBox<String> comboBox) {
