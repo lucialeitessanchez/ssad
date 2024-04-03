@@ -184,17 +184,10 @@ public class TrabajoView extends Composite<VerticalLayout> {
     }
 
     private void setComboBoxTipoIngreso(ComboBox<String> comboBox) {
-        /* 
-        List<String> opciones = new ArrayList<>();
-        opciones.add("Changas");
-        opciones.add("Trabajo Formal");
-        opciones.add("Trabajo Independiente");
-        opciones.add("Cooperativa de trabajo"); //hacer la logica si trabajo de cooperativa que se abra cual
-        comboBox.setItems(opciones);*/
 
         List<Nomencladora> nomencladoras = nomencladoraService.obtenerPorTipo("TIPO_INGRESO");
         ArrayList<String> nombres = new ArrayList<String>();
-        for (Nomencladora nomencladora : nomencladoras) {
+        for (Nomencladora nomencladora : nomencladoras) { //hacer la logica si trabajo de cooperativa que se abra cual
             nombres.add(nomencladora.getDescripcion());
         }
         comboBox.setItems(nombres); 
