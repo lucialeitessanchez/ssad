@@ -112,12 +112,12 @@ public class Persona {
     @JoinColumn(name = "salud_salud_id")
     private Salud saludSalud;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "nomencladora_id", insertable = false, updatable = false)
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "orientacion_sexual_nomencladora_id")
     private Nomencladora orientacionSexualNomencladora;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "nomencladora_id", insertable = false, updatable = false)
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "genero_nomencladora_id")
     private Nomencladora generoNomencladora;
 
     @OneToMany(mappedBy = "personaPersona")
