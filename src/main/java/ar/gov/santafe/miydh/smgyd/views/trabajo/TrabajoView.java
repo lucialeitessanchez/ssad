@@ -138,6 +138,10 @@ public class TrabajoView extends Composite<VerticalLayout> {
         pensionNoContributiva.setLabel("Pension no contributiva?");
         eempaSino.setLabel("Sabe del EEMPA?");
         
+         //poblar campos con los datos que hay en la base de datos
+        trabajoView=trabajoService.obtenerPorFicha(fichaId);
+        poblarComponentes();
+
 
         buttonPrimary.setText("Actualizar Datos");
         // ComboBox para Tipo de Ingreso
@@ -157,28 +161,7 @@ public class TrabajoView extends Composite<VerticalLayout> {
             //actualizar datos
             buttonPrimary.addClickListener(event -> {
             // Obtener los valores de los campos del formulario
-        //    String tipoIngreso = comboBoxTipoIngreso.getValue();
-            Boolean trabajoFormalBoolean = trabajoFormal.getValue();
-            String cupoLaboral = comboBoxCupoLaboral.getValue();
-            Boolean pensionNoContributiv = pensionNoContributiva.getValue();
-            Boolean sabeEmpa = eempaSino.getValue();
-            String observacionEmpa = observacionEEMPA.getValue();
-            String observacionesValue = observaciones.getValue();
-            Integer ficha = (Integer) VaadinSession.getCurrent().getAttribute("fichaId");
-           // Integer fichaIdi = Integer.valueOf(field.getValue());
-
-            // Actualizar los datos del trabajo mediante el servicio de trabajo
-           // boolean actualizado = trabajoService.actualizarTrabajo(ficha, tipoIngreso, trabajoFormalBoolean,
-             //       cupoLaboral, pensionNoContributiv, sabeEmpa, observacionEmpa, observacionesValue);
-
-            // Mostrar una notificación según el resultado de la actualización
-          //  if (actualizado) {
-                Notification.show("Datos del trabajo actualizados correctamente", 3000, Position.TOP_CENTER)
-                        .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-           // } else {
-                Notification.show("No se pudo actualizar los datos del trabajo", 3000, Position.TOP_CENTER)
-                        .addThemeVariants(NotificationVariant.LUMO_ERROR);
-           // }
+                
         });
 
 
