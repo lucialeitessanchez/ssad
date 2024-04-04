@@ -1,6 +1,8 @@
 package ar.gov.santafe.miydh.smgyd.views.trabajo;
 
 import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
+import ar.gov.santafe.miydh.smgyd.data.TipoNomecladora;
+import ar.gov.santafe.miydh.smgyd.data.Trabajo;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
 import ar.gov.santafe.miydh.smgyd.services.TrabajoService;
@@ -52,6 +54,7 @@ public class TrabajoView extends Composite<VerticalLayout> {
     private final TrabajoService trabajoService;
     private final NomencladoraService nomencladoraService; 
     private Span ventana;
+    private Trabajo trabajoView;
 
     //componentes
     private ToggleButton trabajoFormal = new ToggleButton();
@@ -62,7 +65,7 @@ public class TrabajoView extends Composite<VerticalLayout> {
     private Button  buttonPrimary = new Button("Primary");
     private Integer fichaId;
     private Boolean fichaEditable;
-    private ComboBox<String> comboBoxTipoIngreso = new ComboBox<>("Tipo Ingreso");
+    private ComboBox<Nomencladora> comboBoxTipoIngreso = new ComboBox<>("Tipo Ingreso");
     private ComboBox<String> comboBoxCupoLaboral = new ComboBox<>("Cupo Laboral");
 
     @Autowired
@@ -134,11 +137,11 @@ public class TrabajoView extends Composite<VerticalLayout> {
         trabajoFormal.setLabel("Trabajo formal?");
         pensionNoContributiva.setLabel("Pension no contributiva?");
         eempaSino.setLabel("Sabe del EEMPA?");
+        
 
         buttonPrimary.setText("Actualizar Datos");
         // ComboBox para Tipo de Ingreso
-        setComboBoxTipoIngreso(comboBoxTipoIngreso);
-
+        comboBoxTipoIngreso = new ComboBox<Nomencladora>("Tipo de Ingreso");
         
         setComboBoxCupoLaboral(comboBoxCupoLaboral);
 
@@ -154,7 +157,7 @@ public class TrabajoView extends Composite<VerticalLayout> {
             //actualizar datos
             buttonPrimary.addClickListener(event -> {
             // Obtener los valores de los campos del formulario
-            String tipoIngreso = comboBoxTipoIngreso.getValue();
+        //    String tipoIngreso = comboBoxTipoIngreso.getValue();
             Boolean trabajoFormalBoolean = trabajoFormal.getValue();
             String cupoLaboral = comboBoxCupoLaboral.getValue();
             Boolean pensionNoContributiv = pensionNoContributiva.getValue();
@@ -165,17 +168,17 @@ public class TrabajoView extends Composite<VerticalLayout> {
            // Integer fichaIdi = Integer.valueOf(field.getValue());
 
             // Actualizar los datos del trabajo mediante el servicio de trabajo
-            boolean actualizado = trabajoService.actualizarTrabajo(ficha, tipoIngreso, trabajoFormalBoolean,
-                    cupoLaboral, pensionNoContributiv, sabeEmpa, observacionEmpa, observacionesValue);
+           // boolean actualizado = trabajoService.actualizarTrabajo(ficha, tipoIngreso, trabajoFormalBoolean,
+             //       cupoLaboral, pensionNoContributiv, sabeEmpa, observacionEmpa, observacionesValue);
 
             // Mostrar una notificación según el resultado de la actualización
-            if (actualizado) {
+          //  if (actualizado) {
                 Notification.show("Datos del trabajo actualizados correctamente", 3000, Position.TOP_CENTER)
                         .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-            } else {
+           // } else {
                 Notification.show("No se pudo actualizar los datos del trabajo", 3000, Position.TOP_CENTER)
                         .addThemeVariants(NotificationVariant.LUMO_ERROR);
-            }
+           // }
         });
 
 
@@ -183,14 +186,29 @@ public class TrabajoView extends Composite<VerticalLayout> {
 
     }
 
-    private void setComboBoxTipoIngreso(ComboBox<String> comboBox) {
+    private void poblarComponentes() {
+       
+        //1- OBTENER LOS TIPOS POR NOMENCLADORA (SET ITEMS)
+        //2- PONER EL VALOR QUE ESTÁ EN LA FICHA. (SET VALUE)
+        List<Nomencladora> listNomencladoras;
+
+        listNomencladoras=nomencladoraService.obtenerPorTipo(TipoNomecladora.TIPO_INGRESO.toString());
+        comboBoxTipoIngreso.setItems(listNomencladoras);
+        comboBoxTipoIngreso.setItemLabelGenerator(Nomencladora::getDescripcion);
+        comboBoxTipoIngreso.setValue(trabajoView.getTipoIngresoNomencladora());//pone el valor de la db, si no lo tenía no pone nada.
+
+
+    }
+
+
+    private void setComboBoxTipoIngreso(ComboBox<Nomencladora> comboBox) {
 
         List<Nomencladora> nomencladoras = nomencladoraService.obtenerPorTipo("TIPO_INGRESO");
         ArrayList<String> nombres = new ArrayList<String>();
         for (Nomencladora nomencladora : nomencladoras) { //hacer la logica si trabajo de cooperativa que se abra cual
             nombres.add(nomencladora.getDescripcion());
         }
-        comboBox.setItems(nombres); 
+      //  comboBox.setItems(nombres); 
     }
 
     private void setComboBoxCupoLaboral(ComboBox<String> comboBox) {
