@@ -91,26 +91,11 @@ public class FichaService {
         }
 
     }
+
+    public Ficha obtenerPorId(Integer fichaId) {
+        Optional<Ficha> result = fr.findById(Long.valueOf(fichaId));
+        return result.get();
+    }
     
-    /*
-    public List<Ficha> buscarPorDNI(String aDNI){
-        return fr.findByDniContaining(aDNI);
-    }
-    public Boolean crearFicha(String dniTitular){
-        //cuando se crea una nueva ficha, se deben crear todas las entidades asociadas con sus campos vaciós(trabajo, datos personales, etc)
-        //pendiente hasta que existan las entidades
-        Ficha nuevaFicha=new Ficha(LocalDate.now(), null, dniTitular);
-        Ficha persistedFicha=fr.save(nuevaFicha);
-        if(persistedFicha.getId()>0){
-            return true;
-        }else return false;
-    }
-    public List<Ficha> buscarPorId(Long anId) {
-        List<Ficha> result=new ArrayList<Ficha>();
-        Optional<Ficha> fichaBuscada=fr.findById(anId);
-        if(fichaBuscada.isPresent()){
-            result.add(fichaBuscada.get());
-        }
-        return result;
-    }*/
+   
 }

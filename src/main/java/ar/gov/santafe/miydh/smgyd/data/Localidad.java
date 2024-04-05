@@ -35,11 +35,11 @@ public class Localidad {
 
     @Column
     private String departamento;
-
+/*
     @OneToMany(mappedBy = "localidadLocalidad")
     private Set<Institucion> localidadLocalidadInstitucions;
 
-    @OneToMany(mappedBy = "localidadLocalidadIdResidencia")
+    @OneToMany(mappedBy = "localidad_real_id")
     private Set<Persona> localidadLocalidadIdResidenciaPersonae;
 
     @OneToMany(mappedBy = "localidadLocalidad")
@@ -47,7 +47,7 @@ public class Localidad {
 
     @OneToMany(mappedBy = "localidadLocalidad")
     private Set<Equipo> localidadLocalidadEquipoes;
-
+*/
     public Integer getLocalidadId() {
         return localidadId;
     }
@@ -79,7 +79,7 @@ public class Localidad {
     public void setDepartamento(final String departamento) {
         this.departamento = departamento;
     }
-
+/*
     public Set<Institucion> getLocalidadLocalidadInstitucions() {
         return localidadLocalidadInstitucions;
     }
@@ -113,5 +113,5 @@ public class Localidad {
     public void setLocalidadLocalidadEquipoes(final Set<Equipo> localidadLocalidadEquipoes) {
         this.localidadLocalidadEquipoes = localidadLocalidadEquipoes;
     }
-
+*/
 }
