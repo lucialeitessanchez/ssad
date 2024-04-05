@@ -25,7 +25,7 @@ public class TrabajoService {
     private NomencladoraService ns;
     
     public boolean crearTrabajo(Ficha aFicha, Persona personaFicha){
-        Nomencladora sin_empleo=ns.obtenerPorTipoYDescripcion("TIPO_TRABAJO","SIN EMPLEO");
+        Nomencladora sin_empleo=ns.obtenerPorTipoYDescripcion("TIPO_TRABAJO","SIN TRABAJO");
         Trabajo aGuardar= new Trabajo(aFicha,personaFicha,sin_empleo);
         Trabajo guardada=tr.save(aGuardar);
         if(guardada.getTrabajoId()>0){

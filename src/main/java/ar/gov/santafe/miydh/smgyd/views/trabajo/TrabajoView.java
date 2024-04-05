@@ -158,7 +158,7 @@ public class TrabajoView extends Composite<VerticalLayout> {
         comboBoxTipoIngreso.addValueChangeListener(event -> {
             Nomencladora tipoIngresoSeleccionado = event.getValue();
             // Verificar si el tipo de ingreso seleccionado es "Sin empleo"
-            if (tipoIngresoSeleccionado != null && "SIN EMPLEO".equals(tipoIngresoSeleccionado.getDescripcion() )) {
+            if (tipoIngresoSeleccionado != null && "SIN TRABAJO".equals(tipoIngresoSeleccionado.getDescripcion() )) {
                 trabajoFormal.setEnabled(false); // Desactivar el ToggleButton
                 trabajoFormal.setValue(false); // Establecer su valor a falso
             } else {
@@ -188,7 +188,7 @@ public class TrabajoView extends Composite<VerticalLayout> {
         //Toggle button de trabajo formal 
         // Verificar si el tipo de ingreso inicial es "Sin empleo" y desactivar el ToggleButton correspondiente
         String tipoIngresoInicial = trabajoView.getTipoIngresoNomencladora().getDescripcion();
-        if ("SIN EMPLEO".equals(tipoIngresoInicial)) {
+        if ("SIN TRABAJO".equals(tipoIngresoInicial)) {
             trabajoFormal.setEnabled(false); // Desactivar el ToggleButton
             trabajoFormal.setValue(false); // Establecer su valor a falso
         }
