@@ -30,7 +30,7 @@ public class Trabajo {
     private Integer trabajoId;
 
     @Column
-    private Integer trabajoFormal;
+    private Boolean trabajoFormal;
 
     @Column
     private Boolean cupoLaboral;
@@ -81,11 +81,11 @@ public class Trabajo {
         this.trabajoId = trabajoId;
     }
 
-    public Integer getTrabajoFormal() {
+    public Boolean getTrabajoFormal() {
         return trabajoFormal;
     }
 
-    public void setTrabajoFormal(final Integer trabajoFormal) {
+    public void setTrabajoFormal(final Boolean trabajoFormal) {
         this.trabajoFormal = trabajoFormal;
     }
 

@@ -176,6 +176,8 @@ public class TrabajoView extends Composite<VerticalLayout> {
         comboBoxTipoIngreso.setItemLabelGenerator(Nomencladora::getDescripcion);
         comboBoxTipoIngreso.setValue(trabajoView.getTipoIngresoNomencladora());//pone el valor de la db, si no lo tenía no pone nada.
 
+        // Suponiendo que el campo en la base de datos se llama 'trabajoFormal' y es un booleano
+        trabajoFormal.setValue(trabajoView.isTrabajoFormal());
     }
 
     private void setComboBoxCupoLaboral(ComboBox<String> comboBox) {
