@@ -61,7 +61,7 @@ public class Trabajo {
     @JoinColumn(name = "persona_id")
     private Persona personaPersona;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "tipo_ingreso_nomencladora_id")
     private Nomencladora tipoIngresoNomencladora;
 
@@ -71,6 +71,8 @@ public class Trabajo {
         this.tipoIngresoNomencladora=sin_empleo;
     }
 
+    public Trabajo(){}
+    
     public Integer getTrabajoId() {
         return trabajoId;
     }

@@ -37,15 +37,16 @@ public class TrabajoService {
     }
 
   public Trabajo obtenerPorFicha(Integer fichaId) { //esto es para trabajoService.obtenerFicha(fichaId)- this.poblarComponente(trabajoView)
-    Optional<Trabajo> trabajoOpt = tr.findById(Long.valueOf(fichaId));
-    try {
-        return trabajoOpt.orElseThrow(() -> new NoSuchElementException("No se encontró ningún trabajo con el ID proporcionado"));
-    } catch (NoSuchElementException e) {
-        // Manejar la excepción adecuadamente, por ejemplo, registrándola o devolviendo un valor predeterminado
+    Optional<Trabajo> trabajoOpt = tr.findByFichaId(fichaId);
+    Trabajo result=new Trabajo();
+        try{
+            result=trabajoOpt.get();
+            return result;
+        } catch (Exception e){
         Notification.show("No fue posible acceder a la información");
-        e.printStackTrace(); // Opcionalmente, imprime el seguimiento de la pila
-        return null; // Devuelve un valor predeterminado o maneja la situación de otra manera
-    }
+        }
+
+        return result;
 }
 
 

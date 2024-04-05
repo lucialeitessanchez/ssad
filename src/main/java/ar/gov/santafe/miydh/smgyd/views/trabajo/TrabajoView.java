@@ -74,30 +74,29 @@ public class TrabajoView extends Composite<VerticalLayout> {
         trabajoService=trabajoS;
         nomencladoraService=nomecladoraS;
 
-        
         try{        
             fichaId= (int) VaadinSession.getCurrent().getAttribute("fichaId");
             //LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
             fichaEditable = (boolean) VaadinSession.getCurrent().getAttribute("editable");
             //buscar datos asociados a esta entidad mediante su servicio
-            } catch (Exception e ){
-                fichaId=0;
-                fichaEditable=false;
-                ventana = new Span(); //aviso de si no tiene ficha
-                ventana.setVisible(false);
-                ConfirmDialog dialog = new ConfirmDialog(); //ventana de dialogo
-                dialog.setHeader("No existe una ficha asociada a la sesión");
-                dialog.setText(
-                "Asegúrate de elegir una en la pestaña de ''Fichas''");
-                RouterLink link = new RouterLink("Ir a Fichas", FichasView.class); //se crea el link a fichas
-        
-                dialog.setConfirmText("Ir a ficha");
-                dialog.addConfirmListener(event -> {
-                   // setStatus("Saved");
-                    UI.getCurrent().navigate(FichasView.class); //se agrega al boton "ir a ficha" el link creado
-                });
-                dialog.open(); //se agrega a la vista la ventana 
-            }
+        } catch (Exception e ){
+            fichaId=0;
+            fichaEditable=false;
+            ventana = new Span(); //aviso de si no tiene ficha
+            ventana.setVisible(false);
+            ConfirmDialog dialog = new ConfirmDialog(); //ventana de dialogo
+            dialog.setHeader("No existe una ficha asociada a la sesión");
+            dialog.setText(
+            "Asegúrate de elegir una en la pestaña de ''Fichas''");
+            RouterLink link = new RouterLink("Ir a Fichas", FichasView.class); //se crea el link a fichas
+
+            dialog.setConfirmText("Ir a ficha");
+            dialog.addConfirmListener(event -> {
+                // setStatus("Saved");
+                UI.getCurrent().navigate(FichasView.class); //se agrega al boton "ir a ficha" el link creado
+            });
+            dialog.open(); //se agrega a la vista la ventana 
+        }
 
         getContent().setWidth("100%");
         getContent().getStyle().set("flex-grow", "1");
@@ -130,23 +129,23 @@ public class TrabajoView extends Composite<VerticalLayout> {
         layoutRow.add(h5,field);
         getContent().add(layoutRow);
 
-        
+        comboBoxTipoIngreso = new ComboBox<Nomencladora>("Tipo de Ingreso");
+
         buttonPrimary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-    
+
 
         trabajoFormal.setLabel("Trabajo formal?");
         pensionNoContributiva.setLabel("Pension no contributiva?");
         eempaSino.setLabel("Sabe del EEMPA?");
-        
-         //poblar campos con los datos que hay en la base de datos
+
+        //poblar campos con los datos que hay en la base de datos
         trabajoView=trabajoService.obtenerPorFicha(fichaId);
+        
         poblarComponentes();
 
 
         buttonPrimary.setText("Actualizar Datos");
-        // ComboBox para Tipo de Ingreso
-        comboBoxTipoIngreso = new ComboBox<Nomencladora>("Tipo de Ingreso");
-        
+
         setComboBoxCupoLaboral(comboBoxCupoLaboral);
 
 
@@ -155,13 +154,13 @@ public class TrabajoView extends Composite<VerticalLayout> {
         formLayout.setResponsiveSteps(
                 new ResponsiveStep("0", 1),
                 new ResponsiveStep("500px", 2));
-     //   formLayout.setColspan(username, 2);
+        //   formLayout.setColspan(username, 2);
 
-            
-            //actualizar datos
-            buttonPrimary.addClickListener(event -> {
+
+        //actualizar datos
+        buttonPrimary.addClickListener(event -> {
             // Obtener los valores de los campos del formulario
-                
+
         });
 
 
@@ -170,9 +169,6 @@ public class TrabajoView extends Composite<VerticalLayout> {
     }
 
     private void poblarComponentes() {
-       
-        //1- OBTENER LOS TIPOS POR NOMENCLADORA (SET ITEMS)
-        //2- PONER EL VALOR QUE ESTÁ EN LA FICHA. (SET VALUE)
         List<Nomencladora> listNomencladoras;
 
         listNomencladoras=nomencladoraService.obtenerPorTipo(TipoNomecladora.TIPO_INGRESO.toString());
@@ -180,18 +176,6 @@ public class TrabajoView extends Composite<VerticalLayout> {
         comboBoxTipoIngreso.setItemLabelGenerator(Nomencladora::getDescripcion);
         comboBoxTipoIngreso.setValue(trabajoView.getTipoIngresoNomencladora());//pone el valor de la db, si no lo tenía no pone nada.
 
-
-    }
-
-
-    private void setComboBoxTipoIngreso(ComboBox<Nomencladora> comboBox) {
-
-        List<Nomencladora> nomencladoras = nomencladoraService.obtenerPorTipo("TIPO_INGRESO");
-        ArrayList<String> nombres = new ArrayList<String>();
-        for (Nomencladora nomencladora : nomencladoras) { //hacer la logica si trabajo de cooperativa que se abra cual
-            nombres.add(nomencladora.getDescripcion());
-        }
-      //  comboBox.setItems(nombres); 
     }
 
     private void setComboBoxCupoLaboral(ComboBox<String> comboBox) {
