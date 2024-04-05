@@ -29,22 +29,22 @@ public class Vivienda {
     private Integer viviendaId;
 
     @Column
-    private Boolean condicionBaO;
+    private String condicionBaO;
 
     @Column
-    private Boolean zonaVivienda;
+    private String zonaVivienda;
 
     @Column
-    private Boolean agua;
+    private String agua;
 
     @Column
     private String aguaOtro;
 
     @Column
-    private Boolean gas;
+    private String gas;
 
     @Column
-    private Boolean luz;
+    private String luz;
 
     @Column(length = 45)
     private String fechaBaja;
@@ -57,17 +57,21 @@ public class Vivienda {
     @JoinColumn(name = "persona_id")
     private Persona personaPersona;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "tipo_vivienda_nomencladora_id")
     private Nomencladora tipoViviendaNomencladora;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "condicion_vivienda_nomencladora_id")
     private Nomencladora condicionViviendaNomencladora;
 
     public Vivienda(Ficha aFicha, Persona personaFicha) {
         this.ficha=aFicha;
         this.personaPersona=personaFicha;
+    }
+
+    public Vivienda(){
+        
     }
 
     public Integer getViviendaId() {
@@ -78,27 +82,27 @@ public class Vivienda {
         this.viviendaId = viviendaId;
     }
 
-    public Boolean getCondicionBaO() {
+    public String getCondicionBaO() {
         return condicionBaO;
     }
 
-    public void setCondicionBaO(final Boolean condicionBaO) {
+    public void setCondicionBaO(final String condicionBaO) {
         this.condicionBaO = condicionBaO;
     }
 
-    public Boolean getZonaVivienda() {
+    public String getZonaVivienda() {
         return zonaVivienda;
     }
 
-    public void setZonaVivienda(final Boolean zonaVivienda) {
+    public void setZonaVivienda(final String zonaVivienda) {
         this.zonaVivienda = zonaVivienda;
     }
 
-    public Boolean getAgua() {
+    public String getAgua() {
         return agua;
     }
 
-    public void setAgua(final Boolean agua) {
+    public void setAgua(final String agua) {
         this.agua = agua;
     }
 
@@ -110,19 +114,19 @@ public class Vivienda {
         this.aguaOtro = aguaOtro;
     }
 
-    public Boolean getGas() {
+    public String getGas() {
         return gas;
     }
 
-    public void setGas(final Boolean gas) {
+    public void setGas(final String gas) {
         this.gas = gas;
     }
 
-    public Boolean getLuz() {
+    public String getLuz() {
         return luz;
     }
 
-    public void setLuz(final Boolean luz) {
+    public void setLuz(final String luz) {
         this.luz = luz;
     }
 
