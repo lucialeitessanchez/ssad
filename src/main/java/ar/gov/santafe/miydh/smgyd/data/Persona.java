@@ -57,7 +57,7 @@ public class Persona {
     private String orientacionCual;
 
     @Column
-    private Boolean estadoCivil;
+    private String estadoCivil;
 
     @Column
     private Boolean pronombre;
@@ -100,13 +100,11 @@ public class Persona {
 
     private Boolean cambioRegistral;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "localidad_localidad_id_residencia_id")
-    private Localidad localidadLocalidadIdResidencia;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "localidad_real_id")
+    private Localidad localidadReal;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "localidad_localidad_id")
-    private Localidad localidadLocalidad;
+    private String localidadDni;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "salud_salud_id")
@@ -229,11 +227,11 @@ public class Persona {
         this.orientacionCual = orientacionCual;
     }
 
-    public Boolean getEstadoCivil() {
+    public String getEstadoCivil() {
         return estadoCivil;
     }
 
-    public void setEstadoCivil(final Boolean estadoCivil) {
+    public void setEstadoCivil(final String estadoCivil) {
         this.estadoCivil = estadoCivil;
     }
 
@@ -353,22 +351,18 @@ public class Persona {
         this.cantHijos = cantHijos;
     }
 
-    public Localidad getLocalidadLocalidadIdResidencia() {
-        return localidadLocalidadIdResidencia;
+    public Localidad getLocalidadReal() {
+        return localidadReal;
     }
-
-    public void setLocalidadLocalidadIdResidencia(final Localidad localidadLocalidadIdResidencia) {
-        this.localidadLocalidadIdResidencia = localidadLocalidadIdResidencia;
+    public void setLocalidadReal(Localidad localidadReal) {
+        this.localidadReal = localidadReal;
     }
-
-    public Localidad getLocalidadLocalidad() {
-        return localidadLocalidad;
+    public String getLocalidadDni() {
+        return localidadDni;
     }
-
-    public void setLocalidadLocalidad(final Localidad localidadLocalidad) {
-        this.localidadLocalidad = localidadLocalidad;
+    public void setLocalidadDni(String localidadDni) {
+        this.localidadDni = localidadDni;
     }
-
     public Salud getSaludSalud() {
         return saludSalud;
     }
