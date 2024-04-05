@@ -220,18 +220,6 @@ public class ViviendaView extends Composite<VerticalLayout> {
     }
 
     private void poblarComponentes() {
-        /*
-        comboBoxTipovivienda;
-        comboBoxCondicionVivienda;
-        comboBoxCondicionBaño;
-        comboBoxZonaVivienda;
-        comboBoxGas;
-        comboBoxAgua;
-        comboBoxLuz;
-        otroTextField;
-        */
-        //1- OBTENER LOS TIPOS POR NOMENCLADORA (SET ITEMS)
-        //2- PONER EL VALOR QUE ESTÁ EN LA FICHA. (SET VALUE)
         List<Nomencladora> listNomencladoras;
 
         listNomencladoras=nomencladoraService.obtenerPorTipo(TipoNomecladora.TIPO_VIVIENDA.toString());
