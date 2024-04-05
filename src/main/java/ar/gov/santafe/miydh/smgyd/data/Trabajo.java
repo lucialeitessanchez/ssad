@@ -33,13 +33,13 @@ public class Trabajo {
     private Boolean trabajoFormal;
 
     @Column
-    private Boolean cupoLaboral;
+    private String cupoLaboral;
 
     @Column
-    private Integer pensionNoContributiva;
+    private Boolean pensionNoContributiva;
 
     @Column
-    private Integer sabeDelEempa;
+    private Boolean sabeDelEempa;
 
     @Column
     private String observacionesEempa;
@@ -65,10 +65,9 @@ public class Trabajo {
     @JoinColumn(name = "tipo_ingreso_nomencladora_id")
     private Nomencladora tipoIngresoNomencladora;
 
-    public Trabajo(Ficha aFicha, Persona personaFicha, Nomencladora sin_empleo) {
+    public Trabajo(Ficha aFicha, Persona personaFicha) {
         this.ficha=aFicha;
         this.personaPersona=personaFicha;
-        this.tipoIngresoNomencladora=sin_empleo;
     }
 
     public Trabajo(){}
@@ -89,27 +88,27 @@ public class Trabajo {
         this.trabajoFormal = trabajoFormal;
     }
 
-    public Boolean getCupoLaboral() {
+    public String getCupoLaboral() {
         return cupoLaboral;
     }
 
-    public void setCupoLaboral(final Boolean cupoLaboral) {
+    public void setCupoLaboral(final String cupoLaboral) {
         this.cupoLaboral = cupoLaboral;
     }
 
-    public Integer getPensionNoContributiva() {
+    public Boolean getPensionNoContributiva() {
         return pensionNoContributiva;
     }
 
-    public void setPensionNoContributiva(final Integer pensionNoContributiva) {
+    public void setPensionNoContributiva(final Boolean pensionNoContributiva) {
         this.pensionNoContributiva = pensionNoContributiva;
     }
 
-    public Integer getSabeDelEempa() {
+    public Boolean getSabeDelEempa() {
         return sabeDelEempa;
     }
 
-    public void setSabeDelEempa(final Integer sabeDelEempa) {
+    public void setSabeDelEempa(final Boolean sabeDelEempa) {
         this.sabeDelEempa = sabeDelEempa;
     }
 

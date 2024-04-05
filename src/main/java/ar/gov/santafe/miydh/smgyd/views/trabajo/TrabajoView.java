@@ -74,6 +74,7 @@ public class TrabajoView extends Composite<VerticalLayout> {
         trabajoService=trabajoS;
         nomencladoraService=nomecladoraS;
 
+
         try{        
             fichaId= (int) VaadinSession.getCurrent().getAttribute("fichaId");
             //LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
@@ -196,6 +197,9 @@ public class TrabajoView extends Composite<VerticalLayout> {
         trabajoFormal.setValue(trabajoView.getTrabajoFormal());
             }
         
+            comboBoxCupoLaboral.setValue(trabajoView.getCupoLaboral());
+            
+
         
     }
 
