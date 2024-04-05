@@ -155,7 +155,16 @@ public class TrabajoView extends Composite<VerticalLayout> {
                 new ResponsiveStep("0", 1),
                 new ResponsiveStep("500px", 2));
         //   formLayout.setColspan(username, 2);
-
+        comboBoxTipoIngreso.addValueChangeListener(event -> {
+            Nomencladora tipoIngresoSeleccionado = event.getValue();
+            // Verificar si el tipo de ingreso seleccionado es "Sin empleo"
+            if (tipoIngresoSeleccionado != null && "SIN EMPLEO".equals(tipoIngresoSeleccionado.getDescripcion() )) {
+                trabajoFormal.setEnabled(false); // Desactivar el ToggleButton
+                trabajoFormal.setValue(false); // Establecer su valor a falso
+            } else {
+                trabajoFormal.setEnabled(true); // Habilitar el ToggleButton
+            }
+        });
 
         //actualizar datos
         buttonPrimary.addClickListener(event -> {
@@ -176,8 +185,18 @@ public class TrabajoView extends Composite<VerticalLayout> {
         comboBoxTipoIngreso.setItemLabelGenerator(Nomencladora::getDescripcion);
         comboBoxTipoIngreso.setValue(trabajoView.getTipoIngresoNomencladora());//pone el valor de la db, si no lo tenía no pone nada.
 
-        // Suponiendo que el campo en la base de datos se llama 'trabajoFormal' y es un booleano
-        trabajoFormal.setValue(trabajoView.isTrabajoFormal());
+        //Toggle button de trabajo formal 
+        // Verificar si el tipo de ingreso inicial es "Sin empleo" y desactivar el ToggleButton correspondiente
+        String tipoIngresoInicial = trabajoView.getTipoIngresoNomencladora().getDescripcion();
+        if ("SIN EMPLEO".equals(tipoIngresoInicial)) {
+            trabajoFormal.setEnabled(false); // Desactivar el ToggleButton
+            trabajoFormal.setValue(false); // Establecer su valor a falso
+        }
+        else{ 
+        trabajoFormal.setValue(trabajoView.getTrabajoFormal());
+            }
+        
+        
     }
 
     private void setComboBoxCupoLaboral(ComboBox<String> comboBox) {
