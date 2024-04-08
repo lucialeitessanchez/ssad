@@ -71,6 +71,12 @@ public class Persona {
     @Column
     private String calleLegal;
 
+    @Column (length = 45)
+    private String deptoInternoLegal;
+
+    @Column (length = 45)
+    private String deptoInternoReal;
+
     @Column
     private Integer nroLegal;
 
@@ -175,6 +181,18 @@ public class Persona {
         return nombre;
     }
 
+    public String getDeptoInternoLegal() {
+        return deptoInternoLegal;
+    }
+    public void setDeptoInternoLegal(String deptoInternoLegal) {
+        this.deptoInternoLegal = deptoInternoLegal;
+    }
+    public String getDeptoInternoReal() {
+        return deptoInternoReal;
+    }
+    public void setDeptoInternoReal(String deptoInternoReal) {
+        this.deptoInternoReal = deptoInternoReal;
+    }
     public void setNombre(final String nombre) {
         this.nombre = nombre;
     }
