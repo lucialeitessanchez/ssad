@@ -49,35 +49,11 @@ public class TrabajoService {
         return result;
 }
 
-
-        public boolean actualizarTrabajo(Integer fichaId, String tipoTrabajo, Boolean trabajoFormal, String cupoLaboral,
-        Boolean pensionNoContributiva, Boolean sabeEempa, String observacionEempa,
-        String observaciones) {
-        // Buscar el trabajo asociado a la ficha por su ID
-        Optional<Trabajo> trabajos = tr.findByFichaId(fichaId);
-        if (!trabajos.isEmpty()) {
-        // Supongamos que solo hay un trabajo asociado a la ficha (puedes ajustar esto según tus necesidades)
-        Trabajo trabajo = trabajos.get();
-
-        // Actualizar los campos del trabajo
-        /* 
-        trabajo.setTipoTrabajo(tipoTrabajo);
-        trabajo.setTrabajoFormal(trabajoFormal);
-        trabajo.setCupoLaboral(cupoLaboral);
-        trabajo.setPensionNoContributiva(pensionNoContributiva);
-        trabajo.setSabeEempa(sabeEempa);
-        trabajo.setObservacionEempa(observacionEempa);
-        trabajo.setObservaciones(observaciones); 
-        */
-
-        // Guardar los cambios en la base de datos
-        tr.save(trabajo);
-
-        return true; // La actualización fue exitosa
-        } else {
-        return false; // No se encontró ningún trabajo asociado al ID de la ficha
+        public void actualizarTrabajo(Trabajo v) {
+            tr.saveAndFlush(v);
         }
-        }
+        
+        
 
 
     
