@@ -65,8 +65,9 @@ public class TrabajoView extends Composite<VerticalLayout> {
     private Button  buttonPrimary = new Button("Primary");
     private Integer fichaId;
     private Boolean fichaEditable;
-    private ComboBox<Nomencladora> comboBoxTipoIngreso = new ComboBox<>("Tipo Ingreso");
+    private ComboBox<Nomencladora> comboBoxTipoIngreso = new ComboBox<Nomencladora>("Tipo Ingreso");
     private ComboBox<String> comboBoxCupoLaboral = new ComboBox<>("Cupo Laboral");
+    private TextField queCooperativa = new TextField("Nombre Cooperativa");
 
     @Autowired
     public TrabajoView(FichaService fichaS,TrabajoService trabajoS,NomencladoraService nomecladoraS) {
@@ -136,7 +137,6 @@ public class TrabajoView extends Composite<VerticalLayout> {
         layoutRow.add(h5,field);
         getContent().add(layoutRow);
 
-        comboBoxTipoIngreso = new ComboBox<Nomencladora>("Tipo de Ingreso");
 
         buttonPrimary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
 
@@ -151,7 +151,6 @@ public class TrabajoView extends Composite<VerticalLayout> {
 
 
         FormLayout formLayout = new FormLayout();
-        formLayout.add(comboBoxTipoIngreso, trabajoFormal,comboBoxCupoLaboral, pensionNoContributiva, eempaSino,observacionEEMPA,observaciones );
         formLayout.setResponsiveSteps(
                 new ResponsiveStep("0", 1),
                 new ResponsiveStep("500px", 2));
@@ -165,8 +164,12 @@ public class TrabajoView extends Composite<VerticalLayout> {
             } else {
                 trabajoFormal.setEnabled(true); // Habilitar el ToggleButton
             }
-        });
+            if("COOPERATIVAS".equals(tipoIngresoSeleccionado.getDescripcion())){
+                formLayout.add(comboBoxTipoIngreso,queCooperativa, trabajoFormal,comboBoxCupoLaboral, pensionNoContributiva, eempaSino,observacionEEMPA,observaciones );
+            }
 
+        });
+        formLayout.add(comboBoxTipoIngreso, trabajoFormal,comboBoxCupoLaboral, pensionNoContributiva, eempaSino,observacionEEMPA,observaciones );
         //actualizar datos
         buttonPrimary.addClickListener(event -> {
             // Obtener los valores de los campos del formulario
@@ -181,7 +184,8 @@ public class TrabajoView extends Composite<VerticalLayout> {
     private void poblarComponentes() {
         List<Nomencladora> listNomencladoras;
 
-        listNomencladoras=nomencladoraService.obtenerPorTipo(TipoNomecladora.TIPO_INGRESO.toString());
+        listNomencladoras=nomencladoraService.obtenerPorTipo("TIPO_INGRESO");
+        
         comboBoxTipoIngreso.setItems(listNomencladoras);
         comboBoxTipoIngreso.setItemLabelGenerator(Nomencladora::getDescripcion);
         comboBoxTipoIngreso.setValue(trabajoView.getTipoIngresoNomencladora());//pone el valor de la db, si no lo tenía no pone nada.
@@ -196,9 +200,18 @@ public class TrabajoView extends Composite<VerticalLayout> {
         else{ 
         trabajoFormal.setValue(trabajoView.getTrabajoFormal());
             }
-        
-            
+            //si es una cooperativa el trabajo, deberia mostrar el nombre de esa cooperativa
+            if("COOPERATIVAS".equals(tipoIngresoInicial)){
+                getContent().add(queCooperativa);
+                queCooperativa.setValue(trabajoView.getCualCooperativa());
+            }
 
+        comboBoxCupoLaboral.setValue(trabajoView.getCupoLaboral());
+
+        //si esta vacio lo pone como falso a los SI-NO
+        pensionNoContributiva.setValue(trabajoView.getPensionNoContributiva()!= null ? trabajoView.getPensionNoContributiva() : false);
+        eempaSino.setValue(trabajoView.getSabeDelEempa() != null ? trabajoView.getSabeDelEempa() : false);    
+        
         
     }
 
@@ -210,8 +223,5 @@ public class TrabajoView extends Composite<VerticalLayout> {
         comboBox.setItems(opciones);
     }
 
-    private void setStatus(String value) {
-        ventana.setText("Status: " + value);
-        ventana.setVisible(true);
-    }
+
 }
