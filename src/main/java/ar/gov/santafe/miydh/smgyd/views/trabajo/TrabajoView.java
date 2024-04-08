@@ -169,6 +169,7 @@ public class TrabajoView extends Composite<VerticalLayout> {
             }
 
         });
+        
         formLayout.add(comboBoxTipoIngreso, trabajoFormal,comboBoxCupoLaboral, pensionNoContributiva, eempaSino,observacionEEMPA,observaciones );
         //actualizar datos
         buttonPrimary.addClickListener(event -> {
@@ -202,7 +203,6 @@ public class TrabajoView extends Composite<VerticalLayout> {
             }
             //si es una cooperativa el trabajo, deberia mostrar el nombre de esa cooperativa
             if("COOPERATIVAS".equals(tipoIngresoInicial)){
-                getContent().add(queCooperativa);
                 queCooperativa.setValue(trabajoView.getCualCooperativa());
             }
 
