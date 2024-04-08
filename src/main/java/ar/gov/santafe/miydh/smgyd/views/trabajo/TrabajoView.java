@@ -225,5 +225,27 @@ public class TrabajoView extends Composite<VerticalLayout> {
         comboBox.setItems(opciones);
     }
 
+    public void actualizarTrabajo(){
+        //viviendaView Es el objeto de vivienda
 
+        if(!this.fichaEditable){
+            Notification.show("No tiene permiso para modificar esta ficha");
+            return;
+        }else {
+
+            trabajoView.setTipoIngresoNomencladora(comboBoxTipoIngreso.getValue());
+            trabajoView.setTrabajoFormal(trabajoFormal.getValue());
+            trabajoView.setCualCooperativa(queCooperativa.getValue());
+            trabajoView.setCupoLaboral(comboBoxCupoLaboral.getValue());
+            trabajoView.setPensionNoContributiva(pensionNoContributiva.getValue());
+            trabajoView.setSabeDelEempa(eempaSino.getValue());
+            trabajoView.setObservacionesEempa(observacionEEMPA.getValue());
+            trabajoView.setObservaciones(observaciones.getValue());
+       
+    
+           trabajoService.actualizarTrabajo(this.trabajoView);
+            return;
+        }
+        
+    }
 }
