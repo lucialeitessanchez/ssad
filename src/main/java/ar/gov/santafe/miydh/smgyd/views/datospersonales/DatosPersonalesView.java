@@ -5,12 +5,10 @@ import ar.gov.santafe.miydh.smgyd.data.Localidad;
 import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
 import ar.gov.santafe.miydh.smgyd.data.Persona;
 import ar.gov.santafe.miydh.smgyd.data.TipoNomecladora;
-import ar.gov.santafe.miydh.smgyd.data.Vivienda;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.LocalidadService;
 import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
 import ar.gov.santafe.miydh.smgyd.services.PersonaService;
-import ar.gov.santafe.miydh.smgyd.services.ViviendaService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
 
@@ -37,7 +35,6 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.splitlayout.SplitLayout;
 import com.vaadin.flow.component.textfield.EmailField;
-import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.NumberField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.upload.Upload;
@@ -47,13 +44,10 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouteAlias;
 import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.VaadinSession;
-import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
-import com.vaadin.flow.theme.lumo.LumoUtility.Padding;
 import jakarta.annotation.security.RolesAllowed;
 
 import java.io.InputStream;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 @PageTitle("Datos Personales")
@@ -109,8 +103,6 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         fichaService=fichaS;
         //fin de inyección de dependencias
         
-        
-        
         try{        
             fichaId= (int) VaadinSession.getCurrent().getAttribute("fichaId");
             //LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
@@ -134,9 +126,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
                 });
                 dialog.open(); //se agrega a la vista la ventana 
             }
-            personaView=new Persona();
-        fichaView=fichaS.obtenerPorId(fichaId);
-        personaView=fichaView.getPersonaPersona();
+        
 
         HorizontalLayout layoutRow = new HorizontalLayout();
         layoutRow.setAlignItems(FlexComponent.Alignment.CENTER);
@@ -147,6 +137,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         TextField field = new TextField();
         field.setEnabled(false);
         field.setLabel("Ficha número");
+        field.setValue(Integer.toString(fichaId));
         layoutRow.setWidthFull();
         layoutRow.setHeight("min-content");
         layoutRow.setAlignItems(Alignment.CENTER);
@@ -166,8 +157,13 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         getContent().setAlignItems(Alignment.CENTER);
         
         this.inicializarComponentes();
+        personaView=new Persona();
+        if(fichaId!=0){
+
+        fichaView=fichaS.obtenerPorId(fichaId);
+        personaView=fichaView.getPersonaPersona();
         this.poblarComponentes();
-        
+        }
 
         MultiFileMemoryBuffer archivo = new MultiFileMemoryBuffer();
         Upload upload = new Upload(archivo);
@@ -231,15 +227,19 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         comboBoxEstadocivil.setValue(personaView.getEstadoCivil());
         comboBoxLocalidadDoc.setValue(personaView.getLocalidadDni());
         calleLegalT.setValue(personaView.getCalleLegal() != null ? personaView.getCalleLegal() : "");
-        alturaLegalT.setValue(personaView.getNroLegal() != null ? (double) personaView.getNroLegal() : null); // Assuming it's a Double type
+        alturaLegalT.setValue(personaView.getNroLegal() != null ? (double) personaView.getNroLegal() : 0); // Assuming it's a Double type
         comboBoxLocalidadReal.setValue(personaView.getLocalidadReal());
         calleResidenciaT.setValue(personaView.getCalleResidencia() != null ? personaView.getCalleResidencia() : "");
-        alturaResidenciaT.setValue(personaView.getNroResidencia() != null ? (double) personaView.getNroResidencia() : null); // Assuming it's a Double type
+        alturaResidenciaT.setValue(personaView.getNroResidencia() != null ? (double) personaView.getNroResidencia() : 0); // Assuming it's a Double type
         codigoAreaT.setValue(personaView.getCodArea() != null ? personaView.getCodArea() : "");
         telefonoT.setValue(personaView.getTelefono() != null ? personaView.getTelefono() : "");
         codigoAreaAlT.setValue(personaView.getCodAreaOtro() != null ? personaView.getCodAreaOtro() : "");
         telefonoAlT.setValue(personaView.getTelefonoOtro() != null ? personaView.getTelefonoOtro() : "");
-        edadContacto.setValue(personaView.getEdad1erContacto() != null ? (double)personaView.getEdad1erContacto() : null); // Assuming it's a Double type
+        edadContacto.setValue(personaView.getEdad1erContacto() != null ? (double)personaView.getEdad1erContacto() : 0); // Assuming it's a Double type
+        comboBoxGenero.setValue(personaView.getGeneroNomencladora());
+        comboBoxOrientacion.setValue(personaView.getOrientacionSexualNomencladora());
+        departamentoLegalT.setValue(personaView.getDeptoInternoLegal() != null ? personaView.getDeptoInternoLegal() : "");
+        departamentoRealT.setValue(personaView.getDeptoInternoReal() != null ? personaView.getDeptoInternoReal() : "");
 
     }
     private void inicializarComponentes() {
@@ -252,6 +252,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         correoE = new EmailField("Correo Electrónico");
         cambioRegistral = new ToggleButton("Cambio registral?");
         comboBoxEstadocivil = new ComboBox<String>("Estado civil");
+        comboBoxEstadocivil.setItems(List.of("Casada/o/e","En pareja","Soltera/o/e","Viuda/o/e"));
         comboBoxLocalidadDoc = new ComboBox<String>("Localidad documento");
         comboBoxLocalidadDoc.setItems(localidadService.obtenerNombresLocalidades());
         comboBoxLocalidadDoc.setAllowCustomValue(true);// por si en el dni figura en otra prov
@@ -259,7 +260,6 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         calleLegalT = new TextField("Calle del documento");
         alturaLegalT = new NumberField("Altura");
         departamentoLegalT = new TextField("Departamento/interno documento");
-        //departamentoLegalT.setValue(personaView.get); FALTA EN DB
 
         List<Localidad> listLocalidades;
         listLocalidades=localidadService.traerTodas();
@@ -270,7 +270,6 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         calleResidenciaT = new TextField("Calle real");
         alturaResidenciaT = new NumberField("Altura real");
         departamentoRealT = new TextField("Departamento/interno real");
-        //departamentoRealT.setValue(personaView.get); FALTA EN DB
         codigoAreaT = new TextField("Código de Area");
         codigoAreaT.setHelperText("sin 0");
         telefonoT = new TextField("Teléfono");
@@ -285,13 +284,12 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         comboBoxGenero = new ComboBox<>("Género");
         comboBoxGenero.setItems(listNomencladoras);
         comboBoxGenero.setItemLabelGenerator(Nomencladora::getDescripcion);
-        comboBoxGenero.setValue(personaView.getGeneroNomencladora());
+        
 
         listNomencladoras=nomencladoraService.obtenerPorTipo(TipoNomecladora.TIPO_ORIENTACION.toString());
         comboBoxOrientacion = new ComboBox<>("Orientación sexual");
         comboBoxOrientacion.setItems(listNomencladoras);
         comboBoxOrientacion.setItemLabelGenerator(Nomencladora::getDescripcion);
-        comboBoxOrientacion.setValue(personaView.getGeneroNomencladora());
  
     }
 
@@ -310,18 +308,25 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
             personaView.setLocalidadReal(comboBoxLocalidadReal.getValue());
             personaView.setCalleResidencia(calleResidenciaT.getValue());
             personaView.setNroResidencia((int)Math.round(alturaResidenciaT.getValue()));
+            personaView.setDeptoInternoLegal(departamentoLegalT.getValue());
+            personaView.setDeptoInternoReal(departamentoRealT.getValue());
             personaView.setCodArea(codigoAreaT.getValue());
             personaView.setTelefono(telefonoT.getValue());
             personaView.setCodAreaOtro(codigoAreaAlT.getValue()); 
             personaView.setTelefonoOtro(telefonoAlT.getValue());
             personaView.setEdad1erContacto((int)Math.round(edadContacto.getValue()));
+            personaView.setGeneroNomencladora(comboBoxGenero.getValue());
+            personaView.setOrientacionSexualNomencladora(comboBoxOrientacion.getValue());
 
         } else {
             Notification.show("No tiene permiso para editar en esta ficha");
         }
-    }
 
+        personaService.actualizarPersona(personaView);
+
+    }
+/*
     record SampleItem(String value, String label, Boolean disabled) {
     }
-
+*/
 }

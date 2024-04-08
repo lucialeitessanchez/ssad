@@ -36,5 +36,8 @@ public class PersonaService {
     public List<Persona> buscarPorDNI(String value) {
         return pr.findByNrodocContaining(value);
     }
+    public void actualizarPersona(Persona aPersona) {
+        pr.saveAndFlush(aPersona);
+    }
     
 }
