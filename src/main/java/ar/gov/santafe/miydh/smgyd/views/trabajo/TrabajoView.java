@@ -80,6 +80,12 @@ public class TrabajoView extends Composite<VerticalLayout> {
             //LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
             fichaEditable = (boolean) VaadinSession.getCurrent().getAttribute("editable");
             //buscar datos asociados a esta entidad mediante su servicio
+             //poblar campos con los datos que hay en la base de datos
+            trabajoView=trabajoService.obtenerPorFicha(fichaId);
+            
+            this.poblarComponentes();
+
+
         } catch (Exception e ){
             fichaId=0;
             fichaEditable=false;
@@ -139,12 +145,6 @@ public class TrabajoView extends Composite<VerticalLayout> {
         pensionNoContributiva.setLabel("Pension no contributiva?");
         eempaSino.setLabel("Sabe del EEMPA?");
 
-        //poblar campos con los datos que hay en la base de datos
-        trabajoView=trabajoService.obtenerPorFicha(fichaId);
-        
-        poblarComponentes();
-
-
         buttonPrimary.setText("Actualizar Datos");
 
         setComboBoxCupoLaboral(comboBoxCupoLaboral);
@@ -197,7 +197,6 @@ public class TrabajoView extends Composite<VerticalLayout> {
         trabajoFormal.setValue(trabajoView.getTrabajoFormal());
             }
         
-            comboBoxCupoLaboral.setValue(trabajoView.getCupoLaboral());
             
 
         
