@@ -169,7 +169,7 @@ public class TrabajoView extends Composite<VerticalLayout> {
             }
 
         });
-        
+
         formLayout.add(comboBoxTipoIngreso, trabajoFormal,comboBoxCupoLaboral, pensionNoContributiva, eempaSino,observacionEEMPA,observaciones );
         //actualizar datos
         buttonPrimary.addClickListener(event -> {
@@ -212,7 +212,9 @@ public class TrabajoView extends Composite<VerticalLayout> {
         pensionNoContributiva.setValue(trabajoView.getPensionNoContributiva()!= null ? trabajoView.getPensionNoContributiva() : false);
         eempaSino.setValue(trabajoView.getSabeDelEempa() != null ? trabajoView.getSabeDelEempa() : false);    
         
-        
+        observacionEEMPA.setValue(trabajoView.getObservacionesEempa());
+        observaciones.setValue(trabajoView.getObservaciones());
+
     }
 
     private void setComboBoxCupoLaboral(ComboBox<String> comboBox) {
