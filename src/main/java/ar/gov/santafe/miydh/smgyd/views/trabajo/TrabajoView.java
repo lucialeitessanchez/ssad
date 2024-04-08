@@ -174,7 +174,7 @@ public class TrabajoView extends Composite<VerticalLayout> {
         //actualizar datos
         buttonPrimary.addClickListener(event -> {
             // Obtener los valores de los campos del formulario
-
+            this.actualizarTrabajo();
         });
 
 
