@@ -212,8 +212,9 @@ public class TrabajoView extends Composite<VerticalLayout> {
         pensionNoContributiva.setValue(trabajoView.getPensionNoContributiva()!= null ? trabajoView.getPensionNoContributiva() : false);
         eempaSino.setValue(trabajoView.getSabeDelEempa() != null ? trabajoView.getSabeDelEempa() : false);    
         
-        observacionEEMPA.setValue(trabajoView.getObservacionesEempa());
-        observaciones.setValue(trabajoView.getObservaciones());
+        //si son nulos los lleno con nada para que no se rompa la vista
+        observacionEEMPA.setValue(trabajoView.getObservacionesEempa() != null ? trabajoView.getObservacionesEempa():"");
+        observaciones.setValue(trabajoView.getObservaciones() != null ? trabajoView.getObservaciones():"");
 
     }
 
