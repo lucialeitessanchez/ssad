@@ -242,9 +242,14 @@ public class TrabajoView extends Composite<VerticalLayout> {
             trabajoView.setSabeDelEempa(eempaSino.getValue());
             trabajoView.setObservacionesEempa(observacionEEMPA.getValue());
             trabajoView.setObservaciones(observaciones.getValue());
-       
+
     
-           trabajoService.actualizarTrabajo(this.trabajoView);
+        trabajoService.actualizarTrabajo(this.trabajoView);
+
+       // Mostrar notificación de que se guardaron los datos correctamente
+        Notification notification = new Notification("Los datos se guardaron correctamente", 3000, Position.TOP_CENTER);
+        notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
+        notification.open();
             return;
         }
         
