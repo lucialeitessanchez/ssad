@@ -130,7 +130,7 @@ public class Persona {
     @OneToMany(mappedBy = "persona")
     private Set<Ficha> personaPersonaFichas;
 
-    @OneToMany(mappedBy = "personaPersona")
+    @OneToMany(mappedBy = "persona")
     private Set<PersonaConviviente> personaPersonaPersonaConvivientes;
 
     @OneToMany(mappedBy = "personaPersona")
