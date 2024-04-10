@@ -144,7 +144,15 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         //actualizar datos
         buttonPrimary.addClickListener(event -> {
             // Obtener los valores de los campos del formulario
+        try{ 
             this.actualizarBeneficio();
+        }
+        catch(Exception e){
+            // Mostrar notificación de que se NO guardaron los datos 
+            Notification notification = new Notification("Los datos no se guardaron correctamente", 3000, Position.TOP_CENTER);
+            notification.addThemeVariants(NotificationVariant.LUMO_ERROR); // Cambiar el color a rojo
+            notification.open();
+        }
         });
 
 
