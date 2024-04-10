@@ -9,6 +9,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface SaludRepository extends JpaRepository<Salud, Long>, JpaSpecificationExecutor<Salud> {
-    @Query("SELECT s FROM salud s WHERE s.ficha.id = :fichaId")
+    @Query("SELECT s FROM Salud s WHERE s.ficha.id = :fichaId")
     Optional<Salud> findByFichaId(@Param("fichaId") int fichaId);
 }

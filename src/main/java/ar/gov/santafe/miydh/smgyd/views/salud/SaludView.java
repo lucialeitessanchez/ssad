@@ -86,7 +86,7 @@ try{
              //poblar campos con los datos que hay en la base de datos
             saludView=saludService.obtenerPorFicha(fichaId);
             
-            this.poblarComponentes();
+          //  this.poblarComponentes();
 
 
         } catch (Exception e ){
@@ -107,9 +107,11 @@ try{
             });
             dialog.open(); //se agrega a la vista la ventana 
         }
+        this.poblarComponentes();
+
         getContent().setWidth("100%");
         getContent().getStyle().set("flex-grow", "1");
-        
+
         HorizontalLayout layoutRow = new HorizontalLayout();
         FormLayout formLayout = new FormLayout();
         H5 h5 = new H5();
@@ -127,9 +129,10 @@ try{
         layoutRow.addClassName(Gap.MEDIUM);
         layoutRow.setWidth("100%");
      //   layoutRow.setHeight("70px");
-        layoutRow.setAlignItems(Alignment.CENTER);
+        //layoutRow.setAligtnItems(Alignment.CENTER);
         layoutRow.setJustifyContentMode(JustifyContentMode.END);
         h5.setText("Número de ficha:");
+        textField.setEnabled(false);
         textField.setValue(String.valueOf(fichaId));
         layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
         h5.setWidth("max-content");
@@ -264,13 +267,15 @@ try{
         comboBoxTratamientoRB.setItemLabelGenerator(Nomencladora::getDescripcion);
         comboBoxTratamientoRB.setValue(saludView.getCirugiaModCorporalNomencladora());//pone el valor de la db, si no lo tenía no pone nada.
 
-        causaAsistencia.setValue(saludView.getCausaAsistencia());
+        
 
         //si esta vacio lo pone como falso a los SI-NO
         profesionalReferencia.setValue(saludView.getProfesionalReferencia()!= null ? saludView.getProfesionalReferencia() : "");
         controlMRB.setValue(saludView.getControlMedico() != null ? saludView.getControlMedico() : false);    
         
         //si son nulos los lleno con nada para que no se rompa la vista
+        //causaAsistencia.setValue(saludView.getCausaAsistencia());
+        causaAsistencia.setValue(saludView.getCausaAsistencia()!= null ? saludView.getCausaAsistencia() : "");
         otrosTRB.setValue(saludView.getOtrosTrat() != null ? saludView.getOtrosTrat():false);
         medicoCabecera.setValue(saludView.getMedicoCabecera() != null ? saludView.getMedicoCabecera():"");
         discapacitadoRB.setValue(saludView.getDiscapacitado() != null ? saludView.getDiscapacitado():false);
