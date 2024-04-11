@@ -137,9 +137,6 @@ public class BeneficiosView extends Composite<VerticalLayout> {
                 new ResponsiveStep("0", 1),
                 new ResponsiveStep("500px", 2));
 
-        //agrega a vista los campos y boton
-        formLayout.add(comboBoxTipoBeneficio,obsSantaFeMas,nroExpte5110,comboBoxBeneficio,fechaInicioCobro,observaciones);
-        getContent().add(formLayout, buttonPrimary);      
 
         //actualizar datos
         buttonPrimary.addClickListener(event -> {
@@ -155,8 +152,24 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         }
         });
 
+        //agrega a vista los campos y boton
+        formLayout.add(comboBoxTipoBeneficio,observaciones);
+        
+        //si cambia el tipo de beneficio
+        comboBoxTipoBeneficio.addValueChangeListener(event -> {
+            Nomencladora tipoIngresoSeleccionado = event.getValue();
+            formLayout.removeAll(); // primero saco todo para que no me agregue sobre lo que tengo y desorganice los elementos
+            comboBoxBeneficio.setEnabled(false);
+            if ("SANTA FE+".equals(tipoIngresoSeleccionado.getDescripcion() )) {
+                formLayout.add(comboBoxTipoBeneficio,obsSantaFeMas,comboBoxBeneficio,fechaInicioCobro,observaciones);
+            } 
+            if ("LEY 5110".equals(tipoIngresoSeleccionado.getDescripcion() )) {
+                formLayout.add(comboBoxTipoBeneficio,nroExpte5110,fechaInicioCobro,observaciones);
+            } 
+            formLayout.add(comboBoxTipoBeneficio,comboBoxBeneficio,observaciones);
+        });
 
-
+        getContent().add(formLayout, buttonPrimary);
 
 
 
