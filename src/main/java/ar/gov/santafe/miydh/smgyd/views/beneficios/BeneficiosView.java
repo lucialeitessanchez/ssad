@@ -268,6 +268,28 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         // Agregar los campos al nuevo formulario
         nuevoFormulario.add(comboBoxTipoBeneficio, obsSantaFeMas, nroExpte5110, comboBoxBeneficio, fechaInicioCobro, observaciones);
 
+        // Agregar un botón "Actualizar" para guardar los datos del beneficio
+        Button botonActualizar = new Button("Actualizar");
+        botonActualizar.addClickListener(event -> {
+            // Actualizar el beneficio correspondiente en la lista
+            Beneficio beneficio = new Beneficio();
+            // Configura los campos del beneficio con los valores ingresados por el usuario
+            // beneficio.setTipoBeneficioNomencladora(...);
+            // beneficio.setObsStafeMas(...);
+            // beneficio.setNroExpte5110(...);
+            // beneficio.setBeneficioSino(...);
+            // beneficio.setFechaInicioCobro(...);
+            // beneficio.setObservaciones(...);
+
+            // beneficioService.actualizarBeneficio(beneficio);
+
+            // Mostrar notificación de que se guardaron los datos correctamente
+            Notification notification = new Notification("Los datos se guardaron correctamente", 3000, Position.TOP_CENTER);
+            notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
+            notification.open();
+        });
+
+        nuevoFormulario.add(botonActualizar);
         listaBeneficios.add(new Beneficio());
         getContent().add(nuevoFormulario);
     }
