@@ -49,4 +49,7 @@ public class SaludService {
         return result;
     }
     
+    public void actualizarSalud(Salud v) {
+        sr.saveAndFlush(v);
+    }
 }

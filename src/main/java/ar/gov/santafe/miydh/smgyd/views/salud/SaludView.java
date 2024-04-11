@@ -21,6 +21,9 @@ import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.H5;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.Notification.Position;
+import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
@@ -43,69 +46,68 @@ public class SaludView extends Composite<VerticalLayout> {
 
     private final FichaService fichaService;
     private final SaludService saludService;
-    private final NomencladoraService nomencladoraService; 
+    private final NomencladoraService nomencladoraService;
     private Span ventana;
     private Salud saludView;
 
-    //componentes
+    // componentes
     private ComboBox<Nomencladora> comboBoxTratamientoRB = new ComboBox<Nomencladora>("Trat. de Hormonización?");
     private Integer fichaId;
     private Boolean fichaEditable;
-   // H5 h5 = new H5();
-   // TextField textField = new TextField();
-   private TextField cual  = new TextField();
-   private ToggleButton obraSocialRB = new ToggleButton();
-   private TextField causaAsistencia  = new TextField();
-   private TextField profesionalReferencia  = new TextField();
-   private ToggleButton controlMRB = new ToggleButton();
-   private ToggleButton otrosTRB = new ToggleButton();
-   private TextField tratCual  = new TextField();
-   private TextField medicoCabecera  = new TextField();
-   private ToggleButton discapacitadoRB = new ToggleButton();
-   private TextField discapacidadCual  = new TextField();
-   private ToggleButton cudRB = new ToggleButton();
-   private TextField nroCud  = new TextField();
-   private TextField obsDiscapacidad  = new TextField();
-   private ToggleButton saludMentalRB = new ToggleButton(); 
-   private TextField profesionalSaludMental  = new TextField();
-   private ToggleButton consumoRB = new ToggleButton(); 
-   private ToggleButton tratamientoConsumoRB = new ToggleButton(); 
-   private TextField obsConsumo  = new TextField();
-   private TextField observaciones  = new TextField();
+    // H5 h5 = new H5();
+    // TextField textField = new TextField();
+    private TextField cual = new TextField();
+    private ToggleButton obraSocialRB = new ToggleButton();
+    private TextField causaAsistencia = new TextField();
+    private TextField profesionalReferencia = new TextField();
+    private ToggleButton controlMRB = new ToggleButton();
+    private ToggleButton otrosTRB = new ToggleButton();
+    private TextField tratCual = new TextField();
+    private TextField medicoCabecera = new TextField();
+    private ToggleButton discapacitadoRB = new ToggleButton();
+    private TextField discapacidadCual = new TextField();
+    private ToggleButton cudRB = new ToggleButton();
+    private TextField nroCud = new TextField();
+    private TextField obsDiscapacidad = new TextField();
+    private ToggleButton saludMentalRB = new ToggleButton();
+    private TextField profesionalSaludMental = new TextField();
+    private ToggleButton consumoRB = new ToggleButton();
+    private ToggleButton tratamientoConsumoRB = new ToggleButton();
+    private TextField obsConsumo = new TextField();
+    private TextField observaciones = new TextField();
 
-    public SaludView(FichaService fichaS,SaludService saludS,NomencladoraService nomecladoraS) {
-        fichaService=fichaS;
-        saludService=saludS;
-        nomencladoraService=nomecladoraS;
+    public SaludView(FichaService fichaS, SaludService saludS, NomencladoraService nomecladoraS) {
+        fichaService = fichaS;
+        saludService = saludS;
+        nomencladoraService = nomecladoraS;
 
-try{        
-            fichaId= (int) VaadinSession.getCurrent().getAttribute("fichaId");
-            //LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
+        try {
+            fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
+            // LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
             fichaEditable = (boolean) VaadinSession.getCurrent().getAttribute("editable");
-            //buscar datos asociados a esta entidad mediante su servicio
-             //poblar campos con los datos que hay en la base de datos
-            saludView=saludService.obtenerPorFicha(fichaId);
-            
-          //  this.poblarComponentes();
+            // buscar datos asociados a esta entidad mediante su servicio
+            // poblar campos con los datos que hay en la base de datos
+            saludView = saludService.obtenerPorFicha(fichaId);
 
+            // this.poblarComponentes();
 
-        } catch (Exception e ){
-            fichaId=0;
-            fichaEditable=false;
-            ventana = new Span(); //aviso de si no tiene ficha
+        } catch (Exception e) {
+            fichaId = 0;
+            fichaEditable = false;
+            ventana = new Span(); // aviso de si no tiene ficha
             ventana.setVisible(false);
-            ConfirmDialog dialog = new ConfirmDialog(); //ventana de dialogo
+            ConfirmDialog dialog = new ConfirmDialog(); // ventana de dialogo
             dialog.setHeader("No existe una ficha asociada a la sesión");
             dialog.setText(
-            "Asegúrate de elegir una en la pestaña de ''Fichas''");
-            RouterLink link = new RouterLink("Ir a Fichas", FichasView.class); //se crea el link a fichas
+                    "Asegúrate de elegir una en la pestaña de ''Fichas''");
+            RouterLink link = new RouterLink("Ir a Fichas", FichasView.class); // se crea el link a fichas
 
             dialog.setConfirmText("Ir a ficha");
             dialog.addConfirmListener(event -> {
                 // setStatus("Saved");
-                UI.getCurrent().navigate(FichasView.class); //se agrega al boton "ir a ficha" el link creado
+                UI.getCurrent().navigate(FichasView.class); // se agrega al boton "ir a ficha" el link creado
             });
-            dialog.open(); //se agrega a la vista la ventana 
+            dialog.open(); // se agrega a la vista la ventana
         }
         this.poblarComponentes();
 
@@ -117,8 +119,8 @@ try{
         H5 h5 = new H5();
         TextField textField = new TextField();
         HorizontalLayout layoutRow2 = new HorizontalLayout();
-       
-        //TextField cual  = new TextField();
+
+        // TextField cual = new TextField();
         Button buttonPrimary = new Button();
         getContent().setWidth("100%");
         getContent().setHeight("min-content");
@@ -128,8 +130,8 @@ try{
         getContent().setFlexGrow(1.0, layoutRow);
         layoutRow.addClassName(Gap.MEDIUM);
         layoutRow.setWidth("100%");
-     //   layoutRow.setHeight("70px");
-        //layoutRow.setAligtnItems(Alignment.CENTER);
+        // layoutRow.setHeight("70px");
+        // layoutRow.setAligtnItems(Alignment.CENTER);
         layoutRow.setJustifyContentMode(JustifyContentMode.END);
         h5.setText("Número de ficha:");
         textField.setEnabled(false);
@@ -144,42 +146,42 @@ try{
         layoutRow2.setWidth("100%");
         layoutRow2.getStyle().set("flex-grow", "1");
         layoutRow2.setJustifyContentMode(JustifyContentMode.END);
-        layoutRow2.add(h5,textField);
-        //radioButtom
-        //ToggleButton obraSocialRB = new ToggleButton();
+        layoutRow2.add(h5, textField);
+        // radioButtom
+        // ToggleButton obraSocialRB = new ToggleButton();
         obraSocialRB.setLabel("Obra Social");
         cual.setLabel("Cuál obra social / Efector");
         cual.setWidth("300px");
 
         getContent().add(layoutRow);
         getContent().add(layoutRow2);
- 
-        //TextField causaAsistencia  = new TextField();
+
+        // TextField causaAsistencia = new TextField();
         causaAsistencia.setLabel("Causa de asistencia al efector");
         causaAsistencia.setWidth("430px");
-   
-        //TextField profesionalReferencia  = new TextField();
+
+        // TextField profesionalReferencia = new TextField();
         profesionalReferencia.setLabel("Profesional de referencia");
         profesionalReferencia.setWidth("270px");
-        
+
         HorizontalLayout layoutRow3 = new HorizontalLayout();
         layoutRow3.setWidthFull();
         getContent().setFlexGrow(1.0, layoutRow3);
         layoutRow3.addClassName(Gap.MEDIUM);
         layoutRow3.setWidth("100%");
         layoutRow3.getStyle().set("flex-grow", "1");
-       
-        //ToggleButton controlMRB = new ToggleButton();
+
+        // ToggleButton controlMRB = new ToggleButton();
         controlMRB.setLabel("Control médico?");
 
-        //ToggleButton otrosTRB = new ToggleButton();
+        // ToggleButton otrosTRB = new ToggleButton();
         otrosTRB.setLabel("Otros tratamientos?");
-       
-        //TextField tratCual  = new TextField();
+
+        // TextField tratCual = new TextField();
         tratCual.setLabel("Cuál tratamiento?");
         tratCual.setWidth("200px");
 
-       // TextField medicoCabecera  = new TextField();
+        // TextField medicoCabecera = new TextField();
         medicoCabecera.setLabel("Médico de cabecera");
         medicoCabecera.setWidth("270px");
 
@@ -190,37 +192,37 @@ try{
         layoutRow4.setWidth("100%");
         layoutRow4.getStyle().set("flex-grow", "1");
 
-       // ToggleButton discapacitadoRB = new ToggleButton();
+        // ToggleButton discapacitadoRB = new ToggleButton();
         discapacitadoRB.setLabel("Discapacitado?");
 
-        //TextField discapacidadCual  = new TextField();
+        // TextField discapacidadCual = new TextField();
         discapacidadCual.setLabel("Cuál?");
         discapacidadCual.setWidth("300px");
-    
-        //ToggleButton cudRB = new ToggleButton();
+
+        // ToggleButton cudRB = new ToggleButton();
         cudRB.setLabel("Tiene CUD?");
 
-        //TextField nroCud  = new TextField();
+        // TextField nroCud = new TextField();
         nroCud.setLabel("Nro CUD");
         nroCud.setWidth("190px");
-        //TextField obsDiscapacidad  = new TextField();
+        // TextField obsDiscapacidad = new TextField();
         obsDiscapacidad.setLabel("Observaciones sobre la discapacidad");
         obsDiscapacidad.setWidth("380px");
-        
+
         HorizontalLayout layoutRow5 = new HorizontalLayout();
         layoutRow5.setWidthFull();
 
-        //ToggleButton saludMentalRB = new ToggleButton(); 
+        // ToggleButton saludMentalRB = new ToggleButton();
         saludMentalRB.setLabel("Atención por salud mental?");
-        //TextField profesionalSaludMental  = new TextField();
+        // TextField profesionalSaludMental = new TextField();
         profesionalSaludMental.setLabel("Profesional");
         profesionalSaludMental.setWidth("300px");
-        
-        ToggleButton consumoRB = new ToggleButton(); 
+
+        //ToggleButton consumoRB = new ToggleButton();
         consumoRB.setLabel("Consumo de sustancias?");
 
-//        ToggleButton tratConsumoRB = new ToggleButton(); 
- //       TextField obsConsumo  = new TextField();
+        // ToggleButton tratConsumoRB = new ToggleButton();
+        // TextField obsConsumo = new TextField();
         tratamientoConsumoRB.setLabel("Trat. por consumo?");
         tratamientoConsumoRB.setWidth("135px");
         obsConsumo.setLabel("Observaciones sobre el consumo");
@@ -229,7 +231,7 @@ try{
         HorizontalLayout layoutRow6 = new HorizontalLayout();
         layoutRow6.setWidthFull();
         getContent().add(layoutRow6);
-     //   TextField observaciones  = new TextField();
+        // TextField observaciones = new TextField();
         observaciones.setLabel("Observaciones");
         observaciones.setWidth("840px");
 
@@ -241,18 +243,23 @@ try{
         buttonLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
 
         // Agregar los componentes al formulario
-        formLayout.add(obraSocialRB, causaAsistencia, profesionalReferencia, controlMRB, comboBoxTratamientoRB, controlMRB, otrosTRB,
-                        medicoCabecera, discapacitadoRB, discapacidadCual, cudRB, nroCud, 
-                        obsDiscapacidad, saludMentalRB, profesionalSaludMental, consumoRB, tratamientoConsumoRB, obsConsumo,
-                        observaciones);
+        formLayout.add(obraSocialRB, causaAsistencia, profesionalReferencia, controlMRB, comboBoxTratamientoRB,
+                controlMRB, otrosTRB,tratCual,
+                medicoCabecera, discapacitadoRB, discapacidadCual, cudRB, nroCud,
+                obsDiscapacidad, saludMentalRB, profesionalSaludMental, consumoRB, tratamientoConsumoRB, obsConsumo,
+                observaciones);
 
         // Agregar el diseño horizontal con el botón al formulario
         formLayout.add(buttonLayout);
 
+        buttonPrimary.addClickListener(event -> {
+            // Obtener los valores de los campos del formulario
+            this.actualizarSalud();
+        });
+
         // Agregar el formulario al contenido
         getContent().add(formLayout);
-        
-        
+
     }
 
     record SampleItem(String value, String label, Boolean disabled) {
@@ -261,43 +268,87 @@ try{
     private void poblarComponentes() {
         List<Nomencladora> listNomencladoras;
 
-        listNomencladoras=nomencladoraService.obtenerPorTipo("CIRUGIA_MOD_CORPORAL");
-        
+        listNomencladoras = nomencladoraService.obtenerPorTipo("CIRUGIA_MOD_CORPORAL");
+
         comboBoxTratamientoRB.setItems(listNomencladoras);
         comboBoxTratamientoRB.setItemLabelGenerator(Nomencladora::getDescripcion);
-        comboBoxTratamientoRB.setValue(saludView.getCirugiaModCorporalNomencladora());//pone el valor de la db, si no lo tenía no pone nada.
+        comboBoxTratamientoRB.setValue(saludView.getCirugiaModCorporalNomencladora());// pone el valor de la db, si no
+                                                                                      // lo tenía no pone nada.
 
-        
+        // si esta vacio lo pone como falso a los SI-NO
+        profesionalReferencia
+                .setValue(saludView.getProfesionalReferencia() != null ? saludView.getProfesionalReferencia() : "");
+        controlMRB.setValue(saludView.getControlMedico() != null ? saludView.getControlMedico() : false);
 
-        //si esta vacio lo pone como falso a los SI-NO
-        profesionalReferencia.setValue(saludView.getProfesionalReferencia()!= null ? saludView.getProfesionalReferencia() : "");
-        controlMRB.setValue(saludView.getControlMedico() != null ? saludView.getControlMedico() : false);    
+        // si son nulos los lleno con nada para que no se rompa la vista
+        // causaAsistencia.setValue(saludView.getCausaAsistencia());
         
-        //si son nulos los lleno con nada para que no se rompa la vista
-        //causaAsistencia.setValue(saludView.getCausaAsistencia());
-        causaAsistencia.setValue(saludView.getCausaAsistencia()!= null ? saludView.getCausaAsistencia() : "");
-        otrosTRB.setValue(saludView.getOtrosTrat() != null ? saludView.getOtrosTrat():false);
-        medicoCabecera.setValue(saludView.getMedicoCabecera() != null ? saludView.getMedicoCabecera():"");
-        discapacitadoRB.setValue(saludView.getDiscapacitado() != null ? saludView.getDiscapacitado():false);
-        discapacidadCual.setValue(saludView.getDiscapacidadCual() != null ? saludView.getDiscapacidadCual():"");
-        cudRB.setValue(saludView.getCertificadoCud() != null ? saludView.getCertificadoCud(): false);
-        nroCud.setValue(saludView.getNroCud() != null ? saludView.getNroCud():"");
-        obsDiscapacidad.setValue(saludView.getObsDiscapacidad() != null ? saludView.getObsDiscapacidad():"");
-        saludMentalRB.setValue(saludView.getAtencionSaludMental() != null ? saludView.getAtencionSaludMental(): false);
-        profesionalSaludMental.setValue(saludView.getProfesionalSaludMental() != null ? saludView.getProfesionalSaludMental():"");
-        consumoRB.setValue(saludView.getConsumoSustancias() != null ? saludView.getConsumoSustancias(): false);
-        tratamientoConsumoRB.setValue(saludView.getConsumoTratamiento() != null ? saludView.getConsumoTratamiento():false);
-        obsConsumo.setValue(saludView.getObsConsumo() != null ? saludView.getObsConsumo():"");
-        observaciones.setValue(saludView.getObservaciones() != null ? saludView.getObservaciones():"");
+        obraSocialRB.setValue(saludView.getEfectorObrasocial() != null ? saludView.getEfectorObrasocial() : false);
+        comboBoxTratamientoRB.setValue(saludView.getTratHormonizacionNomencladora());
+        //comboBoxTratamientoRB.setValue(saludView.getTratHormonizacionNomencladora() != null ? saludView.getTratHormonizacionNomencladora() : "");
+        causaAsistencia.setValue(saludView.getCausaAsistencia() != null ? saludView.getCausaAsistencia() : "");
+        otrosTRB.setValue(saludView.getOtrosTrat() != null ? saludView.getOtrosTrat() : false);
+        tratCual.setValue(saludView.getTratCual() != null ? saludView.getTratCual() : "");
+        medicoCabecera.setValue(saludView.getMedicoCabecera() != null ? saludView.getMedicoCabecera() : "");
+        discapacitadoRB.setValue(saludView.getDiscapacitado() != null ? saludView.getDiscapacitado() : false);
+        discapacidadCual.setValue(saludView.getDiscapacidadCual() != null ? saludView.getDiscapacidadCual() : "");
+        cudRB.setValue(saludView.getCertificadoCud() != null ? saludView.getCertificadoCud() : false);
+        nroCud.setValue(saludView.getNroCud() != null ? saludView.getNroCud() : "");
+        obsDiscapacidad.setValue(saludView.getObsDiscapacidad() != null ? saludView.getObsDiscapacidad() : "");
+        saludMentalRB.setValue(saludView.getAtencionSaludMental() != null ? saludView.getAtencionSaludMental() : false);
+        profesionalSaludMental
+                .setValue(saludView.getProfesionalSaludMental() != null ? saludView.getProfesionalSaludMental() : "");
+        consumoRB.setValue(saludView.getConsumoSustancias() != null ? saludView.getConsumoSustancias() : false);
+        tratamientoConsumoRB
+                .setValue(saludView.getConsumoTratamiento() != null ? saludView.getConsumoTratamiento() : false);
+        obsConsumo.setValue(saludView.getObsConsumo() != null ? saludView.getObsConsumo() : "");
+        observaciones.setValue(saludView.getObservaciones() != null ? saludView.getObservaciones() : "");
 
     }
+
     private void setComboBoxSampleData(ComboBox comboBox) {
         List<SampleItem> sampleItems = new ArrayList<>();
         sampleItems.add(new SampleItem("1", "Vaginoplastía", null));
         sampleItems.add(new SampleItem("2", "Faloplastía", null));
         sampleItems.add(new SampleItem("3", "Toracoplastía masculinizante", Boolean.TRUE));
-        //sampleItems.add(new SampleItem("fourth", "Fourth", null));
+        // sampleItems.add(new SampleItem("fourth", "Fourth", null));
         comboBox.setItems(sampleItems);
         comboBox.setItemLabelGenerator(item -> ((SampleItem) item).label());
+    }
+
+    public void actualizarSalud() {
+        // viviendaView Es el objeto de vivienda
+
+        if (!this.fichaEditable) {
+            Notification.show("No tiene permiso para modificar esta ficha");
+            return;
+        } else {
+            
+            saludView.setEfectorObrasocial(obraSocialRB.getValue());
+            saludView.setCausaAsistencia(causaAsistencia.getValue());
+            saludView.setProfesionalReferencia(profesionalReferencia.getValue());
+            saludView.setControlMedico(controlMRB.getValue());
+            saludView.setTratHormonizacionNomencladora(comboBoxTratamientoRB.getValue());
+            saludView.setOtrosTrat(otrosTRB.getValue());
+            saludView.setTratCual(tratCual.getValue());
+            saludView.setMedicoCabecera(medicoCabecera.getValue());
+            saludView.setDiscapacitado(discapacitadoRB.getValue());
+            saludView.setCertificadoCud(cudRB.getValue());
+            saludView.setAtencionSaludMental(saludMentalRB.getValue());
+            saludView.setProfesionalSaludMental(profesionalSaludMental.getValue());
+            saludView.setConsumoSustancias(consumoRB.getValue());
+            saludView.setConsumoTratamiento(tratamientoConsumoRB.getValue());
+            saludView.setObsConsumo(obsConsumo.getValue());
+            saludView.setObservaciones(observaciones.getValue());
+
+            saludService.actualizarSalud(this.saludView);
+
+            // Mostrar notificación de que se guardaron los datos correctamente
+            Notification notification = new Notification("Los datos se guardaron correctamente", 3000,
+                    Position.TOP_CENTER);
+            notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
+            notification.open();
+            return;
+        }
     }
 }

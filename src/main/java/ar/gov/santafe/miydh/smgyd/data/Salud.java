@@ -32,7 +32,7 @@ public class Salud {
     private Integer saludId;
 
     @Column
-    private Integer efectorObrasocial;
+    private Boolean efectorObrasocial;
 
     @Column
     private String cual;
@@ -42,10 +42,7 @@ public class Salud {
 
     @Column
     private String profesionalReferencia;
-
-    @Column
-    private Integer tratHormonizacion;
-
+  
     @Column
     private Boolean controlMedico;
 
@@ -106,6 +103,10 @@ public class Salud {
 
     }
 
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "tratHormonizacion_nomencladora_id")
+    private Nomencladora tratHormonizacionNomencladora;
+
     public Salud(Ficha aFicha) {
         this.ficha=aFicha;
     }
@@ -118,11 +119,11 @@ public class Salud {
         this.saludId = saludId;
     }
 
-    public Integer getEfectorObrasocial() {
+    public Boolean getEfectorObrasocial() {
         return efectorObrasocial;
     }
 
-    public void setEfectorObrasocial(final Integer efectorObrasocial) {
+    public void setEfectorObrasocial(final Boolean efectorObrasocial) {
         this.efectorObrasocial = efectorObrasocial;
     }
 
@@ -150,12 +151,11 @@ public class Salud {
         this.profesionalReferencia = profesionalReferencia;
     }
 
-    public Integer getTratHormonizacion() {
-        return tratHormonizacion;
+    public Nomencladora getTratHormonizacionNomencladora() {
+        return tratHormonizacionNomencladora;
     }
-
-    public void setTratHormonizacion(final Integer tratHormonizacion) {
-        this.tratHormonizacion = tratHormonizacion;
+    public void setTratHormonizacionNomencladora(final Nomencladora tratHormonizacionNomencladora) {
+        this.tratHormonizacionNomencladora = tratHormonizacionNomencladora;
     }
 
     public Boolean getControlMedico() {
