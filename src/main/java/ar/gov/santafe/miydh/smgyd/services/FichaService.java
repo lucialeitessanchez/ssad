@@ -72,7 +72,7 @@ public class FichaService {
     }
 
     public Boolean crearFicha(String aDni) {
-        Persona personaFicha=personaS.obtenerCrearPersonaParaFicha(aDni);
+        Persona personaFicha=personaS.obtenerCrearPersona(aDni);
 
         Ficha fichaAGuardar= new Ficha();
         fichaAGuardar.setPersona(personaFicha);
