@@ -49,6 +49,8 @@ public class BeneficiosView extends Composite<VerticalLayout> {
     private final BeneficioService beneficioService;
     private final FichaService fichaService;
 
+    private List<Beneficio> listaBeneficios = new ArrayList<>();
+
     private Beneficio beneficiosView;
 
     //atributos de sesión
@@ -64,6 +66,8 @@ public class BeneficiosView extends Composite<VerticalLayout> {
     private DatePicker fechaInicioCobro;
     private TextField observaciones;
     private Button  buttonPrimary = new Button("Actualizar datos");
+    private Button buttonAgregar = new Button("Agregar otro beneficio");
+
 
     @Autowired
     public BeneficiosView(BeneficioService beneficioS, FichaService fichaS,NomencladoraService nomencladoraS) {
@@ -130,8 +134,13 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         nroExpte5110 = new NumberField("Número de Expediente 5110");
         fechaInicioCobro = new DatePicker("Fecha Inicio Cobro");
         observaciones = new TextField("Observaciones");
+        
+        //botones finales
+        HorizontalLayout hLayout = new HorizontalLayout();
+        hLayout.add(buttonPrimary,buttonAgregar);
         buttonPrimary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-
+        buttonAgregar.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        
         FormLayout formLayout = new FormLayout();
         formLayout.setResponsiveSteps(
                 new ResponsiveStep("0", 1),
@@ -166,10 +175,23 @@ public class BeneficiosView extends Composite<VerticalLayout> {
             if ("LEY 5110".equals(tipoIngresoSeleccionado.getDescripcion() )) {
                 formLayout.add(comboBoxTipoBeneficio,nroExpte5110,fechaInicioCobro,observaciones);
             } 
+            comboBoxBeneficio.setEnabled(true);
             formLayout.add(comboBoxTipoBeneficio,comboBoxBeneficio,observaciones);
         });
+        comboBoxBeneficio.addValueChangeListener(event -> {
+            String seleccion = event.getValue();
+            formLayout.removeAll(); // primero saco todo para que no me agregue sobre lo que tengo y desorganice los elementos
+            if(seleccion.equals("SI") || seleccion.equals("EN TRAMITE") ){
+                formLayout.add(comboBoxTipoBeneficio,comboBoxBeneficio,fechaInicioCobro,observaciones);
+            }
+            else{
+                formLayout.add(comboBoxTipoBeneficio,comboBoxBeneficio,observaciones);
+            }
+        });
 
-        getContent().add(formLayout, buttonPrimary);
+        buttonAgregar.addClickListener(event -> agregarBeneficio());
+
+        getContent().add(formLayout, hLayout);
 
 
 
@@ -191,6 +213,8 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         comboBoxTipoBeneficio.setItems(listNomencladoras);
         comboBoxTipoBeneficio.setItemLabelGenerator(Nomencladora::getDescripcion);
         comboBoxTipoBeneficio.setValue(beneficiosView.getTipoBeneficioNomencladora());//pone el valor de la db, si no lo tenía no pone nada.
+
+        
     }
 
     public void actualizarBeneficio(){
@@ -228,5 +252,23 @@ public class BeneficiosView extends Composite<VerticalLayout> {
             return;
         }
         
+    }
+
+    private void agregarBeneficio() {
+        FormLayout nuevoFormulario = new FormLayout();
+
+        // Agregar campos para ingresar datos del nuevo beneficio
+        ComboBox<Nomencladora> comboBoxTipoBeneficio = new ComboBox<>("Tipo Beneficio");
+        TextField obsSantaFeMas = new TextField("Observaciones SantaFeMas");
+        NumberField nroExpte5110 = new NumberField("Número de Expediente 5110");
+        ComboBox<String> comboBoxBeneficio = new ComboBox<>("Beneficio");
+        DatePicker fechaInicioCobro = new DatePicker("Fecha Inicio Cobro");
+        TextField observaciones = new TextField("Observaciones");
+
+        // Agregar los campos al nuevo formulario
+        nuevoFormulario.add(comboBoxTipoBeneficio, obsSantaFeMas, nroExpte5110, comboBoxBeneficio, fechaInicioCobro, observaciones);
+
+        listaBeneficios.add(new Beneficio());
+        getContent().add(nuevoFormulario);
     }
 }
