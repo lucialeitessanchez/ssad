@@ -45,6 +45,7 @@ import com.vaadin.flow.component.textfield.NumberField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.component.upload.receivers.MultiFileMemoryBuffer;
+import com.vaadin.flow.dom.Style.AlignItems;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouteAlias;
@@ -110,7 +111,6 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
     private H3 tituloConvivientesH3;
     private Button newConvivienteButton;
     private Grid<PersonaConviviente> gridConvivientes;
-    private HorizontalLayout accionesHorizontalLayout;
 
     private Dialog newConvivienteDialog;
     private VerticalLayout dialogVerticalLayout;
@@ -194,7 +194,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
 
         //formulario
         FormLayout formLayout = new FormLayout();
-        getContent().setWidth("80%");
+        getContent().setWidth("100%");
         getContent().getStyle().set("flex-grow", "1");
         getContent().setAlignItems(Alignment.CENTER);
         
@@ -253,8 +253,8 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
                 // Use three columns, if the layout's width exceeds 500px
                 new ResponsiveStep("300px", 3));
 
-        SplitLayout splitLayout = new SplitLayout(formLayout, new Div());
-        getContent().add(splitLayout,convivienteAreaVerticalLayout,buttonPrimary);
+        
+        getContent().add(formLayout,convivienteAreaVerticalLayout,buttonPrimary);
     }
 
     public void poblarComponentes(){
@@ -335,6 +335,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         //seccion convivientes
         convivienteAreaVerticalLayout=new VerticalLayout();
         tituloConvivientesHorizontal=new HorizontalLayout();
+        tituloConvivientesHorizontal.setAlignItems(FlexComponent.Alignment.CENTER);
         tituloConvivientesH3=new H3("Convivientes:  ");
         newConvivienteButton=new Button("");
         newConvivienteButton.setIcon(VaadinIcon.PLUS.create());
@@ -378,7 +379,10 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         dniConvivienteTextField=new TextField("DNI: ");
         nombreConvivienteTextField = new TextField("Nombres: ");
         apellidoConvivienteTextField = new TextField("Apellidos: ");
+        List<String> vinculosList=nomencladoraService.obtenerDescripcionesPorTipo("VINCULO");
         vinculoComboBox = new ComboBox<String>("Vínculo: ");
+        vinculoComboBox.setItems(vinculosList);
+        vinculoComboBox.setAllowCustomValue(true);
         agregarConvivienteButton= new Button("Agregar");
         agregarConvivienteButton.addClickListener(e -> {
             //nueva entrada tabla conviviente
@@ -417,7 +421,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         apellidoConviviente=new TextField("Apellido/s: ");
         apellidoConviviente.setValue(personaConviviente.getApellido() != null ? personaConviviente.getApellido() : "");
         fechaNacConviviente=new DatePicker("Fecha de nacimiento: ");
-        fechaNacConviviente.setValue(personaConviviente.getFNac() != null ? personaConviviente.getFNac() : LocalDate.of(1980,01,01));
+        fechaNacConviviente.setValue(personaConviviente.getFNac() != null ? personaConviviente.getFNac() : LocalDate.of(1990,01,01));
         cuilConviviente=new TextField("CUIL: ");
         cuilConviviente.setValue(personaConviviente.getCuil() != null ? personaConviviente.getCuil() : "");
         dniConviviente=new TextField("DNI: ");
@@ -443,7 +447,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         apellidoConviviente=new TextField("Apellido/s: ");
         apellidoConviviente.setValue(personaConviviente.getApellido() != null ? personaConviviente.getApellido() : "");
         fechaNacConviviente=new DatePicker("Fecha de nacimiento: ");
-        fechaNacConviviente.setValue(personaConviviente.getFNac() != null ? personaConviviente.getFNac() : LocalDate.of(1900,01,01));
+        fechaNacConviviente.setValue(personaConviviente.getFNac() != null ? personaConviviente.getFNac() : LocalDate.of(1990,01,01));
         cuilConviviente=new TextField("CUIL: ");
         cuilConviviente.setValue(personaConviviente.getCuil() != null ? personaConviviente.getCuil() : "");
         dniConviviente=new TextField("DNI: ");
