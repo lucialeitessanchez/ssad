@@ -32,7 +32,7 @@ public class Salud {
     private Integer saludId;
 
     @Column
-    private Integer efectorObrasocial;
+    private Boolean efectorObrasocial;
 
     @Column
     private String cual;
@@ -42,15 +42,12 @@ public class Salud {
 
     @Column
     private String profesionalReferencia;
+  
+    @Column
+    private Boolean controlMedico;
 
     @Column
-    private Integer tratHormonizacion;
-
-    @Column
-    private Integer controlMedico;
-
-    @Column
-    private Integer otrosTrat;
+    private Boolean otrosTrat;
 
     @Column
     private String tratCual;
@@ -59,13 +56,13 @@ public class Salud {
     private String medicoCabecera;
 
     @Column
-    private Integer discapacitado;
+    private Boolean discapacitado;
 
     @Column
     private String discapacidadCual;
 
     @Column
-    private Integer certificadoCud;
+    private Boolean certificadoCud;
 
     @Column
     private String nroCud;
@@ -74,16 +71,16 @@ public class Salud {
     private String obsDiscapacidad;
 
     @Column
-    private Integer atencionSaludMental;
+    private Boolean atencionSaludMental;
 
     @Column
     private String profesionalSaludMental;
 
     @Column
-    private Integer consumoSustancias;
+    private Boolean consumoSustancias;
 
     @Column
-    private Integer consumoTratamiento;
+    private Boolean consumoTratamiento;
 
     @Column
     private String obsConsumo;
@@ -106,6 +103,10 @@ public class Salud {
 
     }
 
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "tratHormonizacion_nomencladora_id")
+    private Nomencladora tratHormonizacionNomencladora;
+
     public Salud(Ficha aFicha) {
         this.ficha=aFicha;
     }
@@ -118,11 +119,11 @@ public class Salud {
         this.saludId = saludId;
     }
 
-    public Integer getEfectorObrasocial() {
+    public Boolean getEfectorObrasocial() {
         return efectorObrasocial;
     }
 
-    public void setEfectorObrasocial(final Integer efectorObrasocial) {
+    public void setEfectorObrasocial(final Boolean efectorObrasocial) {
         this.efectorObrasocial = efectorObrasocial;
     }
 
@@ -150,27 +151,26 @@ public class Salud {
         this.profesionalReferencia = profesionalReferencia;
     }
 
-    public Integer getTratHormonizacion() {
-        return tratHormonizacion;
+    public Nomencladora getTratHormonizacionNomencladora() {
+        return tratHormonizacionNomencladora;
+    }
+    public void setTratHormonizacionNomencladora(final Nomencladora tratHormonizacionNomencladora) {
+        this.tratHormonizacionNomencladora = tratHormonizacionNomencladora;
     }
 
-    public void setTratHormonizacion(final Integer tratHormonizacion) {
-        this.tratHormonizacion = tratHormonizacion;
-    }
-
-    public Integer getControlMedico() {
+    public Boolean getControlMedico() {
         return controlMedico;
     }
 
-    public void setControlMedico(final Integer controlMedico) {
+    public void setControlMedico(final Boolean controlMedico) {
         this.controlMedico = controlMedico;
     }
 
-    public Integer getOtrosTrat() {
+    public Boolean getOtrosTrat() {
         return otrosTrat;
     }
 
-    public void setOtrosTrat(final Integer otrosTrat) {
+    public void setOtrosTrat(final Boolean otrosTrat) {
         this.otrosTrat = otrosTrat;
     }
 
@@ -190,11 +190,11 @@ public class Salud {
         this.medicoCabecera = medicoCabecera;
     }
 
-    public Integer getDiscapacitado() {
+    public Boolean getDiscapacitado() {
         return discapacitado;
     }
 
-    public void setDiscapacitado(final Integer discapacitado) {
+    public void setDiscapacitado(final Boolean discapacitado) {
         this.discapacitado = discapacitado;
     }
 
@@ -206,11 +206,11 @@ public class Salud {
         this.discapacidadCual = discapacidadCual;
     }
 
-    public Integer getCertificadoCud() {
+    public Boolean getCertificadoCud() {
         return certificadoCud;
     }
 
-    public void setCertificadoCud(final Integer certificadoCud) {
+    public void setCertificadoCud(final Boolean certificadoCud) {
         this.certificadoCud = certificadoCud;
     }
 
@@ -230,11 +230,11 @@ public class Salud {
         this.obsDiscapacidad = obsDiscapacidad;
     }
 
-    public Integer getAtencionSaludMental() {
+    public Boolean getAtencionSaludMental() {
         return atencionSaludMental;
     }
 
-    public void setAtencionSaludMental(final Integer atencionSaludMental) {
+    public void setAtencionSaludMental(final Boolean atencionSaludMental) {
         this.atencionSaludMental = atencionSaludMental;
     }
 
@@ -246,19 +246,19 @@ public class Salud {
         this.profesionalSaludMental = profesionalSaludMental;
     }
 
-    public Integer getConsumoSustancias() {
+    public Boolean getConsumoSustancias() {
         return consumoSustancias;
     }
 
-    public void setConsumoSustancias(final Integer consumoSustancias) {
+    public void setConsumoSustancias(final Boolean consumoSustancias) {
         this.consumoSustancias = consumoSustancias;
     }
 
-    public Integer getConsumoTratamiento() {
+    public Boolean getConsumoTratamiento() {
         return consumoTratamiento;
     }
 
-    public void setConsumoTratamiento(final Integer consumoTratamiento) {
+    public void setConsumoTratamiento(final Boolean consumoTratamiento) {
         this.consumoTratamiento = consumoTratamiento;
     }
 
