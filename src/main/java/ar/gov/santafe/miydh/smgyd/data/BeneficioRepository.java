@@ -13,7 +13,7 @@ public interface BeneficioRepository extends JpaRepository<Beneficio, Long>, Jpa
     @Query("SELECT b FROM Beneficio b WHERE b.ficha.id = :fichaId")
     Optional<Beneficio> findByFichaId(@Param("fichaId") int fichaId);
 
-    @Query("SELECT pc FROM Beneficio b WHERE b.ficha.id = :fichaId")
+    @Query("SELECT b FROM Beneficio b WHERE b.ficha.id = :fichaId")
     List<Beneficio> obtenerBeneficiosPorIdFicha(@Param("fichaId") int idFicha);
 
 }
