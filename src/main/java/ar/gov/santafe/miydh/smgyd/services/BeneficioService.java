@@ -1,5 +1,6 @@
 package ar.gov.santafe.miydh.smgyd.services;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +12,7 @@ import ar.gov.santafe.miydh.smgyd.data.Beneficio;
 import ar.gov.santafe.miydh.smgyd.data.BeneficioRepository;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.data.Persona;
+import ar.gov.santafe.miydh.smgyd.data.PersonaConviviente;
 import ar.gov.santafe.miydh.smgyd.data.Trabajo;
 
 @Service
@@ -42,6 +44,11 @@ public class BeneficioService {
 
         return result;
     }
+
+    public List<Beneficio> obtenerBeneficios(int idFicha){
+        return br.obtenerBeneficiosPorIdFicha(idFicha);
+    }
+
 
     public void actualizarBeneficio(Beneficio b) {
         br.saveAndFlush(b);
