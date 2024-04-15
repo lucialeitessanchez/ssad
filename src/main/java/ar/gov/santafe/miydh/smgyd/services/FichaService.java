@@ -7,7 +7,6 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.data.FichaRepository;
 import ar.gov.santafe.miydh.smgyd.data.Persona;
@@ -46,9 +45,12 @@ public class FichaService {
         List<Ficha> result=new ArrayList<Ficha>();
         List<Ficha> fichas=fr.findAll();
         for(Ficha f: fichas){
-            if(f.getPersonaPersona().getApellido().contains(value)){
-                result.add(f);
+            if(f.getPersonaPersona().getApellido()!=null){
+                if(f.getPersonaPersona().getApellido().contains(value)){
+                    result.add(f);
+                }
             }
+            
         }
         return result;
     }
@@ -72,6 +74,11 @@ public class FichaService {
     }
 
     public Boolean crearFicha(String aDni) {
+        if(!buscarPorDNI(aDni).isEmpty()){
+            return false;
+            
+        }
+
         Persona personaFicha=personaS.obtenerCrearPersona(aDni);
 
         Ficha fichaAGuardar= new Ficha();
