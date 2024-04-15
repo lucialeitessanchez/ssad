@@ -66,7 +66,7 @@ public class TrabajoView extends Composite<VerticalLayout> {
     private Integer fichaId;
     private Boolean fichaEditable;
     private ComboBox<Nomencladora> comboBoxTipoIngreso = new ComboBox<Nomencladora>("Tipo Ingreso");
-    private ComboBox<String> comboBoxCupoLaboral = new ComboBox<>("Cupo Laboral");
+    private ComboBox<String> comboBoxCupoLaboral = new ComboBox<String>("Cupo Laboral");
     private TextField queCooperativa = new TextField("Nombre Cooperativa");
 
     @Autowired
@@ -74,7 +74,7 @@ public class TrabajoView extends Composite<VerticalLayout> {
         fichaService=fichaS;
         trabajoService=trabajoS;
         nomencladoraService=nomecladoraS;
-
+        setComboBoxCupoLaboral(comboBoxCupoLaboral);
 
         try{        
             fichaId= (int) VaadinSession.getCurrent().getAttribute("fichaId");
@@ -84,7 +84,6 @@ public class TrabajoView extends Composite<VerticalLayout> {
              //poblar campos con los datos que hay en la base de datos
             trabajoView=trabajoService.obtenerPorFicha(fichaId);
             
-            this.poblarComponentes();
 
 
         } catch (Exception e ){
@@ -105,7 +104,7 @@ public class TrabajoView extends Composite<VerticalLayout> {
             });
             dialog.open(); //se agrega a la vista la ventana 
         }
-
+        this.poblarComponentes();
         getContent().setWidth("100%");
         getContent().getStyle().set("flex-grow", "1");
 
@@ -147,7 +146,7 @@ public class TrabajoView extends Composite<VerticalLayout> {
 
         buttonPrimary.setText("Actualizar Datos");
 
-        setComboBoxCupoLaboral(comboBoxCupoLaboral);
+
 
 
         FormLayout formLayout = new FormLayout();
@@ -205,8 +204,9 @@ public class TrabajoView extends Composite<VerticalLayout> {
             if("COOPERATIVAS".equals(tipoIngresoInicial)){
                 queCooperativa.setValue(trabajoView.getCualCooperativa());
             }
-
-        comboBoxCupoLaboral.setValue(trabajoView.getCupoLaboral());
+            
+        comboBoxCupoLaboral.setValue(trabajoView.getCupoLaboral());    
+        
 
         //si esta vacio lo pone como falso a los SI-NO
         pensionNoContributiva.setValue(trabajoView.getPensionNoContributiva()!= null ? trabajoView.getPensionNoContributiva() : false);
