@@ -1,6 +1,8 @@
 package ar.gov.santafe.miydh.smgyd.views.login;
 
 import ar.gov.santafe.miydh.smgyd.security.AuthenticatedUser;
+import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
+
 import com.vaadin.flow.component.login.LoginI18n;
 import com.vaadin.flow.component.login.LoginOverlay;
 import com.vaadin.flow.router.BeforeEnterEvent;
@@ -38,7 +40,7 @@ public class LoginView extends LoginOverlay implements BeforeEnterObserver {
         if (authenticatedUser.get().isPresent()) {
             // Already logged in
             setOpened(false);
-            event.forwardTo("");
+            event.forwardTo(FichasView.class);
         }
 
         setError(event.getLocation().getQueryParameters().getParameters().containsKey("error"));

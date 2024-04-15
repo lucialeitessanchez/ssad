@@ -7,8 +7,6 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.vaadin.flow.component.notification.Notification;
-
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.data.FichaRepository;
 import ar.gov.santafe.miydh.smgyd.data.Persona;
