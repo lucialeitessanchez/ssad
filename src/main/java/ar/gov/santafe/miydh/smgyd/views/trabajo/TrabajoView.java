@@ -154,7 +154,6 @@ public class TrabajoView extends Composite<VerticalLayout> {
         formLayout.setResponsiveSteps(
                 new ResponsiveStep("0", 1),
                 new ResponsiveStep("500px", 2));
-        //   formLayout.setColspan(username, 2);
         comboBoxTipoIngreso.addValueChangeListener(event -> {
             Nomencladora tipoIngresoSeleccionado = event.getValue();
             // Verificar si el tipo de ingreso seleccionado es "Sin empleo"
