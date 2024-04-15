@@ -183,18 +183,23 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         
             grid.addColumn(new ComponentRenderer<>(item -> {
                 HorizontalLayout buttonsLayout = new HorizontalLayout();
-                
                 Button editButton = new Button(new Icon(VaadinIcon.EDIT));
                 editButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
-                editButton.addClickListener(e -> openEditDialog(item));
-                
+
                 Button deleteButton = new Button(new Icon(VaadinIcon.TRASH));
                 deleteButton.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_SMALL);
+                if(item.getFechaBaja() == null){
+                editButton.addClickListener(e -> openEditDialog(item));
                 deleteButton.addClickListener(e -> openDeleteDialog(item)); //que le abra y le pida la fecha de baja
                     //listaBeneficios.remove(item);
-                    
+                    buttonsLayout.add(editButton, deleteButton);
+                } 
+                else{
+                    editButton.setEnabled(false); // no se lo va a dejar editar
+                    buttonsLayout.add(editButton, deleteButton);
+                }   
                 
-                buttonsLayout.add(editButton, deleteButton);
+                
                 
                 return buttonsLayout;
             })).setHeader("Acciones");
