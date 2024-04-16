@@ -315,14 +315,20 @@ public class BeneficiosView extends Composite<VerticalLayout> {
     }
 
     private void refreshGrid() {
-        if (listaBeneficios.get(0).getTipoBeneficioNomencladora() == null){  //accedo al primer elemento porque siempre hay un beneficio asociado aunquen no tenga
+        if (listaBeneficios.isEmpty()) {
             grid.setVisible(false);
             hint.setVisible(true);
         } else {
-            grid.setVisible(true);
-            hint.setVisible(false);
-            grid.setItems(listaBeneficios);
+            if (listaBeneficios.get(0).getTipoBeneficioNomencladora() == null){  //accedo al primer elemento porque siempre hay un beneficio asociado aunquen no tenga
+                grid.setVisible(false);
+                hint.setVisible(true);
+            } else {
+                grid.setVisible(true);
+                hint.setVisible(false);
+                grid.setItems(listaBeneficios);
+            }
         }
+        
     }
 
     private void actualizarBeneficio() {
