@@ -156,11 +156,13 @@ public class BeneficiosView extends Composite<VerticalLayout> {
             String seleccion = event.getValue();
             formLayout.removeAll();
             if (seleccion.equals("SI") || seleccion.equals("EN TRAMITE")) {
+
                 formLayout.add(comboBoxTipoBeneficio, comboBoxBeneficio, fechaInicioCobro, observaciones);
             } else {
                 formLayout.add(comboBoxTipoBeneficio, comboBoxBeneficio, observaciones);
             }
         });
+
         actualizarButton.addClickListener(e -> actualizarBeneficio());
         getContent().add(formLayout,actualizarButton);
 
@@ -195,7 +197,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
                     buttonsLayout.add(editButton, deleteButton);
                 } 
                 else{
-                    editButton.setEnabled(false); // no se lo va a dejar editar
+                 //   editButton.setEnabled(false); // no se lo va a dejar editar
                     buttonsLayout.add(editButton, deleteButton);
                 }   
                 
@@ -340,13 +342,16 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         beneficiosView.setTipoBeneficioNomencladora(comboBoxTipoBeneficio.getValue());
         beneficiosView.setBeneficioSino(comboBoxBeneficio.getValue());
         beneficiosView.setFechaInicioCobro(fechaInicioCobro.getValue());
+        Beneficio beneficioNuevo = new Beneficio();
+        beneficioNuevo = beneficiosView;
 
-        beneficioService.actualizarBeneficio(this.beneficiosView);
+        //beneficioService.crearBeneficio(fichaId);
+       
+      //  beneficioService.crearBenefice(fichaId);
         listaBeneficios.add(beneficiosView);
-
-        comboBoxTipoBeneficio.clear();
-        comboBoxBeneficio.clear();
-        fechaInicioCobro.clear();
+    
+        //ACA
+        
         
         refreshGrid();
 
