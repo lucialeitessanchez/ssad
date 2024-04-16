@@ -196,8 +196,6 @@ public class BeneficiosView extends Composite<VerticalLayout> {
                     buttonsLayout.add(editButton, deleteButton);
                 
                 
-                
-                
                 return buttonsLayout;
             })).setHeader("Acciones");
         
