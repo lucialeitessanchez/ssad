@@ -34,6 +34,12 @@ public class Educacion {
 
     @Column
     private String tallerCual;
+    
+    @Column
+    private Boolean sabeDelEempa;
+
+    @Column
+    private String observacionesEempa;
 
     @Column
     private String observaciones;
@@ -96,6 +102,22 @@ public class Educacion {
 
     public void setObservaciones(final String observaciones) {
         this.observaciones = observaciones;
+    }
+
+    public Boolean getSabeDelEempa() {
+        return sabeDelEempa;
+    }
+
+    public void setSabeDelEempa(final Boolean sabeDelEempa) {
+        this.sabeDelEempa = sabeDelEempa;
+    }
+
+    public String getObservacionesEempa() {
+        return observacionesEempa;
+    }
+
+    public void setObservacionesEempa(final String observacionesEempa) {
+        this.observacionesEempa = observacionesEempa;
     }
 
     public OffsetDateTime getFechaBaja() {
