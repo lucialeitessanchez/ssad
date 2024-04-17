@@ -58,11 +58,14 @@ public class EducaciónView extends Composite<VerticalLayout> {
     private Button buttonPrimary = new Button("Primary");
     private Integer fichaId;
     private Boolean fichaEditable;
+    private TextField tallerCual = new TextField("Cual Taller");
+    private ToggleButton sabeDelEmpa = new ToggleButton();
+    private TextField obsEmpa = new TextField("Observaciones EEMPA");
+
     private ComboBox<Nomencladora> comboBoxNivelEstudio = new ComboBox<Nomencladora>("Nivel de estudio");
     private ComboBox<Nomencladora> comboBoxNivelMaxEstudio = new ComboBox<>("Maximo nivel de estudio");
-    private TextField tallerCual = new TextField("Cual Taller");
-
-    @Autowired
+    
+  
     public EducaciónView(FichaService fichaS, EducacionService educacionS, NomencladoraService nomecladoraS) {
 
         fichaService = fichaS;
@@ -76,8 +79,6 @@ public class EducaciónView extends Composite<VerticalLayout> {
             // buscar datos asociados a esta entidad mediante su servicio
             // poblar campos con los datos que hay en la base de datos
             educacionView = educacionService.obtenerPorFicha(fichaId);
-
-            this.poblarComponentes();
 
         } catch (Exception e) {
             fichaId = 0;
@@ -118,6 +119,7 @@ public class EducaciónView extends Composite<VerticalLayout> {
 
         cursaActualmente.setLabel("Cursa actualmente?");
         observaciones.setLabel("Observaciones");
+        sabeDelEmpa.setLabel("Sabe del EEMPA");
         buttonPrimary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         buttonPrimary.setText("Actualizar Datos");
 
@@ -137,8 +139,15 @@ public class EducaciónView extends Composite<VerticalLayout> {
             }
         });
 
-        formLayout.add(comboBoxNivelEstudio, tallerCual, cursaActualmente, comboBoxNivelMaxEstudio, observaciones);
+         // poblar campos con los datos que hay en la base de datos
+         educacionView = educacionService.obtenerPorFicha(fichaId);
+         poblarComponentes();
+
+        formLayout.add(comboBoxNivelEstudio, tallerCual, cursaActualmente, comboBoxNivelMaxEstudio, sabeDelEmpa,
+                obsEmpa, observaciones);
         getContent().add(formLayout);
+
+       
 
         // actualizar datos
         buttonPrimary.addClickListener(event -> {
@@ -171,31 +180,35 @@ public class EducaciónView extends Composite<VerticalLayout> {
         // si son nulos los lleno con nada para que no se rompa la vista
         cursaActualmente
                 .setValue(educacionView.getCursaActualmente() != null ? educacionView.getCursaActualmente() : false);
-                tallerCual.setValue(educacionView.getTallerCual() != null ? educacionView.getTallerCual() : "");
-                observaciones.setValue(educacionView.getObservaciones() != null ? educacionView.getObservaciones() : "");
+        tallerCual.setValue(educacionView.getTallerCual() != null ? educacionView.getTallerCual() : "");
+        observaciones.setValue(educacionView.getObservaciones() != null ? educacionView.getObservaciones() : "");
+        sabeDelEmpa.setValue(educacionView.getSabeDelEempa() != null ? educacionView.getSabeDelEempa() : false);
+        obsEmpa.setValue(educacionView.getObservacionesEempa() != null ? educacionView.getObservacionesEempa() : "");
 
     }
-    public void actualizarEducacion(){
-        //viviendaView Es el objeto de vivienda
 
-        if(!this.fichaEditable){
+    public void actualizarEducacion() {
+        // viviendaView Es el objeto de vivienda
+
+        if (!this.fichaEditable) {
             Notification.show("No tiene permiso para modificar esta ficha");
             return;
-        }else {
+        } else {
 
             educacionView.setNivelEstudiosNomencladora(comboBoxNivelEstudio.getValue());
             educacionView.setTallerCual(tallerCual.getValue());
             educacionView.setCursaActualmente(cursaActualmente.getValue());
             educacionView.setMaxNivelEstudiosNomencladora(comboBoxNivelMaxEstudio.getValue());
             educacionView.setObservaciones(observaciones.getValue());
+            educacionView.setSabeDelEempa(sabeDelEmpa.getValue());
+            educacionView.setObservacionesEempa(obsEmpa.getValue());
+            educacionService.actualizarEducacion(this.educacionView);
 
-    
-        educacionService.actualizarEducacion(this.educacionView);
-
-       // Mostrar notificación de que se guardaron los datos correctamente
-        Notification notification = new Notification("Los datos se guardaron correctamente", 3000, Position.TOP_CENTER);
-        notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
-        notification.open();
+            // Mostrar notificación de que se guardaron los datos correctamente
+            Notification notification = new Notification("Los datos se guardaron correctamente", 3000,
+                    Position.TOP_CENTER);
+            notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
+            notification.open();
             return;
         }
     }
