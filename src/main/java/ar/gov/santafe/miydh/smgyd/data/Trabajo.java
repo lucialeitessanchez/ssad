@@ -37,12 +37,7 @@ public class Trabajo {
 
     @Column
     private Boolean pensionNoContributiva;
-
-    @Column
-    private Boolean sabeDelEempa;
-
-    @Column
-    private String observacionesEempa;
+  
 
     @Column
     private String cualCooperativa;
@@ -102,22 +97,6 @@ public class Trabajo {
 
     public void setPensionNoContributiva(final Boolean pensionNoContributiva) {
         this.pensionNoContributiva = pensionNoContributiva;
-    }
-
-    public Boolean getSabeDelEempa() {
-        return sabeDelEempa;
-    }
-
-    public void setSabeDelEempa(final Boolean sabeDelEempa) {
-        this.sabeDelEempa = sabeDelEempa;
-    }
-
-    public String getObservacionesEempa() {
-        return observacionesEempa;
-    }
-
-    public void setObservacionesEempa(final String observacionesEempa) {
-        this.observacionesEempa = observacionesEempa;
     }
 
     public String getCualCooperativa() {
