@@ -32,7 +32,11 @@ public class BeneficioService {
         
     }
 
-     public Beneficio obtenerPorFicha(Integer fichaId) { //esto es para beneficioService.obtenerFicha(fichaId)- this.poblarComponente(beneficioView)
+    public void crearBeneficio(Beneficio beneficio) {
+        br.save(beneficio);
+    }
+
+    public Beneficio obtenerPorFicha(Integer fichaId) { //esto es para beneficioService.obtenerFicha(fichaId)- this.poblarComponente(beneficioView)
     Optional<Beneficio> beneficioOpt = br.findByFichaId(fichaId);
     Beneficio result=new Beneficio();
         try{

@@ -78,11 +78,11 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         beneficioService = beneficioS;
         fichaService = fichaS;
         nomencladoraService = nomencladoraS;
-
+        
         try {
             fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
             fichaEditable = (boolean) VaadinSession.getCurrent().getAttribute("editable");
-            beneficiosView = beneficioService.obtenerPorFicha(fichaId);
+    
         } catch (Exception e) {
             fichaId = 0;
             fichaEditable = false;
@@ -96,7 +96,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
             dialog.addConfirmListener(event -> UI.getCurrent().navigate(FichasView.class));
             dialog.open();
         }
-    
+        
         getContent().setWidth("100%");
         getContent().getStyle().set("flex-grow", "1");
     
@@ -136,7 +136,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
 
         comboBoxTipoBeneficio.addValueChangeListener(event -> {
             Nomencladora tipoIngresoSeleccionado = event.getValue();
-           formLayout.removeAll();
+            formLayout.removeAll();
             comboBoxBeneficio.setEnabled(false);
             if ("SANTA FE+".equals(tipoIngresoSeleccionado.getDescripcion())) {
                 formLayout.add(comboBoxBeneficio,comboBoxTipoBeneficio, obsSantaFeMas, fechaInicioCobro, observaciones);
@@ -145,7 +145,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
                 formLayout.removeAll(); //limpia todos los componentes
                 formLayout.add(comboBoxTipoBeneficio, nroExpte5110, fechaInicioCobro, observaciones);
             }
-           
+        
             else{
                 formLayout.add(comboBoxTipoBeneficio, comboBoxBeneficio, observaciones);
             }
@@ -336,18 +336,18 @@ public class BeneficiosView extends Composite<VerticalLayout> {
             Notification.show("No tiene permiso para modificar esta ficha");
             return;
         }
-
-
-        beneficiosView.setTipoBeneficioNomencladora(comboBoxTipoBeneficio.getValue());
-        beneficiosView.setBeneficioSino(comboBoxBeneficio.getValue());
-        beneficiosView.setFechaInicioCobro(fechaInicioCobro.getValue());
         Beneficio beneficioNuevo = new Beneficio();
-        beneficioNuevo = beneficiosView;
-
-        //beneficioService.crearBeneficio(fichaId);
-       
-      //  beneficioService.crearBenefice(fichaId);
-        listaBeneficios.add(beneficiosView);
+        beneficioNuevo.setFicha(fichaService.obtenerPorId(fichaId));
+        beneficioNuevo.setTipoBeneficioNomencladora(comboBoxTipoBeneficio.getValue());
+        beneficioNuevo.setBeneficioSino(comboBoxBeneficio.getValue());
+        beneficioNuevo.setFechaInicioCobro(fechaInicioCobro.getValue());
+        beneficioNuevo.setObsStafeMas(obsSantaFeMas.getValue());
+        beneficioNuevo.setFechaInicioCobro(fechaInicioCobro.getValue());
+        String nroExpte5110Value = (nroExpte5110.getValue() != null) ? nroExpte5110.getValue().toString() : "";
+        beneficioNuevo.setNroExpte5110(nroExpte5110Value);
+        beneficioNuevo.setObservaciones(observaciones.getValue());
+        beneficioService.crearBeneficio(beneficioNuevo);
+        listaBeneficios.add(beneficioNuevo);
     
         //ACA
         
