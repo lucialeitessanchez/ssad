@@ -255,6 +255,7 @@ public class SaludView extends Composite<VerticalLayout> {
         // poblar campos con los datos que hay en la base de datos
         saludView = saludService.obtenerPorFicha(fichaId);
         poblarComponentes();
+        
         buttonPrimary.addClickListener(event -> {
             // Obtener los valores de los campos del formulario
             this.actualizarSalud();
