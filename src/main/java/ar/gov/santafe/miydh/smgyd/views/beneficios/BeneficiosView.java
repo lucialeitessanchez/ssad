@@ -236,6 +236,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         
         Button saveButton = new Button("Guardar", event -> {
             // Guardar los cambios en el beneficio
+            beneficiosView = beneficio; //le digo que el beneficio que me llega ( el que selecciono) es al que le tiene que poner eso
             beneficiosView.setTipoBeneficioNomencladora(tipoBeneficioComboBox.getValue());
             beneficiosView.setBeneficioSino(beneficioComboBox.getValue());
             beneficiosView.setFechaInicioCobro(fechaInicioCobroPicker.getValue());
