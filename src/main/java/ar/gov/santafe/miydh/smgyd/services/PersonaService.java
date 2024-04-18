@@ -15,6 +15,7 @@ public class PersonaService {
 
     @Autowired
     private PersonaRepository pr;
+    
     public Persona obtenerCrearPersona(String aDNI){
         if(pr.findByNrodoc(aDNI).isEmpty()){
             this.crearPersona(aDNI);
