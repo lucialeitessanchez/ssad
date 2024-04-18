@@ -33,6 +33,8 @@ import com.vaadin.flow.component.html.H6;
 import com.vaadin.flow.component.html.NativeLabel;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.Notification.Position;
+import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
@@ -266,6 +268,9 @@ public class ViviendaView extends Composite<VerticalLayout> {
             viviendaView.setLuz(comboBoxLuz.getValue());
     
             viviendaService.actualizarVivienda(this.viviendaView);
+            Notification notification = new Notification("Los datos se guardaron correctamente", 3000, Position.TOP_CENTER);
+            notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+            notification.open();
             return;
         }
         
