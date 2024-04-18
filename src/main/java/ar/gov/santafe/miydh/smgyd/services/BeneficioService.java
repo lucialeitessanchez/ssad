@@ -52,6 +52,7 @@ public class BeneficioService {
 
     public void actualizarBeneficio(Beneficio b) {
         br.saveAndFlush(b);
+        
     }
     
 }
