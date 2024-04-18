@@ -66,7 +66,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
     private TextField obsSantaFeMas;
     private NumberField nroExpte5110;
     private TextField observaciones;
-    private Button actualizarButton = new Button("Actualizar datos");
+    private Button actualizarButton = new Button("Agregar beneficio");
     private Div hint;
     private Beneficio beneficiosView;
 
