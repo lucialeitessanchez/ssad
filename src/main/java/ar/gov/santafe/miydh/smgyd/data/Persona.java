@@ -134,9 +134,6 @@ public class Persona {
     private Set<PersonaConviviente> personaPersonaPersonaConvivientes;
 
     @OneToMany(mappedBy = "personaPersona")
-    private Set<RedAfectiva> personaPersonaRedAfectivas;
-
-    @OneToMany(mappedBy = "personaPersona")
     private Set<Educacion> personaPersonaEducacions;
 
     @OneToMany(mappedBy = "personaPersona")
@@ -429,14 +426,6 @@ public class Persona {
     public void setPersonaPersonaPersonaConvivientes(
             final Set<PersonaConviviente> personaPersonaPersonaConvivientes) {
         this.personaPersonaPersonaConvivientes = personaPersonaPersonaConvivientes;
-    }
-
-    public Set<RedAfectiva> getPersonaPersonaRedAfectivas() {
-        return personaPersonaRedAfectivas;
-    }
-
-    public void setPersonaPersonaRedAfectivas(final Set<RedAfectiva> personaPersonaRedAfectivas) {
-        this.personaPersonaRedAfectivas = personaPersonaRedAfectivas;
     }
 
     public Set<Educacion> getPersonaPersonaEducacions() {
