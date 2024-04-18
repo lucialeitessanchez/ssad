@@ -201,7 +201,6 @@ public class ViviendaView extends Composite<VerticalLayout> {
             // processFile(inputStream, fileName);
         });
 
-
         getContent().setJustifyContentMode(JustifyContentMode.START);
         getContent().setAlignItems(Alignment.CENTER);
         // Crear FormLayout para organizar los campos del formulario

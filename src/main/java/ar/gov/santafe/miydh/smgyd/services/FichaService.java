@@ -26,8 +26,6 @@ public class FichaService {
     @Autowired
     private ViviendaService viviendaS;
     @Autowired
-    private RedAfectivaService redAfectivaS;
-    @Autowired
     private SaludService saludS;
 
     public List<Ficha> buscarPorDNI(String value) {
@@ -90,7 +88,6 @@ public class FichaService {
             saludS.crearSalud(fichaGuardada);
             trabajoS.crearTrabajo(fichaGuardada,personaFicha); //trabajo necesita persona
             viviendaS.crearVivienda(fichaGuardada,personaFicha); //vivienda necesita persona
-            redAfectivaS.crearReadAfectiva(fichaGuardada,personaFicha);//red afectiva necesita persona
 
             return true;
         }else {

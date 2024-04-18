@@ -109,7 +109,7 @@ public class SaludView extends Composite<VerticalLayout> {
             });
             dialog.open(); // se agrega a la vista la ventana
         }
-        this.poblarComponentes();
+        // this.poblarComponentes();
 
         getContent().setWidth("100%");
         getContent().getStyle().set("flex-grow", "1");
@@ -218,7 +218,7 @@ public class SaludView extends Composite<VerticalLayout> {
         profesionalSaludMental.setLabel("Profesional");
         profesionalSaludMental.setWidth("300px");
 
-        //ToggleButton consumoRB = new ToggleButton();
+        // ToggleButton consumoRB = new ToggleButton();
         consumoRB.setLabel("Consumo de sustancias?");
 
         // ToggleButton tratConsumoRB = new ToggleButton();
@@ -244,7 +244,7 @@ public class SaludView extends Composite<VerticalLayout> {
 
         // Agregar los componentes al formulario
         formLayout.add(obraSocialRB, causaAsistencia, profesionalReferencia, controlMRB, comboBoxTratamientoRB,
-                controlMRB, otrosTRB,tratCual,
+                controlMRB, otrosTRB, tratCual,
                 medicoCabecera, discapacitadoRB, discapacidadCual, cudRB, nroCud,
                 obsDiscapacidad, saludMentalRB, profesionalSaludMental, consumoRB, tratamientoConsumoRB, obsConsumo,
                 observaciones);
@@ -252,6 +252,10 @@ public class SaludView extends Composite<VerticalLayout> {
         // Agregar el diseño horizontal con el botón al formulario
         formLayout.add(buttonLayout);
 
+        // poblar campos con los datos que hay en la base de datos
+        saludView = saludService.obtenerPorFicha(fichaId);
+        poblarComponentes();
+        
         buttonPrimary.addClickListener(event -> {
             // Obtener los valores de los campos del formulario
             this.actualizarSalud();
@@ -282,10 +286,11 @@ public class SaludView extends Composite<VerticalLayout> {
 
         // si son nulos los lleno con nada para que no se rompa la vista
         // causaAsistencia.setValue(saludView.getCausaAsistencia());
-        
+
         obraSocialRB.setValue(saludView.getEfectorObrasocial() != null ? saludView.getEfectorObrasocial() : false);
         comboBoxTratamientoRB.setValue(saludView.getTratHormonizacionNomencladora());
-        //comboBoxTratamientoRB.setValue(saludView.getTratHormonizacionNomencladora() != null ? saludView.getTratHormonizacionNomencladora() : "");
+        // comboBoxTratamientoRB.setValue(saludView.getTratHormonizacionNomencladora()
+        // != null ? saludView.getTratHormonizacionNomencladora() : "");
         causaAsistencia.setValue(saludView.getCausaAsistencia() != null ? saludView.getCausaAsistencia() : "");
         otrosTRB.setValue(saludView.getOtrosTrat() != null ? saludView.getOtrosTrat() : false);
         tratCual.setValue(saludView.getTratCual() != null ? saludView.getTratCual() : "");
@@ -323,7 +328,7 @@ public class SaludView extends Composite<VerticalLayout> {
             Notification.show("No tiene permiso para modificar esta ficha");
             return;
         } else {
-            
+
             saludView.setEfectorObrasocial(obraSocialRB.getValue());
             saludView.setCausaAsistencia(causaAsistencia.getValue());
             saludView.setProfesionalReferencia(profesionalReferencia.getValue());
