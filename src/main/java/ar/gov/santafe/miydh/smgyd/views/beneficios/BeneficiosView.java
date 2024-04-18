@@ -205,7 +205,9 @@ public class BeneficiosView extends Composite<VerticalLayout> {
                 .setHeader("Tipo Beneficio");
             grid.addColumn(Beneficio::getBeneficioSino).setHeader("Beneficio");
             grid.addColumn(Beneficio::getFechaInicioCobro).setHeader("Fecha Inicio Cobro");
-        
+            
+
+
             grid.addColumn(new ComponentRenderer<>(item -> {
                 HorizontalLayout buttonsLayout = new HorizontalLayout();
                 Button editButton = new Button(new Icon(VaadinIcon.EDIT));
@@ -217,8 +219,10 @@ public class BeneficiosView extends Composite<VerticalLayout> {
                 deleteButton.addClickListener(e -> openDeleteDialog(item)); //que le abra y le pida la fecha de baja
                     //listaBeneficios.remove(item);
                     buttonsLayout.add(editButton, deleteButton);
-                
-                
+                //si tiene fecha de baja el beneficio que desactive el boton de editar
+                if(item.getFechaBaja() != null){
+                    editButton.setEnabled(false);
+                }
                 return buttonsLayout;
             })).setHeader("Acciones");
         
@@ -304,21 +308,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
                 }
             });
         
-            // Mostrar u ocultar campos específicos según el estado del beneficio (SI, NO, EN TRAMITE)
-            beneficioComboBox.addValueChangeListener(event -> {
-                String estadoBeneficio = event.getValue();
-                if (estadoBeneficio != null) {
-                    switch (estadoBeneficio) {
-                        case "SI":
-                        case "EN TRAMITE":
-                            dialogLayout.add(nroExpte5110); // Mostrar campo específico
-                            break;
-                        default:
-                            dialogLayout.remove(nroExpte5110); // Ocultar campo específico
-                            break;
-                    }
-                }
-            });
+            
               // Agregar componentes al layout del diálogo
                         // Obtener el valor seleccionado del ComboBox
             Nomencladora valorSeleccionado = tipoBeneficioComboBox.getValue();
@@ -334,6 +324,22 @@ public class BeneficiosView extends Composite<VerticalLayout> {
             else{
                 dialogLayout.add(tipoBeneficioComboBox, beneficioComboBox, fechaInicioCobroPicker, observaciones);
             }
+
+            // Mostrar u ocultar campos específicos según el estado del beneficio (SI, NO, EN TRAMITE)
+            beneficioComboBox.addValueChangeListener(event -> {
+                String estadoBeneficio = event.getValue();
+                if (estadoBeneficio != null) {
+                    switch (estadoBeneficio) {
+                        case "SI":
+                        case "EN TRAMITE":
+                            dialogLayout.add(fechaInicioCobro); // Mostrar campo específico
+                            break;
+                        default:
+                            dialogLayout.remove(fechaInicioCobroPicker,nroExpte5110); // Ocultar campo específico
+                            break;
+                    }
+                }
+            });
             dialog.add(dialogLayout);
             dialog.add(saveButton,cancelButton);
             dialog.open();
