@@ -212,9 +212,12 @@ public class BeneficiosView extends Composite<VerticalLayout> {
                 HorizontalLayout buttonsLayout = new HorizontalLayout();
                 Button editButton = new Button(new Icon(VaadinIcon.EDIT));
                 editButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
+                editButton.getElement().setAttribute("title", "Editar beneficio");//cartelito de ayuda
 
                 Button deleteButton = new Button(new Icon(VaadinIcon.TRASH));
                 deleteButton.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_SMALL);
+                deleteButton.getElement().setAttribute("title", "Baja de beneficio");//cartelito de ayuda
+
                 editButton.addClickListener(e -> openEditDialog(item));
                 deleteButton.addClickListener(e -> openDeleteDialog(item)); //que le abra y le pida la fecha de baja
                     //listaBeneficios.remove(item);
