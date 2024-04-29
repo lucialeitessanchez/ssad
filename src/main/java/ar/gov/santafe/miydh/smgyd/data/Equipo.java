@@ -8,10 +8,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
-import java.time.OffsetDateTime;
-import java.util.Set;
+
+import java.time.LocalDateTime;
 
 
 @Entity
@@ -38,29 +37,11 @@ public class Equipo {
     private String mailEquipo;
 
     @Column
-    private OffsetDateTime fechaBaja;
+    private LocalDateTime fechaBaja;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "localidad_localidad_id")
-    private Localidad localidadLocalidad;
-
-    @OneToMany(mappedBy = "equipoEquipo")
-    private Set<IntegranteEquipo> equipoEquipoIntegranteEquipoes;
-
-    @OneToMany(mappedBy = "equipoEquipo")
-    private Set<Ficha> equipoEquipoFichas;
-
-    @OneToMany(mappedBy = "equipoEquipo")
-    private Set<Situacion> equipoEquipoSituacions;
-
-    @OneToMany(mappedBy = "equipoEquipo")
-    private Set<Intervencion> equipoEquipoIntervencions;
-
-    @OneToMany(mappedBy = "equipoEquipoIdOrigen")
-    private Set<Derivacion> equipoEquipoIdOrigenDerivacions;
-
-    @OneToMany(mappedBy = "equipoEquipoIdDestino")
-    private Set<Derivacion> equipoEquipoIdDestinoDerivacions;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "localidad_id")
+    private Localidad localidad;
 
     public Integer getEquipoId() {
         return equipoId;
@@ -86,71 +67,20 @@ public class Equipo {
         this.mailEquipo = mailEquipo;
     }
 
-    public OffsetDateTime getFechaBaja() {
+    public LocalDateTime getFechaBaja() {
         return fechaBaja;
     }
 
-    public void setFechaBaja(final OffsetDateTime fechaBaja) {
+    public void setFechaBaja(final LocalDateTime fechaBaja) {
         this.fechaBaja = fechaBaja;
     }
 
-    public Localidad getLocalidadLocalidad() {
-        return localidadLocalidad;
+    public Localidad getLocalidad() {
+        return localidad;
     }
 
-    public void setLocalidadLocalidad(final Localidad localidadLocalidad) {
-        this.localidadLocalidad = localidadLocalidad;
-    }
-
-    public Set<IntegranteEquipo> getEquipoEquipoIntegranteEquipoes() {
-        return equipoEquipoIntegranteEquipoes;
-    }
-
-    public void setEquipoEquipoIntegranteEquipoes(
-            final Set<IntegranteEquipo> equipoEquipoIntegranteEquipoes) {
-        this.equipoEquipoIntegranteEquipoes = equipoEquipoIntegranteEquipoes;
-    }
-
-    public Set<Ficha> getEquipoEquipoFichas() {
-        return equipoEquipoFichas;
-    }
-
-    public void setEquipoEquipoFichas(final Set<Ficha> equipoEquipoFichas) {
-        this.equipoEquipoFichas = equipoEquipoFichas;
-    }
-
-    public Set<Situacion> getEquipoEquipoSituacions() {
-        return equipoEquipoSituacions;
-    }
-
-    public void setEquipoEquipoSituacions(final Set<Situacion> equipoEquipoSituacions) {
-        this.equipoEquipoSituacions = equipoEquipoSituacions;
-    }
-
-    public Set<Intervencion> getEquipoEquipoIntervencions() {
-        return equipoEquipoIntervencions;
-    }
-
-    public void setEquipoEquipoIntervencions(final Set<Intervencion> equipoEquipoIntervencions) {
-        this.equipoEquipoIntervencions = equipoEquipoIntervencions;
-    }
-
-    public Set<Derivacion> getEquipoEquipoIdOrigenDerivacions() {
-        return equipoEquipoIdOrigenDerivacions;
-    }
-
-    public void setEquipoEquipoIdOrigenDerivacions(
-            final Set<Derivacion> equipoEquipoIdOrigenDerivacions) {
-        this.equipoEquipoIdOrigenDerivacions = equipoEquipoIdOrigenDerivacions;
-    }
-
-    public Set<Derivacion> getEquipoEquipoIdDestinoDerivacions() {
-        return equipoEquipoIdDestinoDerivacions;
-    }
-
-    public void setEquipoEquipoIdDestinoDerivacions(
-            final Set<Derivacion> equipoEquipoIdDestinoDerivacions) {
-        this.equipoEquipoIdDestinoDerivacions = equipoEquipoIdDestinoDerivacions;
+    public void setLocalidadLocalidad(final Localidad localidad) {
+        this.localidad = localidad;
     }
 
 }
