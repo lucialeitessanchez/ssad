@@ -124,33 +124,6 @@ public class Persona {
     @JoinColumn(name = "genero_nomencladora_id")
     private Nomencladora generoNomencladora;
 
-    @OneToMany(mappedBy = "personaPersona")
-    private Set<IntegranteEquipo> personaPersonaIntegranteEquipoes;
-
-    @OneToMany(mappedBy = "persona")
-    private Set<Ficha> personaPersonaFichas;
-
-    @OneToMany(mappedBy = "persona")
-    private Set<PersonaConviviente> personaPersonaPersonaConvivientes;
-
-    @OneToMany(mappedBy = "personaPersona")
-    private Set<Educacion> personaPersonaEducacions;
-
-    @OneToMany(mappedBy = "personaPersona")
-    private Set<Trabajo> personaPersonaTrabajoes;
-
-    @OneToMany(mappedBy = "personaPersona")
-    private Set<Vivienda> personaPersonaViviendas;
-
-    @OneToMany(mappedBy = "personaPersona")
-    private Set<Beneficio> personaPersonaBeneficios;
-
-    @OneToMany(mappedBy = "personaPersona")
-    private Set<Intervencion> personaPersonaIntervencions;
-
-    @OneToMany(mappedBy = "personaPersona")
-    private Set<Usuario> personaPersonaUsuarios;
-
     public Persona(){
         
     }
@@ -400,81 +373,6 @@ public class Persona {
 
     public void setGeneroNomencladora(final Nomencladora generoNomencladora) {
         this.generoNomencladora = generoNomencladora;
-    }
-
-    public Set<IntegranteEquipo> getPersonaPersonaIntegranteEquipoes() {
-        return personaPersonaIntegranteEquipoes;
-    }
-
-    public void setPersonaPersonaIntegranteEquipoes(
-            final Set<IntegranteEquipo> personaPersonaIntegranteEquipoes) {
-        this.personaPersonaIntegranteEquipoes = personaPersonaIntegranteEquipoes;
-    }
-
-    public Set<Ficha> getPersonaPersonaFichas() {
-        return personaPersonaFichas;
-    }
-
-    public void setPersonaPersonaFichas(final Set<Ficha> personaPersonaFichas) {
-        this.personaPersonaFichas = personaPersonaFichas;
-    }
-
-    public Set<PersonaConviviente> getPersonaPersonaPersonaConvivientes() {
-        return personaPersonaPersonaConvivientes;
-    }
-
-    public void setPersonaPersonaPersonaConvivientes(
-            final Set<PersonaConviviente> personaPersonaPersonaConvivientes) {
-        this.personaPersonaPersonaConvivientes = personaPersonaPersonaConvivientes;
-    }
-
-    public Set<Educacion> getPersonaPersonaEducacions() {
-        return personaPersonaEducacions;
-    }
-
-    public void setPersonaPersonaEducacions(final Set<Educacion> personaPersonaEducacions) {
-        this.personaPersonaEducacions = personaPersonaEducacions;
-    }
-
-    public Set<Trabajo> getPersonaPersonaTrabajoes() {
-        return personaPersonaTrabajoes;
-    }
-
-    public void setPersonaPersonaTrabajoes(final Set<Trabajo> personaPersonaTrabajoes) {
-        this.personaPersonaTrabajoes = personaPersonaTrabajoes;
-    }
-
-    public Set<Vivienda> getPersonaPersonaViviendas() {
-        return personaPersonaViviendas;
-    }
-
-    public void setPersonaPersonaViviendas(final Set<Vivienda> personaPersonaViviendas) {
-        this.personaPersonaViviendas = personaPersonaViviendas;
-    }
-
-    public Set<Beneficio> getPersonaPersonaBeneficios() {
-        return personaPersonaBeneficios;
-    }
-
-    public void setPersonaPersonaBeneficios(final Set<Beneficio> personaPersonaBeneficios) {
-        this.personaPersonaBeneficios = personaPersonaBeneficios;
-    }
-
-    public Set<Intervencion> getPersonaPersonaIntervencions() {
-        return personaPersonaIntervencions;
-    }
-
-    public void setPersonaPersonaIntervencions(
-            final Set<Intervencion> personaPersonaIntervencions) {
-        this.personaPersonaIntervencions = personaPersonaIntervencions;
-    }
-
-    public Set<Usuario> getPersonaPersonaUsuarios() {
-        return personaPersonaUsuarios;
-    }
-
-    public void setPersonaPersonaUsuarios(final Set<Usuario> personaPersonaUsuarios) {
-        this.personaPersonaUsuarios = personaPersonaUsuarios;
     }
 
 }

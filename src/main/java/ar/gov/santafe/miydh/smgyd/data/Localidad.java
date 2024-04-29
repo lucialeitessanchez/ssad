@@ -31,9 +31,6 @@ public class Localidad {
     private String localidad;
 
     @Column
-    private Integer deptoId;
-
-    @Column
     private String departamento;
 /*
     @OneToMany(mappedBy = "localidadLocalidad")
@@ -62,14 +59,6 @@ public class Localidad {
 
     public void setLocalidad(final String localidad) {
         this.localidad = localidad;
-    }
-
-    public Integer getDeptoId() {
-        return deptoId;
-    }
-
-    public void setDeptoId(final Integer deptoId) {
-        this.deptoId = deptoId;
     }
 
     public String getDepartamento() {
