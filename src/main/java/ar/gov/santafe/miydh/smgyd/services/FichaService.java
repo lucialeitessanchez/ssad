@@ -18,8 +18,6 @@ public class FichaService {
     @Autowired
     private EducacionService educacionS;
     @Autowired
-    private BeneficioService beneficioS;
-    @Autowired
     private PersonaService personaS;
     @Autowired
     private TrabajoService trabajoS;
@@ -84,7 +82,6 @@ public class FichaService {
         Ficha fichaGuardada=fr.save(fichaAGuardar);
         if(fichaGuardada.getFichaId()>0){
             educacionS.crearEducacion(fichaGuardada,personaFicha);
-            beneficioS.crearBeneficio(fichaGuardada,personaFicha);
             saludS.crearSalud(fichaGuardada);
             trabajoS.crearTrabajo(fichaGuardada,personaFicha); //trabajo necesita persona
             viviendaS.crearVivienda(fichaGuardada,personaFicha); //vivienda necesita persona
