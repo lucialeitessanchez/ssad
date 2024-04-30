@@ -338,7 +338,10 @@ public class SaludView extends Composite<VerticalLayout> {
             saludView.setTratCual(tratCual.getValue());
             saludView.setMedicoCabecera(medicoCabecera.getValue());
             saludView.setDiscapacitado(discapacitadoRB.getValue());
+            saludView.setDiscapacidadCual((discapacidadCual.getValue()));
             saludView.setCertificadoCud(cudRB.getValue());
+            saludView.setNroCud(nroCud.getValue());
+            saludView.setObsDiscapacidad(obsDiscapacidad.getValue());
             saludView.setAtencionSaludMental(saludMentalRB.getValue());
             saludView.setProfesionalSaludMental(profesionalSaludMental.getValue());
             saludView.setConsumoSustancias(consumoRB.getValue());

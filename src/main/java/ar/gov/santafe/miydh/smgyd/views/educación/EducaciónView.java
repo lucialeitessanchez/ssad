@@ -60,7 +60,7 @@ public class EducaciónView extends Composite<VerticalLayout> {
     private Boolean fichaEditable;
     private TextField tallerCual = new TextField("Cual Taller");
     private ToggleButton sabeDelEmpa = new ToggleButton();
-    private TextField obsEmpa = new TextField("Observaciones EEMPA");
+    private TextField obsEmpa = new TextField("Observaciones EMPA");
 
     private ComboBox<Nomencladora> comboBoxNivelEstudio = new ComboBox<Nomencladora>("Nivel de estudio");
     private ComboBox<Nomencladora> comboBoxNivelMaxEstudio = new ComboBox<>("Maximo nivel de estudio");
@@ -119,7 +119,7 @@ public class EducaciónView extends Composite<VerticalLayout> {
 
         cursaActualmente.setLabel("Cursa actualmente?");
         observaciones.setLabel("Observaciones");
-        sabeDelEmpa.setLabel("Sabe del EEMPA");
+        sabeDelEmpa.setLabel("Sabe del EMPA");
         buttonPrimary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         buttonPrimary.setText("Actualizar Datos");
 
