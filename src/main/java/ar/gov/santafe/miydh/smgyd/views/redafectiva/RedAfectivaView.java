@@ -21,6 +21,7 @@ import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.H5;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
@@ -114,7 +115,14 @@ public class RedAfectivaView extends Composite<VerticalLayout> {
         //agregar componentes
         actualizarGridRA();
     }
+    private void blankComponents(){
+        tipoRedAfectivaComboBox.setValue("Persona");
+        relacionRedAfectivo.setValue("");
+        nombresRedAfectivaTextField.setValue("");
+        datosContactoRedAfectivaTextField.setValue("");
+        observacionRedAfectivaTextField.setValue("");
 
+    }
 
     private void inicializarComponentes() {
         tituloRedAfectivaHorizontal=new HorizontalLayout();
@@ -130,46 +138,51 @@ public class RedAfectivaView extends Composite<VerticalLayout> {
         tipoRedAfectivaComboBox=new ComboBox<String>("Tipo de afecto");
         tipoRedAfectivaComboBox.setItems(List.of("Persona","Institución"));
         tipoRedAfectivaComboBox.setAllowCustomValue(true);
-        tipoRedAfectivaComboBox.setValue("Persona");
         tipoRedAfectivaComboBox.setWidthFull();
 
         relacionRedAfectivo=new ComboBox<String>("Relación con la persona");
         relacionRedAfectivo.setItems(List.of("Amiga/o/ue","Familiar","Vecina/o/e"));
         relacionRedAfectivo.setAllowCustomValue(true);
-        relacionRedAfectivo.setValue("");
         relacionRedAfectivo.setWidthFull();
 
         nombresRedAfectivaTextField=new TextField("Nombres y Apellidos de la persona");
-        nombresRedAfectivaTextField.setValue("");
         nombresRedAfectivaTextField.setWidthFull();
         datosContactoRedAfectivaTextField= new TextField("Datos de contacto");
-        datosContactoRedAfectivaTextField.setValue("");
-        datosContactoRedAfectivaTextField.setWidthFull();;
+        datosContactoRedAfectivaTextField.setWidthFull();
         observacionRedAfectivaTextField=new TextField("Observaciones");
-        observacionRedAfectivaTextField.setValue("");
         observacionRedAfectivaTextField.setWidthFull();
+
+        blankComponents();
 
         agregarRedAfectivaButton=new Button("Agregar");
         cancelarAgregarRedAfectivaButton=new Button("Cancelar");
         cancelarAgregarRedAfectivaButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-
-        dialogVerticalLayout=new VerticalLayout(tipoRedAfectivaComboBox,relacionRedAfectivo,nombresRedAfectivaTextField,datosContactoRedAfectivaTextField,observacionRedAfectivaTextField);
-        newRedAfectivaDialog.add(dialogVerticalLayout);
-        newRedAfectivaDialog.getFooter().add(cancelarAgregarRedAfectivaButton,agregarRedAfectivaButton);
-
         newRedAfectivaButton.addClickListener(e->{
+            blankComponents();
+            dialogVerticalLayout=new VerticalLayout(tipoRedAfectivaComboBox,relacionRedAfectivo,nombresRedAfectivaTextField,datosContactoRedAfectivaTextField,observacionRedAfectivaTextField);
+            newRedAfectivaDialog.removeAll();
+            newRedAfectivaDialog.add(dialogVerticalLayout);
+            newRedAfectivaDialog.getFooter().add(cancelarAgregarRedAfectivaButton,agregarRedAfectivaButton);
             newRedAfectivaDialog.open();
         });
         agregarRedAfectivaButton.addClickListener(e->{
-            ras.crearReadAfectiva(fichaId, 
-                tipoRedAfectivaComboBox.getValue(), 
-                relacionRedAfectivo.getValue(), 
-                nombresRedAfectivaTextField.getValue(), 
-                datosContactoRedAfectivaTextField.getValue(), 
-                observacionRedAfectivaTextField.getValue());
-                this.actualizarGridRA();
+            if(tipoRedAfectivaComboBox.getValue().isBlank()||
+                    relacionRedAfectivo.getValue().isBlank()||
+                    nombresRedAfectivaTextField.getValue().isBlank()){
+                        Notification.show("Por favor complete todos los campos");
+                    }else {
+                        ras.crearReadAfectiva(fichaId, 
+                        tipoRedAfectivaComboBox.getValue(), 
+                        relacionRedAfectivo.getValue(), 
+                        nombresRedAfectivaTextField.getValue(), 
+                        datosContactoRedAfectivaTextField.getValue(), 
+                        observacionRedAfectivaTextField.getValue());
+                        this.actualizarGridRA();
+        
+                        newRedAfectivaDialog.close();
+                    }
 
-                newRedAfectivaDialog.close();
+            
         });
         cancelarAgregarRedAfectivaButton.addClickListener(e->{
             newRedAfectivaDialog.close();
@@ -215,27 +228,23 @@ public class RedAfectivaView extends Composite<VerticalLayout> {
 
     }
     private void showEditRADialog(RedAfectiva aRA){
+        blankComponents();
         Dialog editRedAfectivaDialog=new Dialog("Actualizar datos Red Afectiva");
         VerticalLayout editDialogVerticalLayout;
-        TextField editNombresRedAfectivaTextField=nombresRedAfectivaTextField;
-        TextField editDatosContactoRedAfectivaTextField=datosContactoRedAfectivaTextField;
-        TextField editObservacionRedAfectivaTextField=observacionRedAfectivaTextField;
-        ComboBox<String> editTipoRedAfectivaComboBox= tipoRedAfectivaComboBox;
-        ComboBox<String> editRelacionRedAfectivo=relacionRedAfectivo;
-        editNombresRedAfectivaTextField.setValue(aRA.getNombres());
-        editDatosContactoRedAfectivaTextField.setValue(aRA.getDatosContacto());
-        editObservacionRedAfectivaTextField.setValue(aRA.getObservaciones());
-        editTipoRedAfectivaComboBox.setValue(aRA.getTipoRed());
-        editRelacionRedAfectivo.setValue(aRA.getRelacion());
+        nombresRedAfectivaTextField.setValue(aRA.getNombres());
+        datosContactoRedAfectivaTextField.setValue(aRA.getDatosContacto());
+        observacionRedAfectivaTextField.setValue(aRA.getObservaciones());
+        tipoRedAfectivaComboBox.setValue(aRA.getTipoRed());
+        relacionRedAfectivo.setValue(aRA.getRelacion());
 
         Button editRedAfectivaButton=new Button("Actualizar");
         Button cancelarEditRedAfectivaButton=new Button("Cancelar");
         editRedAfectivaButton.addClickListener(e->{
-            aRA.setTipoRed(editTipoRedAfectivaComboBox.getValue());
-            aRA.setRelacion(editRelacionRedAfectivo.getValue());
-            aRA.setNombres(editNombresRedAfectivaTextField.getValue());
-            aRA.setDatosContacto(editDatosContactoRedAfectivaTextField.getValue());
-            aRA.setObservaciones(editObservacionRedAfectivaTextField.getValue());
+            aRA.setTipoRed(tipoRedAfectivaComboBox.getValue());
+            aRA.setRelacion(relacionRedAfectivo.getValue());
+            aRA.setNombres(nombresRedAfectivaTextField.getValue());
+            aRA.setDatosContacto(datosContactoRedAfectivaTextField.getValue());
+            aRA.setObservaciones(observacionRedAfectivaTextField.getValue());
             if(tipoRedAfectivaComboBox.getValue().equals("Institución")){
                 aRA.setRelacion("- - - -");
             }
@@ -247,7 +256,7 @@ public class RedAfectivaView extends Composite<VerticalLayout> {
             editRedAfectivaDialog.close();
         });
         editRedAfectivaDialog.setWidth("26%");
-        editDialogVerticalLayout=new VerticalLayout(editTipoRedAfectivaComboBox,editRelacionRedAfectivo,editNombresRedAfectivaTextField,editDatosContactoRedAfectivaTextField,editObservacionRedAfectivaTextField);
+        editDialogVerticalLayout=new VerticalLayout(tipoRedAfectivaComboBox,relacionRedAfectivo,nombresRedAfectivaTextField,datosContactoRedAfectivaTextField,observacionRedAfectivaTextField);
         editRedAfectivaDialog.add(editDialogVerticalLayout);
         editRedAfectivaDialog.getFooter().add(cancelarEditRedAfectivaButton,editRedAfectivaButton);
         editRedAfectivaDialog.open();

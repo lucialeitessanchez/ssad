@@ -50,7 +50,7 @@ public class BeneficioService {
     }
 
     public List<Beneficio> obtenerBeneficios(int idFicha){
-        return br.obtenerBeneficiosPorIdFicha(idFicha);
+        return br.findAllByFichaId(idFicha);
     }
 
 
