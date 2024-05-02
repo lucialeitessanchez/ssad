@@ -38,7 +38,7 @@ public class Beneficio {
     @Column
     private LocalDate fechaInicioCobro;
 
-    @Column(length = 155)
+    @Column(length = 110)
     private String nroExpte5110;
 
     @Column
