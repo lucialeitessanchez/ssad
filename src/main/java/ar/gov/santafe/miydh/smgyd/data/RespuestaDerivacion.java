@@ -45,8 +45,8 @@ public class RespuestaDerivacion {
     private LocalDate fechaBaja;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "derivacion_id")
-    private Derivacion derivacion;
+    @JoinColumn(name = "derivacion_derivacion_id")
+    private Derivacion derivacionDerivacion;
 
     public Integer getRespuestaDerivacionId() {
         return respuestaDerivacionId;
@@ -96,12 +96,12 @@ public class RespuestaDerivacion {
         this.fechaBaja = fechaBaja;
     }
 
-    public Derivacion getDerivacion() {
-        return derivacion;
+    public Derivacion getDerivacionDerivacion() {
+        return derivacionDerivacion;
     }
 
-    public void setDerivacion(final Derivacion derivacion) {
-        this.derivacion = derivacion;
+    public void setDerivacionDerivacion(final Derivacion derivacionDerivacion) {
+        this.derivacionDerivacion = derivacionDerivacion;
     }
 
 }

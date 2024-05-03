@@ -29,18 +29,6 @@ public class RedAfectiva {
     )
     private Integer redAfectivaId;
 
-    @Column(length = 18)
-    private String tipoRed;
-
-    @Column(length = 46)
-    private String relacion;
-
-    @Column
-    private String nombres;
-
-    @Column
-    private String datosContacto;
-
     @Column
     private String observaciones;
 
@@ -51,16 +39,13 @@ public class RedAfectiva {
     @JoinColumn(name = "ficha_id")
     private Ficha ficha;
 
-    public RedAfectiva(){
-        
-    }
-    public RedAfectiva(Ficha aFicha,String tipo_red, String relacion, String nombres, String datosContacto, String observaciones ) {
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "persona_id")
+    private Persona personaPersona;
+
+    public RedAfectiva(Ficha aFicha, Persona personaFicha) {
         this.ficha=aFicha;
-        this.tipoRed=tipo_red;
-        this.relacion=relacion;
-        this.nombres=nombres;
-        this.datosContacto=datosContacto;
-        this.observaciones=observaciones;
+        this.personaPersona=personaFicha;
     }
 
     public Integer getRedAfectivaId() {
@@ -95,36 +80,12 @@ public class RedAfectiva {
         this.ficha = ficha;
     }
 
-    public String getTipoRed() {
-        return tipoRed;
+    public Persona getPersonaPersona() {
+        return personaPersona;
     }
 
-    public void setTipoRed(String tipoRed) {
-        this.tipoRed = tipoRed;
-    }
-
-    public String getNombres() {
-        return nombres;
-    }
-
-    public void setNombres(String nombres) {
-        this.nombres = nombres;
-    }
-
-    public String getDatosContacto() {
-        return datosContacto;
-    }
-
-    public void setDatosContacto(String datosContacto) {
-        this.datosContacto = datosContacto;
-    }
-
-    public String getRelacion() {
-        return relacion;
-    }
-
-    public void setRelacion(String relacion) {
-        this.relacion = relacion;
+    public void setPersonaPersona(final Persona personaPersona) {
+        this.personaPersona = personaPersona;
     }
 
 }

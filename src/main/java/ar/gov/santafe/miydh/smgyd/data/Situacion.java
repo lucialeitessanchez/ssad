@@ -8,8 +8,11 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
 import java.time.LocalDate;
+import java.time.LocalDate;
+import java.util.Set;
 
 
 @Entity
@@ -33,10 +36,15 @@ public class Situacion {
     private LocalDate fechaContacto;
 
     @Column
-    private String referencia;
-
-    @Column
     private String descripcionSituacion;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "tipo_contacto_nomencladora_id")
+    private Nomencladora tipoContactoNomencladora;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "tipo_motivo_contacto_nomencladora_id")
+    private Nomencladora tipoMotivoContactoNomencladora;
 
     @Column
     private String observaciones;
@@ -49,26 +57,15 @@ public class Situacion {
     private Ficha ficha;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "equipo_id")
-    private Equipo equipo;
+    @JoinColumn(name = "equipo_equipo_id")
+    private Equipo equipoEquipo;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "integrante_equipo_id")
-    private IntegranteEquipo integranteEquipo;
+    @JoinColumn(name = "integrante_equipo_integrante_equipo_id")
+    private IntegranteEquipo integranteEquipoIntegranteEquipo;
 
-    public Situacion(){
-
-    }
-
-    public Situacion(Ficha aFicha, String aReferencia, LocalDate aFechaContacto, String aDescripcionSituacion, String aObservaciones) {
-        this.ficha=aFicha;
-        this.fechaContacto=aFechaContacto;
-        this.referencia=aReferencia;
-        this.descripcionSituacion=aDescripcionSituacion;
-        this.observaciones=aObservaciones;
-        this.fechaAlta=LocalDate.now();
-
-    }
+    @OneToMany(mappedBy = "situacionSituacion")
+    private Set<Intervencion> situacionSituacionIntervencions;
 
     public Integer getSituacionId() {
         return situacionId;
@@ -118,29 +115,46 @@ public class Situacion {
         this.ficha = ficha;
     }
 
-    public Equipo getEquipo() {
-        return equipo;
+    public Equipo getEquipoEquipo() {
+        return equipoEquipo;
     }
 
-    public void setEquipo(final Equipo equipo) {
-        this.equipo = equipo;
+    public void setEquipoEquipo(final Equipo equipoEquipo) {
+        this.equipoEquipo = equipoEquipo;
     }
 
-    public IntegranteEquipo getIntegranteEquipo() {
-        return integranteEquipo;
+    public IntegranteEquipo getIntegranteEquipoIntegranteEquipo() {
+        return integranteEquipoIntegranteEquipo;
     }
 
-    public void setIntegranteEquipo(
-            final IntegranteEquipo integranteEquipo) {
-        this.integranteEquipo = integranteEquipo;
+    public void setIntegranteEquipoIntegranteEquipo(
+            final IntegranteEquipo integranteEquipoIntegranteEquipo) {
+        this.integranteEquipoIntegranteEquipo = integranteEquipoIntegranteEquipo;
     }
 
-    public String getReferencia() {
-        return referencia;
+    public Set<Intervencion> getSituacionSituacionIntervencions() {
+        return situacionSituacionIntervencions;
     }
 
-    public void setReferencia(String referencia) {
-        this.referencia = referencia;
+    public void setSituacionSituacionIntervencions(
+            final Set<Intervencion> situacionSituacionIntervencions) {
+        this.situacionSituacionIntervencions = situacionSituacionIntervencions;
+    }
+
+    public Nomencladora getTipoContactoNomencladora() {
+        return tipoContactoNomencladora;
+    }
+
+    public void setTipoContactoNomencladora(Nomencladora tipoContactoNomencladora) {
+        this.tipoContactoNomencladora = tipoContactoNomencladora;
+    }
+
+    public Nomencladora getTipoMotivoContactoNomencladora() {
+        return tipoMotivoContactoNomencladora;
+    }
+
+    public void setTipoMotivoContactoNomencladora(Nomencladora tipoMotivoContactoNomencladora) {
+        this.tipoMotivoContactoNomencladora = tipoMotivoContactoNomencladora;
     }
 
 }

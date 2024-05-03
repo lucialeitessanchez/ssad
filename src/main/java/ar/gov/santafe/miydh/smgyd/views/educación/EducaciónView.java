@@ -1,34 +1,11 @@
 package ar.gov.santafe.miydh.smgyd.views.educación;
 
-import ar.gov.santafe.miydh.smgyd.data.Educacion;
-import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
-import ar.gov.santafe.miydh.smgyd.data.Trabajo;
-import ar.gov.santafe.miydh.smgyd.services.EducacionService;
-import ar.gov.santafe.miydh.smgyd.services.FichaService;
-import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
-import ar.gov.santafe.miydh.smgyd.services.TrabajoService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
-import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
 import jakarta.annotation.security.RolesAllowed;
 
-import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
-
-import com.vaadin.componentfactory.ToggleButton;
 import com.vaadin.flow.component.Composite;
-import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
-import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
-import com.vaadin.flow.component.formlayout.FormLayout;
-import com.vaadin.flow.component.formlayout.FormLayout.ResponsiveStep;
 import com.vaadin.flow.component.html.H5;
-import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.notification.Notification.Position;
-import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -36,79 +13,24 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.router.RouterLink;
-import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
 
 @PageTitle("Educación")
 @Route(value = "educacion", layout = MainLayout.class)
 @RolesAllowed("USER")
 public class EducaciónView extends Composite<VerticalLayout> {
-
-    private final FichaService fichaService;
-    private final EducacionService educacionService;
-    private final NomencladoraService nomencladoraService;
-    private Span ventana;
-    private Educacion educacionView;
-
-    // componentes
-    private ToggleButton cursaActualmente = new ToggleButton();
-    private TextField observaciones = new TextField("Observaciones");
-
-    private Button buttonPrimary = new Button("Primary");
-    private Integer fichaId;
-    private Boolean fichaEditable;
-    private TextField tallerCual = new TextField("Cual Taller");
-    private ToggleButton sabeDelEmpa = new ToggleButton();
-    private TextField obsEmpa = new TextField("Observaciones EMPA");
-
-    private ComboBox<Nomencladora> comboBoxNivelEstudio = new ComboBox<Nomencladora>("Nivel de estudio");
-    private ComboBox<Nomencladora> comboBoxNivelMaxEstudio = new ComboBox<>("Maximo nivel de estudio");
     
-  
-    public EducaciónView(FichaService fichaS, EducacionService educacionS, NomencladoraService nomecladoraS) {
-
-        fichaService = fichaS;
-        educacionService = educacionS;
-        nomencladoraService = nomecladoraS;
-
-        try {
-            fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
-            // LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
-            fichaEditable = (boolean) VaadinSession.getCurrent().getAttribute("editable");
-            // buscar datos asociados a esta entidad mediante su servicio
-            // poblar campos con los datos que hay en la base de datos
-            educacionView = educacionService.obtenerPorFicha(fichaId);
-
-        } catch (Exception e) {
-            fichaId = 0;
-            fichaEditable = false;
-            ventana = new Span(); // aviso de si no tiene ficha
-            ventana.setVisible(false);
-            ConfirmDialog dialog = new ConfirmDialog(); // ventana de dialogo
-            dialog.setHeader("No existe una ficha asociada a la sesión");
-            dialog.setText(
-                    "Asegúrate de elegir una en la pestaña de ''Fichas''");
-            RouterLink link = new RouterLink("Ir a Fichas", FichasView.class); // se crea el link a fichas
-
-            dialog.setConfirmText("Ir a ficha");
-            dialog.addConfirmListener(event -> {
-                // setStatus("Saved");
-                UI.getCurrent().navigate(FichasView.class); // se agrega al boton "ir a ficha" el link creado
-            });
-            dialog.open(); // se agrega a la vista la ventana
-        }
-
+    public EducaciónView() {
         getContent().setWidth("100%");
         getContent().getStyle().set("flex-grow", "1");
-
-        HorizontalLayout horiz1 = new HorizontalLayout();
-        H5 fichaH5 = new H5("Ficha: ");
-        TextField fichaTextField = new TextField();
+        ComboBox<String> nivelEducacionComboBox;
+        ComboBox<String> nivelEducacionMaxComboBox;
+        HorizontalLayout horiz1=new HorizontalLayout();
+        H5 fichaH5 =new H5("Ficha: ");
+        TextField fichaTextField= new TextField();
         fichaTextField.setEnabled(false);
-        horiz1.add(fichaH5, fichaTextField);
+        horiz1.add(fichaH5,fichaTextField);
         horiz1.setWidthFull();
-        fichaTextField.setValue(String.valueOf(fichaId));
         getContent().setFlexGrow(1.0, horiz1);
         horiz1.addClassName(Gap.MEDIUM);
         horiz1.setWidth("100%");
@@ -117,99 +39,7 @@ public class EducaciónView extends Composite<VerticalLayout> {
         horiz1.setJustifyContentMode(JustifyContentMode.END);
         getContent().add(horiz1);
 
-        cursaActualmente.setLabel("Cursa actualmente?");
-        observaciones.setLabel("Observaciones");
-        sabeDelEmpa.setLabel("Sabe del EMPA");
-        buttonPrimary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-        buttonPrimary.setText("Actualizar Datos");
 
-        FormLayout formLayout = new FormLayout();
-        formLayout.setResponsiveSteps(
-                new ResponsiveStep("0", 1),
-                new ResponsiveStep("500px", 2));
-        tallerCual.setEnabled(false);
-        comboBoxNivelEstudio.addValueChangeListener(event -> {
-            Nomencladora nivelEstudioSeleccionado = event.getValue();
-            // Verificar si el nivel de estudio seleccionado es "taller"
-            if (nivelEstudioSeleccionado != null
-                    && "TALLER DE CAPACITACION".equals(nivelEstudioSeleccionado.getDescripcion())) {
-                tallerCual.setEnabled(true); // activar el texto
-            } else {
-                tallerCual.setEnabled(false); // desHabilitar el texto
-            }
-        });
 
-         // poblar campos con los datos que hay en la base de datos
-         educacionView = educacionService.obtenerPorFicha(fichaId);
-         poblarComponentes();
-
-        formLayout.add(comboBoxNivelEstudio, tallerCual, cursaActualmente, comboBoxNivelMaxEstudio, sabeDelEmpa,
-                obsEmpa, observaciones);
-        getContent().add(formLayout);
-
-       
-
-        // actualizar datos
-        buttonPrimary.addClickListener(event -> {
-            // Obtener los valores de los campos del formulario
-            this.actualizarEducacion();
-        });
-        getContent().add(formLayout, buttonPrimary);
-    }
-
-    private void poblarComponentes() {
-        List<Nomencladora> listNomencladoras;
-
-        // NIVEL DE EDUCACION
-        listNomencladoras = nomencladoraService.obtenerPorTipo("NIVEL_EDUCACION");
-
-        comboBoxNivelEstudio.setItems(listNomencladoras);
-        comboBoxNivelEstudio.setItemLabelGenerator(Nomencladora::getDescripcion);
-        comboBoxNivelEstudio.setValue(educacionView.getNivelEstudiosNomencladora());// pone el valor de la db, si no lo
-                                                                                    // tenía no pone nada.
-
-        // NIVEL MAX DE EDUCACION
-        List<Nomencladora> listNomencladoras2;
-        listNomencladoras2 = nomencladoraService.obtenerPorTipo("NIVEL_EDUCACION");
-
-        comboBoxNivelMaxEstudio.setItems(listNomencladoras2);
-        comboBoxNivelMaxEstudio.setItemLabelGenerator(Nomencladora::getDescripcion);
-        comboBoxNivelMaxEstudio.setValue(educacionView.getNivelEstudiosNomencladora());// pone el valor de la db, si no
-                                                                                       // lo tenía no pone nada.
-
-        // si son nulos los lleno con nada para que no se rompa la vista
-        cursaActualmente
-                .setValue(educacionView.getCursaActualmente() != null ? educacionView.getCursaActualmente() : false);
-        tallerCual.setValue(educacionView.getTallerCual() != null ? educacionView.getTallerCual() : "");
-        observaciones.setValue(educacionView.getObservaciones() != null ? educacionView.getObservaciones() : "");
-        sabeDelEmpa.setValue(educacionView.getSabeDelEempa() != null ? educacionView.getSabeDelEempa() : false);
-        obsEmpa.setValue(educacionView.getObservacionesEempa() != null ? educacionView.getObservacionesEempa() : "");
-
-    }
-
-    public void actualizarEducacion() {
-        // viviendaView Es el objeto de vivienda
-
-        if (!this.fichaEditable) {
-            Notification.show("No tiene permiso para modificar esta ficha");
-            return;
-        } else {
-
-            educacionView.setNivelEstudiosNomencladora(comboBoxNivelEstudio.getValue());
-            educacionView.setTallerCual(tallerCual.getValue());
-            educacionView.setCursaActualmente(cursaActualmente.getValue());
-            educacionView.setMaxNivelEstudiosNomencladora(comboBoxNivelMaxEstudio.getValue());
-            educacionView.setObservaciones(observaciones.getValue());
-            educacionView.setSabeDelEempa(sabeDelEmpa.getValue());
-            educacionView.setObservacionesEempa(obsEmpa.getValue());
-            educacionService.actualizarEducacion(this.educacionView);
-
-            // Mostrar notificación de que se guardaron los datos correctamente
-            Notification notification = new Notification("Los datos se guardaron correctamente", 3000,
-                    Position.TOP_CENTER);
-            notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
-            notification.open();
-            return;
-        }
     }
 }

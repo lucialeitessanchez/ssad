@@ -1,10 +1,5 @@
 package ar.gov.santafe.miydh.smgyd.views.beneficios;
 
-import ar.gov.santafe.miydh.smgyd.data.Beneficio;
-import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
-import ar.gov.santafe.miydh.smgyd.services.BeneficioService;
-import ar.gov.santafe.miydh.smgyd.services.FichaService;
-import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
 import jakarta.annotation.security.RolesAllowed;
@@ -35,60 +30,13 @@ import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.router.RouterLink;
-import com.vaadin.flow.server.VaadinSession;
 
 @PageTitle("Beneficios")
 @Route(value = "beneficios", layout = MainLayout.class)
 @RolesAllowed("USER")
 public class BeneficiosView extends Composite<VerticalLayout> {
 
-    private final NomencladoraService nomencladoraService;
-    private final BeneficioService beneficioService;
-    private final FichaService fichaService;
-
-    private Integer fichaId;
-    private Boolean fichaEditable;
-
-    private Beneficio beneficiosView;
-
-    private Span ventana;
-
-    private Button beneficioCrudNuevo;
-    private ComboBox<Nomencladora> comboBoxTipoBeneficio;
-    private ComboBox<String> comboBoxEstadoBeneficio;
-    private DatePicker fechaInicioCobro;
-    private TextField obsSantaFeMas;
-    private TextField nroExpte5110;
-    private TextArea observaciones;
-    private Div hint;
-
-    private List<Beneficio> listaBeneficios;
-    private Grid<Beneficio> grid;
-
-    public BeneficiosView(BeneficioService beneficioS, FichaService fichaS, NomencladoraService nomencladoraS) {
-        beneficioService = beneficioS;
-        fichaService = fichaS;
-        nomencladoraService = nomencladoraS;
-        
-        try {
-            fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
-            fichaEditable = (boolean) VaadinSession.getCurrent().getAttribute("editable");
-    
-        } catch (Exception e) {
-            fichaId = 0;
-            fichaEditable = false;
-            ventana = new Span();
-            ventana.setVisible(false);
-            ConfirmDialog dialog = new ConfirmDialog();
-            dialog.setHeader("No existe una ficha asociada a la sesión");
-            dialog.setText("Asegúrate de elegir una en la pestaña de ''Fichas''");
-            RouterLink link = new RouterLink("Ir a Fichas", FichasView.class);
-            dialog.setConfirmText("Ir a ficha");
-            dialog.addConfirmListener(event -> UI.getCurrent().navigate(FichasView.class));
-            dialog.open();
-        }
-        
+    public BeneficiosView() {
         getContent().setWidth("100%");
         getContent().getStyle().set("flex-grow", "1");
     
@@ -433,5 +381,4 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
         notification.open();
     }
-    */
 }

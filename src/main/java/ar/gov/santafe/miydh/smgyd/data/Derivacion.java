@@ -8,9 +8,12 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.util.Set;
 
 
 @Entity
@@ -46,21 +49,23 @@ public class Derivacion {
     private String observaciones;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "equipo_id_origen_id")
-    private Equipo equipoIdOrigen;
+    @JoinColumn(name = "equipo_equipo_id_origen_id")
+    private Equipo equipoEquipoIdOrigen;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "equipo_id_destino_id")
-    private Equipo equipoIdDestino;
+    @JoinColumn(name = "equipo_equipo_id_destino_id")
+    private Equipo equipoEquipoIdDestino;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "institucion_destino_id")
-    private Institucion institucionIdDestino;
+    @JoinColumn(name = "institucion_institucion_id_destino_id")
+    private Institucion institucionInstitucionIdDestino;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "intervencion_id")
-    private Intervencion intervencion;
+    @JoinColumn(name = "intervencion_intervencion_id")
+    private Intervencion intervencionIntervencion;
 
+    @OneToMany(mappedBy = "derivacionDerivacion")
+    private Set<RespuestaDerivacion> derivacionDerivacionRespuestaDerivacions;
 
     public Integer getDerivacionId() {
         return derivacionId;
@@ -110,37 +115,46 @@ public class Derivacion {
         this.observaciones = observaciones;
     }
 
-    public Equipo getEquipoIdOrigen() {
-        return equipoIdOrigen;
+    public Equipo getEquipoEquipoIdOrigen() {
+        return equipoEquipoIdOrigen;
     }
 
-    public void setEquipoIdOrigen(final Equipo equipoIdOrigen) {
-        this.equipoIdOrigen = equipoIdOrigen;
+    public void setEquipoEquipoIdOrigen(final Equipo equipoEquipoIdOrigen) {
+        this.equipoEquipoIdOrigen = equipoEquipoIdOrigen;
     }
 
-    public Equipo getEquipoIdDestino() {
-        return equipoIdDestino;
+    public Equipo getEquipoEquipoIdDestino() {
+        return equipoEquipoIdDestino;
     }
 
-    public void setEquipoIdDestino(final Equipo equipoIdDestino) {
-        this.equipoIdDestino = equipoIdDestino;
+    public void setEquipoEquipoIdDestino(final Equipo equipoEquipoIdDestino) {
+        this.equipoEquipoIdDestino = equipoEquipoIdDestino;
     }
 
-    public Institucion getInstitucionIdDestino() {
-        return institucionIdDestino;
+    public Institucion getInstitucionInstitucionIdDestino() {
+        return institucionInstitucionIdDestino;
     }
 
-    public void setInstitucionIdDestino(
-            final Institucion institucionIdDestino) {
-        this.institucionIdDestino = institucionIdDestino;
+    public void setInstitucionInstitucionIdDestino(
+            final Institucion institucionInstitucionIdDestino) {
+        this.institucionInstitucionIdDestino = institucionInstitucionIdDestino;
     }
 
-    public Intervencion getIntervencion() {
-        return intervencion;
+    public Intervencion getIntervencionIntervencion() {
+        return intervencionIntervencion;
     }
 
-    public void setIntervencion(final Intervencion intervencion) {
-        this.intervencion = intervencion;
+    public void setIntervencionIntervencion(final Intervencion intervencionIntervencion) {
+        this.intervencionIntervencion = intervencionIntervencion;
+    }
+
+    public Set<RespuestaDerivacion> getDerivacionDerivacionRespuestaDerivacions() {
+        return derivacionDerivacionRespuestaDerivacions;
+    }
+
+    public void setDerivacionDerivacionRespuestaDerivacions(
+            final Set<RespuestaDerivacion> derivacionDerivacionRespuestaDerivacions) {
+        this.derivacionDerivacionRespuestaDerivacions = derivacionDerivacionRespuestaDerivacions;
     }
 
 }
