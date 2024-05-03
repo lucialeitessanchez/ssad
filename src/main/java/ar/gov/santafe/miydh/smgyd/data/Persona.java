@@ -57,7 +57,7 @@ public class Persona {
     private String orientacionCual;
 
     @Column
-    private Boolean estadoCivil;
+    private String estadoCivil;
 
     @Column
     private Boolean pronombre;
@@ -70,6 +70,12 @@ public class Persona {
 
     @Column
     private String calleLegal;
+
+    @Column (length = 45)
+    private String deptoInternoLegal;
+
+    @Column (length = 45)
+    private String deptoInternoReal;
 
     @Column
     private Integer nroLegal;
@@ -100,55 +106,23 @@ public class Persona {
 
     private Boolean cambioRegistral;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "localidad_localidad_id_residencia_id")
-    private Localidad localidadLocalidadIdResidencia;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "localidad_real_id")
+    private Localidad localidadReal;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "localidad_localidad_id")
-    private Localidad localidadLocalidad;
+    private String localidadDni;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "salud_salud_id")
     private Salud saludSalud;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "nomencladora_id", insertable = false, updatable = false)
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "orientacion_sexual_nomencladora_id")
     private Nomencladora orientacionSexualNomencladora;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "nomencladora_id", insertable = false, updatable = false)
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "genero_nomencladora_id")
     private Nomencladora generoNomencladora;
-
-    @OneToMany(mappedBy = "personaPersona")
-    private Set<IntegranteEquipo> personaPersonaIntegranteEquipoes;
-
-    @OneToMany(mappedBy = "persona")
-    private Set<Ficha> personaPersonaFichas;
-
-    @OneToMany(mappedBy = "personaPersona")
-    private Set<PersonaConviviente> personaPersonaPersonaConvivientes;
-
-    @OneToMany(mappedBy = "personaPersona")
-    private Set<RedAfectiva> personaPersonaRedAfectivas;
-
-    @OneToMany(mappedBy = "personaPersona")
-    private Set<Educacion> personaPersonaEducacions;
-
-    @OneToMany(mappedBy = "personaPersona")
-    private Set<Trabajo> personaPersonaTrabajoes;
-
-    @OneToMany(mappedBy = "personaPersona")
-    private Set<Vivienda> personaPersonaViviendas;
-
-    @OneToMany(mappedBy = "personaPersona")
-    private Set<Beneficio> personaPersonaBeneficios;
-
-    @OneToMany(mappedBy = "personaPersona")
-    private Set<Intervencion> personaPersonaIntervencions;
-
-    @OneToMany(mappedBy = "personaPersona")
-    private Set<Usuario> personaPersonaUsuarios;
 
     public Persona(){
         
@@ -177,6 +151,18 @@ public class Persona {
         return nombre;
     }
 
+    public String getDeptoInternoLegal() {
+        return deptoInternoLegal;
+    }
+    public void setDeptoInternoLegal(String deptoInternoLegal) {
+        this.deptoInternoLegal = deptoInternoLegal;
+    }
+    public String getDeptoInternoReal() {
+        return deptoInternoReal;
+    }
+    public void setDeptoInternoReal(String deptoInternoReal) {
+        this.deptoInternoReal = deptoInternoReal;
+    }
     public void setNombre(final String nombre) {
         this.nombre = nombre;
     }
@@ -229,11 +215,11 @@ public class Persona {
         this.orientacionCual = orientacionCual;
     }
 
-    public Boolean getEstadoCivil() {
+    public String getEstadoCivil() {
         return estadoCivil;
     }
 
-    public void setEstadoCivil(final Boolean estadoCivil) {
+    public void setEstadoCivil(final String estadoCivil) {
         this.estadoCivil = estadoCivil;
     }
 
@@ -353,22 +339,18 @@ public class Persona {
         this.cantHijos = cantHijos;
     }
 
-    public Localidad getLocalidadLocalidadIdResidencia() {
-        return localidadLocalidadIdResidencia;
+    public Localidad getLocalidadReal() {
+        return localidadReal;
     }
-
-    public void setLocalidadLocalidadIdResidencia(final Localidad localidadLocalidadIdResidencia) {
-        this.localidadLocalidadIdResidencia = localidadLocalidadIdResidencia;
+    public void setLocalidadReal(Localidad localidadReal) {
+        this.localidadReal = localidadReal;
     }
-
-    public Localidad getLocalidadLocalidad() {
-        return localidadLocalidad;
+    public String getLocalidadDni() {
+        return localidadDni;
     }
-
-    public void setLocalidadLocalidad(final Localidad localidadLocalidad) {
-        this.localidadLocalidad = localidadLocalidad;
+    public void setLocalidadDni(String localidadDni) {
+        this.localidadDni = localidadDni;
     }
-
     public Salud getSaludSalud() {
         return saludSalud;
     }
@@ -391,89 +373,6 @@ public class Persona {
 
     public void setGeneroNomencladora(final Nomencladora generoNomencladora) {
         this.generoNomencladora = generoNomencladora;
-    }
-
-    public Set<IntegranteEquipo> getPersonaPersonaIntegranteEquipoes() {
-        return personaPersonaIntegranteEquipoes;
-    }
-
-    public void setPersonaPersonaIntegranteEquipoes(
-            final Set<IntegranteEquipo> personaPersonaIntegranteEquipoes) {
-        this.personaPersonaIntegranteEquipoes = personaPersonaIntegranteEquipoes;
-    }
-
-    public Set<Ficha> getPersonaPersonaFichas() {
-        return personaPersonaFichas;
-    }
-
-    public void setPersonaPersonaFichas(final Set<Ficha> personaPersonaFichas) {
-        this.personaPersonaFichas = personaPersonaFichas;
-    }
-
-    public Set<PersonaConviviente> getPersonaPersonaPersonaConvivientes() {
-        return personaPersonaPersonaConvivientes;
-    }
-
-    public void setPersonaPersonaPersonaConvivientes(
-            final Set<PersonaConviviente> personaPersonaPersonaConvivientes) {
-        this.personaPersonaPersonaConvivientes = personaPersonaPersonaConvivientes;
-    }
-
-    public Set<RedAfectiva> getPersonaPersonaRedAfectivas() {
-        return personaPersonaRedAfectivas;
-    }
-
-    public void setPersonaPersonaRedAfectivas(final Set<RedAfectiva> personaPersonaRedAfectivas) {
-        this.personaPersonaRedAfectivas = personaPersonaRedAfectivas;
-    }
-
-    public Set<Educacion> getPersonaPersonaEducacions() {
-        return personaPersonaEducacions;
-    }
-
-    public void setPersonaPersonaEducacions(final Set<Educacion> personaPersonaEducacions) {
-        this.personaPersonaEducacions = personaPersonaEducacions;
-    }
-
-    public Set<Trabajo> getPersonaPersonaTrabajoes() {
-        return personaPersonaTrabajoes;
-    }
-
-    public void setPersonaPersonaTrabajoes(final Set<Trabajo> personaPersonaTrabajoes) {
-        this.personaPersonaTrabajoes = personaPersonaTrabajoes;
-    }
-
-    public Set<Vivienda> getPersonaPersonaViviendas() {
-        return personaPersonaViviendas;
-    }
-
-    public void setPersonaPersonaViviendas(final Set<Vivienda> personaPersonaViviendas) {
-        this.personaPersonaViviendas = personaPersonaViviendas;
-    }
-
-    public Set<Beneficio> getPersonaPersonaBeneficios() {
-        return personaPersonaBeneficios;
-    }
-
-    public void setPersonaPersonaBeneficios(final Set<Beneficio> personaPersonaBeneficios) {
-        this.personaPersonaBeneficios = personaPersonaBeneficios;
-    }
-
-    public Set<Intervencion> getPersonaPersonaIntervencions() {
-        return personaPersonaIntervencions;
-    }
-
-    public void setPersonaPersonaIntervencions(
-            final Set<Intervencion> personaPersonaIntervencions) {
-        this.personaPersonaIntervencions = personaPersonaIntervencions;
-    }
-
-    public Set<Usuario> getPersonaPersonaUsuarios() {
-        return personaPersonaUsuarios;
-    }
-
-    public void setPersonaPersonaUsuarios(final Set<Usuario> personaPersonaUsuarios) {
-        this.personaPersonaUsuarios = personaPersonaUsuarios;
     }
 
 }

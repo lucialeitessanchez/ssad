@@ -2,6 +2,7 @@ package ar.gov.santafe.miydh.smgyd.data;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -14,6 +15,7 @@ import java.time.LocalDate;
 
 @Entity
 public class Beneficio {
+
 
     @Id
     @Column(nullable = false, updatable = false)
@@ -29,13 +31,14 @@ public class Beneficio {
     )
     private Integer beneficioId;
 
-    @Column
-    private Boolean beneficioSino;
+    @Column(name = "beneficio_sino", columnDefinition = "ENUM('SI', 'NO', 'EN TRAMITE')")
+    private String beneficioSino;
+
 
     @Column
     private LocalDate fechaInicioCobro;
 
-    @Column(length = 155)
+    @Column(length = 110)
     private String nroExpte5110;
 
     @Column
@@ -55,6 +58,8 @@ public class Beneficio {
     @JoinColumn(name = "persona_id")
     private Persona personaPersona;
 
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "tipo_beneficio_nomencladora")
     private Nomencladora tipoBeneficioNomencladora;
 
     public Beneficio(Ficha aFicha, Persona personaFicha) {
@@ -62,6 +67,11 @@ public class Beneficio {
         this.personaPersona=personaFicha;
     }
 
+    public Beneficio(){
+
+    }
+
+    
     public Integer getBeneficioId() {
         return beneficioId;
     }
@@ -70,11 +80,11 @@ public class Beneficio {
         this.beneficioId = beneficioId;
     }
 
-    public Boolean getBeneficioSino() {
+    public String getBeneficioSino() {
         return beneficioSino;
     }
-
-    public void setBeneficioSino(final Boolean beneficioSino) {
+    
+    public void setBeneficioSino(String beneficioSino) {
         this.beneficioSino = beneficioSino;
     }
 
@@ -142,4 +152,5 @@ public class Beneficio {
         this.tipoBeneficioNomencladora = tipoBeneficioNomencladora;
     }
 
+    
 }

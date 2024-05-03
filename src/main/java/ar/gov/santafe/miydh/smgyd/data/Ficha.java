@@ -163,11 +163,7 @@ public class Ficha {
     public Persona getPersonaPersona() {
         return persona;
     }
-
-    public void getPersonaPersona(final Persona persona) {
-        this.persona = persona;
-    }
-
+    
     public Equipo getEquipoEquipo() {
         return equipoEquipo;
     }

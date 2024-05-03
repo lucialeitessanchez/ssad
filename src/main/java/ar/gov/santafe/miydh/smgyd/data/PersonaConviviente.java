@@ -35,17 +35,17 @@ public class PersonaConviviente {
     @Column
     private LocalDate fechaBaja;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "ficha_id")
     private Ficha ficha;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    //acá va la persona en sí, con los datos de su persona, no la del titular de ficha
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "persona_id")
-    private Persona personaPersona;
+    private Persona persona;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "vinculo_vinculo_id")
-    private Vinculo vinculoVinculo;
+    @Column
+    private String vinculo;
 
     public Integer getPersonaConvivienteId() {
         return personaConvivienteId;
@@ -79,20 +79,29 @@ public class PersonaConviviente {
         this.ficha = ficha;
     }
 
-    public Persona getPersonaPersona() {
-        return personaPersona;
+    public Persona getPersona() {
+        return persona;
     }
 
-    public void setPersonaPersona(final Persona personaPersona) {
-        this.personaPersona = personaPersona;
+    public void setPersona(final Persona persona) {
+        this.persona = persona;
     }
 
-    public Vinculo getVinculoVinculo() {
-        return vinculoVinculo;
+    public String getVinculo() {
+        return vinculo;
     }
 
-    public void setVinculoVinculo(final Vinculo vinculoVinculo) {
-        this.vinculoVinculo = vinculoVinculo;
+    public void setVinculo(String vinculo) {
+        this.vinculo = vinculo;
     }
 
+    public PersonaConviviente(Ficha ficha, Persona persona, String vinculo) {
+        this.ficha = ficha;
+        this.persona = persona;
+        this.vinculo = vinculo;
+    }
+
+    public PersonaConviviente(){
+        
+    }
 }

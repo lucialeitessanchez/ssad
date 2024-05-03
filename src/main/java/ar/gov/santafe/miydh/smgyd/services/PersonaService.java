@@ -15,7 +15,8 @@ public class PersonaService {
 
     @Autowired
     private PersonaRepository pr;
-    public Persona obtenerCrearPersonaParaFicha(String aDNI){
+    
+    public Persona obtenerCrearPersona(String aDNI){
         if(pr.findByNrodoc(aDNI).isEmpty()){
             this.crearPersona(aDNI);
         } 
@@ -35,6 +36,9 @@ public class PersonaService {
     }
     public List<Persona> buscarPorDNI(String value) {
         return pr.findByNrodocContaining(value);
+    }
+    public void actualizarPersona(Persona aPersona) {
+        pr.saveAndFlush(aPersona);
     }
     
 }

@@ -7,7 +7,6 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.data.FichaRepository;
 import ar.gov.santafe.miydh.smgyd.data.Persona;
@@ -19,15 +18,11 @@ public class FichaService {
     @Autowired
     private EducacionService educacionS;
     @Autowired
-    private BeneficioService beneficioS;
-    @Autowired
     private PersonaService personaS;
     @Autowired
     private TrabajoService trabajoS;
     @Autowired
     private ViviendaService viviendaS;
-    @Autowired
-    private RedAfectivaService redAfectivaS;
     @Autowired
     private SaludService saludS;
 
@@ -46,9 +41,12 @@ public class FichaService {
         List<Ficha> result=new ArrayList<Ficha>();
         List<Ficha> fichas=fr.findAll();
         for(Ficha f: fichas){
-            if(f.getPersonaPersona().getApellido().contains(value)){
-                result.add(f);
+            if(f.getPersonaPersona().getApellido()!=null){
+                if(f.getPersonaPersona().getApellido().contains(value)){
+                    result.add(f);
+                }
             }
+            
         }
         return result;
     }
@@ -72,18 +70,21 @@ public class FichaService {
     }
 
     public Boolean crearFicha(String aDni) {
-        Persona personaFicha=personaS.obtenerCrearPersonaParaFicha(aDni);
+        if(!buscarPorDNI(aDni).isEmpty()){
+            return false;
+            
+        }
+
+        Persona personaFicha=personaS.obtenerCrearPersona(aDni);
 
         Ficha fichaAGuardar= new Ficha();
         fichaAGuardar.setPersona(personaFicha);
         Ficha fichaGuardada=fr.save(fichaAGuardar);
         if(fichaGuardada.getFichaId()>0){
             educacionS.crearEducacion(fichaGuardada,personaFicha);
-            beneficioS.crearBeneficio(fichaGuardada,personaFicha);
             saludS.crearSalud(fichaGuardada);
             trabajoS.crearTrabajo(fichaGuardada,personaFicha); //trabajo necesita persona
             viviendaS.crearVivienda(fichaGuardada,personaFicha); //vivienda necesita persona
-            redAfectivaS.crearReadAfectiva(fichaGuardada,personaFicha);//red afectiva necesita persona
 
             return true;
         }else {
@@ -91,26 +92,11 @@ public class FichaService {
         }
 
     }
+
+    public Ficha obtenerPorId(Integer fichaId) {
+        Optional<Ficha> result = fr.findById(Long.valueOf(fichaId));
+        return result.get();
+    }
     
-    /*
-    public List<Ficha> buscarPorDNI(String aDNI){
-        return fr.findByDniContaining(aDNI);
-    }
-    public Boolean crearFicha(String dniTitular){
-        //cuando se crea una nueva ficha, se deben crear todas las entidades asociadas con sus campos vaciós(trabajo, datos personales, etc)
-        //pendiente hasta que existan las entidades
-        Ficha nuevaFicha=new Ficha(LocalDate.now(), null, dniTitular);
-        Ficha persistedFicha=fr.save(nuevaFicha);
-        if(persistedFicha.getId()>0){
-            return true;
-        }else return false;
-    }
-    public List<Ficha> buscarPorId(Long anId) {
-        List<Ficha> result=new ArrayList<Ficha>();
-        Optional<Ficha> fichaBuscada=fr.findById(anId);
-        if(fichaBuscada.isPresent()){
-            result.add(fichaBuscada.get());
-        }
-        return result;
-    }*/
+   
 }

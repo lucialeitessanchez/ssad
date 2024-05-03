@@ -60,7 +60,7 @@ public class Institucion {
     @OneToMany(mappedBy = "institucionInstitucion")
     private Set<Ficha> institucionInstitucionFichas;
 
-    @OneToMany(mappedBy = "institucionInstitucionIdDestino")
+    @OneToMany(mappedBy = "institucionIdDestino")
     private Set<Derivacion> institucionInstitucionIdDestinoDerivacions;
 
     public Integer getInstitucionId() {
