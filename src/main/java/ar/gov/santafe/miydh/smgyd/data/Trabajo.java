@@ -30,14 +30,19 @@ public class Trabajo {
     private Integer trabajoId;
 
     @Column
-    private Boolean trabajoFormal;
+    private Integer trabajoFormal;
 
     @Column
-    private String cupoLaboral;
+    private Boolean cupoLaboral;
 
     @Column
-    private Boolean pensionNoContributiva;
-  
+    private Integer pensionNoContributiva;
+
+    @Column
+    private Integer sabeDelEempa;
+
+    @Column
+    private String observacionesEempa;
 
     @Column
     private String cualCooperativa;
@@ -56,17 +61,16 @@ public class Trabajo {
     @JoinColumn(name = "persona_id")
     private Persona personaPersona;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "tipo_ingreso_nomencladora_id")
     private Nomencladora tipoIngresoNomencladora;
 
-    public Trabajo(Ficha aFicha, Persona personaFicha) {
+    public Trabajo(Ficha aFicha, Persona personaFicha, Nomencladora sin_empleo) {
         this.ficha=aFicha;
         this.personaPersona=personaFicha;
+        this.tipoIngresoNomencladora=sin_empleo;
     }
 
-    public Trabajo(){}
-    
     public Integer getTrabajoId() {
         return trabajoId;
     }
@@ -75,28 +79,44 @@ public class Trabajo {
         this.trabajoId = trabajoId;
     }
 
-    public Boolean getTrabajoFormal() {
+    public Integer getTrabajoFormal() {
         return trabajoFormal;
     }
 
-    public void setTrabajoFormal(final Boolean trabajoFormal) {
+    public void setTrabajoFormal(final Integer trabajoFormal) {
         this.trabajoFormal = trabajoFormal;
     }
 
-    public String getCupoLaboral() {
+    public Boolean getCupoLaboral() {
         return cupoLaboral;
     }
 
-    public void setCupoLaboral(final String cupoLaboral) {
+    public void setCupoLaboral(final Boolean cupoLaboral) {
         this.cupoLaboral = cupoLaboral;
     }
 
-    public Boolean getPensionNoContributiva() {
+    public Integer getPensionNoContributiva() {
         return pensionNoContributiva;
     }
 
-    public void setPensionNoContributiva(final Boolean pensionNoContributiva) {
+    public void setPensionNoContributiva(final Integer pensionNoContributiva) {
         this.pensionNoContributiva = pensionNoContributiva;
+    }
+
+    public Integer getSabeDelEempa() {
+        return sabeDelEempa;
+    }
+
+    public void setSabeDelEempa(final Integer sabeDelEempa) {
+        this.sabeDelEempa = sabeDelEempa;
+    }
+
+    public String getObservacionesEempa() {
+        return observacionesEempa;
+    }
+
+    public void setObservacionesEempa(final String observacionesEempa) {
+        this.observacionesEempa = observacionesEempa;
     }
 
     public String getCualCooperativa() {

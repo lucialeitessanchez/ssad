@@ -8,8 +8,11 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
 import java.time.LocalDate;
+import java.time.LocalDate;
+import java.util.Set;
 
 
 @Entity
@@ -51,21 +54,25 @@ public class Intervencion {
     private LocalDate fechaBaja;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "equipo_id")
-    private Equipo equipo;
+    @JoinColumn(name = "persona_id")
+    private Persona personaPersona;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "integrante_equipo_id")
-    private IntegranteEquipo integranteEquipo;
+    @JoinColumn(name = "equipo_equipo_id")
+    private Equipo equipoEquipo;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "situacion_id")
-    private Situacion situacion;
+    @JoinColumn(name = "integrante_equipo_integrante_equipo_id")
+    private IntegranteEquipo integranteEquipoIntegranteEquipo;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "tipo_intervencion_nomencladora")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "situacion_situacion_id")
+    private Situacion situacionSituacion;
+
     private Nomencladora tipoIntervencionNomencladora;
 
+    @OneToMany(mappedBy = "intervencionIntervencion")
+    private Set<Derivacion> intervencionIntervencionDerivacions;
 
     public Integer getIntervencionId() {
         return intervencionId;
@@ -131,29 +138,37 @@ public class Intervencion {
         this.fechaBaja = fechaBaja;
     }
 
-    public Equipo getEquipo() {
-        return equipo;
+    public Persona getPersonaPersona() {
+        return personaPersona;
     }
 
-    public void setEquipo(final Equipo equipo) {
-        this.equipo = equipo;
+    public void setPersonaPersona(final Persona personaPersona) {
+        this.personaPersona = personaPersona;
     }
 
-    public IntegranteEquipo getIntegranteEquipo() {
-        return integranteEquipo;
+    public Equipo getEquipoEquipo() {
+        return equipoEquipo;
     }
 
-    public void setIntegranteEquipo(
-            final IntegranteEquipo integranteEquipo) {
-        this.integranteEquipo = integranteEquipo;
+    public void setEquipoEquipo(final Equipo equipoEquipo) {
+        this.equipoEquipo = equipoEquipo;
     }
 
-    public Situacion getSituacion() {
-        return situacion;
+    public IntegranteEquipo getIntegranteEquipoIntegranteEquipo() {
+        return integranteEquipoIntegranteEquipo;
     }
 
-    public void setSituacion(final Situacion situacion) {
-        this.situacion = situacion;
+    public void setIntegranteEquipoIntegranteEquipo(
+            final IntegranteEquipo integranteEquipoIntegranteEquipo) {
+        this.integranteEquipoIntegranteEquipo = integranteEquipoIntegranteEquipo;
+    }
+
+    public Situacion getSituacionSituacion() {
+        return situacionSituacion;
+    }
+
+    public void setSituacionSituacion(final Situacion situacionSituacion) {
+        this.situacionSituacion = situacionSituacion;
     }
 
     public Nomencladora getTipoIntervencionNomencladora() {
@@ -162,6 +177,15 @@ public class Intervencion {
 
     public void setTipoIntervencionNomencladora(final Nomencladora tipoIntervencionNomencladora) {
         this.tipoIntervencionNomencladora = tipoIntervencionNomencladora;
+    }
+
+    public Set<Derivacion> getIntervencionIntervencionDerivacions() {
+        return intervencionIntervencionDerivacions;
+    }
+
+    public void setIntervencionIntervencionDerivacions(
+            final Set<Derivacion> intervencionIntervencionDerivacions) {
+        this.intervencionIntervencionDerivacions = intervencionIntervencionDerivacions;
     }
 
 }

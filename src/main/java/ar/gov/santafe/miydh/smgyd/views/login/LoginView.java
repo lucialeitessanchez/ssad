@@ -1,8 +1,6 @@
 package ar.gov.santafe.miydh.smgyd.views.login;
 
 import ar.gov.santafe.miydh.smgyd.security.AuthenticatedUser;
-import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
-
 import com.vaadin.flow.component.login.LoginI18n;
 import com.vaadin.flow.component.login.LoginOverlay;
 import com.vaadin.flow.router.BeforeEnterEvent;
@@ -25,10 +23,6 @@ public class LoginView extends LoginOverlay implements BeforeEnterObserver {
         setAction(RouteUtil.getRoutePath(VaadinService.getCurrent().getContext(), getClass()));
 
         LoginI18n i18n = LoginI18n.createDefault();
-        i18n.getForm().setTitle("Ingrese sus datos");
-        i18n.getForm().setUsername("Identificación");
-        i18n.getForm().setPassword("Contraseña");
-        i18n.getForm().setSubmit("Ingresar");
         i18n.setHeader(new LoginI18n.Header());
         i18n.getHeader().setTitle("SSAD - Sistema de Seguimiento y Atención a Diversidades");
         i18n.getHeader().setDescription("Log utilizando user/user o admin/admin");
@@ -44,7 +38,7 @@ public class LoginView extends LoginOverlay implements BeforeEnterObserver {
         if (authenticatedUser.get().isPresent()) {
             // Already logged in
             setOpened(false);
-            event.forwardTo(FichasView.class);
+            event.forwardTo("");
         }
 
         setError(event.getLocation().getQueryParameters().getParameters().containsKey("error"));

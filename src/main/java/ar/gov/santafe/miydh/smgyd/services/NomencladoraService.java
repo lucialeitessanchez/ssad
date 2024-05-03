@@ -3,13 +3,10 @@ package ar.gov.santafe.miydh.smgyd.services;
 import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
 import ar.gov.santafe.miydh.smgyd.data.NomencladoraRepository;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import com.vaadin.flow.component.notification.Notification;
 
 @Service
 public class NomencladoraService {
@@ -19,15 +16,6 @@ public class NomencladoraService {
 
     public List<Nomencladora> obtenerPorTipo(String tipoNomencladora){
         return this.nr.findAllByTipoNomenclador(tipoNomencladora);
-    }
-
-    public List<String> obtenerDescripcionesPorTipo(String tipoNomencladora){
-        List<Nomencladora> nomencladoras=this.nr.findAllByTipoNomenclador(tipoNomencladora);
-        List<String> result =new ArrayList<String>();
-        for (Nomencladora n : nomencladoras){
-            result.add(n.getDescripcion());
-        }
-        return result;
     }
     
     public boolean crearNomenclacion(String tipoNomencladora, String aDescripcion){
@@ -55,7 +43,7 @@ public class NomencladoraService {
                 
             }
         }catch (Exception e){
-            Notification.show("Error interno, no fue posible encontrar la nomencladora asociada");
+            System.out.println("NO SE HA ENCONTRADO EL PAR TIPO - DESCRIPCION");
         }
         return result;
     }

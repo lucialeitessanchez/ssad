@@ -30,16 +30,10 @@ public class Educacion {
     private Integer educacionId;
 
     @Column
-    private Boolean cursaActualmente;
+    private Integer cursaActualmente;
 
     @Column
     private String tallerCual;
-    
-    @Column
-    private Boolean sabeDelEempa;
-
-    @Column
-    private String observacionesEempa;
 
     @Column
     private String observaciones;
@@ -55,21 +49,17 @@ public class Educacion {
     @JoinColumn(name = "ficha_id")
     private Ficha ficha;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "nivel_estudios_nomencladora_id")
     private Nomencladora nivelEstudiosNomencladora;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "max_nivel_estudios_nomencladora_id")
     private Nomencladora maxNivelEstudiosNomencladora;
 
     public Educacion(Ficha aFicha,Persona aPersona) {
         this.ficha=aFicha;
         this.personaPersona=aPersona;
-    }
-
-    public Educacion() {
-        
     }
 
     public Integer getEducacionId() {
@@ -80,11 +70,11 @@ public class Educacion {
         this.educacionId = educacionId;
     }
 
-    public Boolean getCursaActualmente() {
+    public Integer getCursaActualmente() {
         return cursaActualmente;
     }
 
-    public void setCursaActualmente(final Boolean cursaActualmente) {
+    public void setCursaActualmente(final Integer cursaActualmente) {
         this.cursaActualmente = cursaActualmente;
     }
 
@@ -102,22 +92,6 @@ public class Educacion {
 
     public void setObservaciones(final String observaciones) {
         this.observaciones = observaciones;
-    }
-
-    public Boolean getSabeDelEempa() {
-        return sabeDelEempa;
-    }
-
-    public void setSabeDelEempa(final Boolean sabeDelEempa) {
-        this.sabeDelEempa = sabeDelEempa;
-    }
-
-    public String getObservacionesEempa() {
-        return observacionesEempa;
-    }
-
-    public void setObservacionesEempa(final String observacionesEempa) {
-        this.observacionesEempa = observacionesEempa;
     }
 
     public OffsetDateTime getFechaBaja() {

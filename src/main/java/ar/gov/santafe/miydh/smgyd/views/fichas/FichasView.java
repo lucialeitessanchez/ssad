@@ -11,83 +11,49 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.dependency.Uses;
 import com.vaadin.flow.component.grid.Grid;
-import com.vaadin.flow.component.html.H5;
+import com.vaadin.flow.component.html.Main;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
-import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
-import com.vaadin.flow.component.splitlayout.SplitLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.router.RouteAlias;
 import com.vaadin.flow.server.VaadinSession;
 
 @PageTitle("Fichas")
 @Route(value = "fichas", layout = MainLayout.class)
-@RouteAlias(value = "", layout = MainLayout.class)
 @RolesAllowed("USER")
 @Uses(Icon.class)
 public class FichasView extends Composite<VerticalLayout> {
     @Autowired
     private FichaService fs;
-    private final RadioButtonGroup<String> tipoBusquedaRBG;
+    private final RadioButtonGroup tipoBusquedaRBG;
     private final Button buscarButton, crearNuevaButton;
     private final TextField textoBusquedaField;
-    private Integer fichaViewId;
-    private TextField idFichafield;
     public FichasView() {
         
-        HorizontalLayout layoutRow = new HorizontalLayout();
-        layoutRow.setAlignItems(FlexComponent.Alignment.CENTER);
-        H5 h5 = new H5();
-        h5.setText("Ficha número:");
-        layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
-        h5.setWidth("max-content");
-        idFichafield= new TextField();
-        idFichafield.setEnabled(false);
-        idFichafield.setLabel("Ficha número");
-        //field.setValue(Integer.toString(fichaId));
-        layoutRow.setWidthFull();
-        layoutRow.setHeight("min-content");
-        layoutRow.setAlignItems(Alignment.CENTER);
-        layoutRow.setJustifyContentMode(JustifyContentMode.END);
-        layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
-        h5.setWidth("max-content");
-        idFichafield.setLabel("");
-        idFichafield.setWidth("min-content");
-        idFichafield.setHeight("30px");
-        layoutRow.add(h5, idFichafield);
-
         HorizontalLayout horiz1=new HorizontalLayout();
         HorizontalLayout horiz2=new HorizontalLayout();
         VerticalLayout nuevaFichaVerticalLayout=new VerticalLayout();
         tipoBusquedaRBG=new RadioButtonGroup<String>("Tipo de búsqueda");
         tipoBusquedaRBG.setItems(List.of("Documento","Apellidos","ID de ficha"));
         tipoBusquedaRBG.setValue("Documento");
-        tipoBusquedaRBG.setWidth("800px");
+        tipoBusquedaRBG.setWidth("1000px");
         Grid<Ficha> gridFichas = new Grid<>();
         crearNuevaButton=new Button("Crear nueva ficha");
         crearNuevaButton.addClickListener(e ->{//si lo mostaba lo oculta y viceversa. siempre oculta la grilla, para que quede ordenada la interfaz
             nuevaFichaVerticalLayout.setVisible(!nuevaFichaVerticalLayout.isVisible());
             gridFichas.setVisible(false);
         });
-        
-        VerticalLayout fichaInfoVerticalLayout =new VerticalLayout(layoutRow,crearNuevaButton);
-        fichaInfoVerticalLayout.setHorizontalComponentAlignment(FlexComponent.Alignment.END, crearNuevaButton);
 
-        horiz1.add(tipoBusquedaRBG);
+        horiz1.add(tipoBusquedaRBG,crearNuevaButton);
         textoBusquedaField=new TextField();
         buscarButton=new Button("Buscar");
         horiz2.add(textoBusquedaField,buscarButton);
-        VerticalLayout busquedasVerticalLayout= new VerticalLayout(horiz1,horiz2);
 
 
         //busqueda de fichas preexistentes
@@ -97,17 +63,13 @@ public class FichasView extends Composite<VerticalLayout> {
             Button selectButton = new Button("Seleccionar");
             selectButton.addClickListener(e -> {
                 // Ficha seleccionada
-                fichaViewId = ficha.getFichaId();
-                VaadinSession.getCurrent().setAttribute("fichaId", fichaViewId);
+                Integer fichaId = ficha.getFichaId();
+                VaadinSession.getCurrent().setAttribute("fichaId", fichaId);
 
                 //LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
                 Boolean editable = true;
                 VaadinSession.getCurrent().setAttribute("editable", editable);
-                this.actualizarFieldFicha();
-                ConfirmDialog informaFicha=new ConfirmDialog();
-                informaFicha.setHeader("Ficha "+fichaViewId+" seleccionada");
-                informaFicha.setConfirmText("Aceptar");
-                informaFicha.open();
+
                 
 
             });
@@ -127,15 +89,8 @@ public class FichasView extends Composite<VerticalLayout> {
                     gridFichas.setVisible(true);
                     gridFichas.setItems(fichasObtenidas);
                 }
-            } else if (tipoBusquedaRBG.getValue().equals("Apellidos")){//por ID de ficha
-                fichasObtenidas=fs.buscarPorApellido(textoBusquedaField.getValue());
-                if(fichasObtenidas.size()<=0){//no se encontraron
-                    gridFichas.setVisible(false);//se vuelve a ocultar la grilla
-                    Notification.show("No se encontraron fichas.");
-                }else{
-                    gridFichas.setVisible(true);
-                    gridFichas.setItems(fichasObtenidas);
-                }
+            } else if (tipoBusquedaRBG.getValue().equals("Apellido")){//por ID de ficha
+                Notification.show("Funcionalidad aún no implementada, pendiente a creacion personas");
             } else {//por id de ficha
                 int idFichaBuscar;
                 try{
@@ -165,43 +120,14 @@ public class FichasView extends Composite<VerticalLayout> {
             if(dniTextField.getValue().equals("")){
                 Notification.show("Debe ingresar un DNI de persona");
             }else {
-                ConfirmDialog informaCreacion=new ConfirmDialog();
-                
-                informaCreacion.setConfirmText("Aceptar");
-                
-                if(fs.crearFicha(dniTextField.getValue())){
-                    informaCreacion.setHeader("Ficha creada con éxito");
-                    informaCreacion.open();
-                } else {
-                    informaCreacion.setHeader("Ya existe una ficha asociada a este DNI");
-                    informaCreacion.open();
-                }
-
+                fs.crearFicha(dniTextField.getValue());
             }
         });
 
-        actualizarFieldFicha();
-
         nuevaFichaVerticalLayout.add(dniTextField,crearFichaButton);
         nuevaFichaVerticalLayout.setVisible(false);
-
-        busquedasVerticalLayout.setMaxWidth("70%");
-        busquedasVerticalLayout.setMinWidth("70%");
-        fichaInfoVerticalLayout.setMaxWidth("30%");
-        fichaInfoVerticalLayout.setMinWidth("30%");
-        SplitLayout splitHeadsLayout =new SplitLayout(busquedasVerticalLayout,fichaInfoVerticalLayout);
-        splitHeadsLayout.setWidth("99%");
-        
-        getContent().add(splitHeadsLayout,gridFichas,nuevaFichaVerticalLayout);
+        getContent().add(horiz1,horiz2,gridFichas,nuevaFichaVerticalLayout);
 
         
-    }
-    private void actualizarFieldFicha() {
-        try {
-            int result = (int) VaadinSession.getCurrent().getAttribute("fichaId");
-            idFichafield.setValue(String.valueOf(result));
-        } catch (Exception e) {
-            idFichafield.setValue(String.valueOf(0));
-        }
     }
 }

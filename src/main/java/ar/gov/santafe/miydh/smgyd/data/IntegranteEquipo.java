@@ -45,16 +45,16 @@ public class IntegranteEquipo {
     @JoinColumn(name = "persona_id")
     private Persona personaPersona;
 
-    @OneToMany(mappedBy = "fichaId")
+    @OneToMany(mappedBy = "integranteEquipoIntegranteEquipo")
     private Set<Ficha> integranteEquipoIntegranteEquipoFichas;
 
-    @OneToMany(mappedBy = "situacionId")
+    @OneToMany(mappedBy = "integranteEquipoIntegranteEquipo")
     private Set<Situacion> integranteEquipoIntegranteEquipoSituacions;
 
-    @OneToMany(mappedBy = "intervencionId")
+    @OneToMany(mappedBy = "integranteEquipoIntegranteEquipo")
     private Set<Intervencion> integranteEquipoIntegranteEquipoIntervencions;
 
-    @OneToMany(mappedBy = "usuarioId")
+    @OneToMany(mappedBy = "integranteEquipoIntegranteEquipo")
     private Set<Usuario> integranteEquipoIntegranteEquipoUsuarios;
 
     public Integer getIntegranteEquipoId() {
