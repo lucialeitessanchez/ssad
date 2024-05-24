@@ -7,14 +7,12 @@ import ar.gov.santafe.miydh.smgyd.views.beneficios.BeneficiosView;
 import ar.gov.santafe.miydh.smgyd.views.datospersonales.DatosPersonalesView;
 import ar.gov.santafe.miydh.smgyd.views.educación.EducaciónView;
 import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
-import ar.gov.santafe.miydh.smgyd.views.fichas.ReportesView;
 import ar.gov.santafe.miydh.smgyd.views.intervenir.IntervenirView;
 import ar.gov.santafe.miydh.smgyd.views.redafectiva.RedAfectivaView;
+import ar.gov.santafe.miydh.smgyd.views.reportes.ReportesView;
 import ar.gov.santafe.miydh.smgyd.views.salud.SaludView;
 import ar.gov.santafe.miydh.smgyd.views.trabajo.TrabajoView;
 import ar.gov.santafe.miydh.smgyd.views.vivienda.ViviendaView;
-import ar.gov.santafe.miydh.smgyd.views.fichas.ReportesView;
-
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.avatar.Avatar;
@@ -46,9 +44,6 @@ import com.vaadin.flow.theme.lumo.LumoUtility.Padding;
 import com.vaadin.flow.theme.lumo.LumoUtility.TextColor;
 import com.vaadin.flow.theme.lumo.LumoUtility.Whitespace;
 import com.vaadin.flow.theme.lumo.LumoUtility.Width;
-import java.util.Optional;
-import org.vaadin.lineawesome.LineAwesomeIcon;
-
 import java.util.Optional;
 
 import org.springframework.context.annotation.Bean;
@@ -194,7 +189,8 @@ public class MainLayout extends AppLayout {
 
                 new MenuItemInfo("Administracion", LineAwesomeIcon.TOOLS_SOLID.create(), AdministracionView.class), //
 
-                new MenuItemInfo("Reporte", LineAwesomeIcon.FILE_PDF_SOLID.create(), BeneficiosView.class), //
+                new MenuItemInfo("Reportes", LineAwesomeIcon.FILE_PDF_SOLID.create(), ReportesView.class), //
+
         };
     }
 
