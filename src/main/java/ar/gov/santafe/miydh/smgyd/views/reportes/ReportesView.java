@@ -16,6 +16,7 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.notification.Notification;
@@ -43,6 +44,8 @@ public class ReportesView extends Composite<VerticalLayout> {
 
     private List<Checkbox> checkboxList = new ArrayList<>();
     private Button exportButton;
+    private ComboBox<String> comboBoxOptions;
+    private String selectedOption;
 
     public ReportesView(FichaService fichaService) {
         this.fichaService = fichaService;
@@ -52,7 +55,9 @@ public class ReportesView extends Composite<VerticalLayout> {
         H3 subT = new H3("Selecciona las fichas que desea exportar");
         // Content
         VerticalLayout content = new VerticalLayout();
-        getContent().add(title,subT);
+        getContent().add(title, subT);
+
+        HorizontalLayout horiLa = new HorizontalLayout();
 
         List<Ficha> fichasObtenidas = fichaService.buscarPorDNI("");
         if (fichasObtenidas.size() <= 0) {
@@ -70,19 +75,30 @@ public class ReportesView extends Composite<VerticalLayout> {
                 content.add(new HorizontalLayout(checkbox));
             }
 
-            // Botón para exportar a PDF Button  buttonPrimary = new Button("Actualizar Datos");
-        
+            // Botón para exportar a PDF
             exportButton = new Button("Exportar a PDF", e -> exportToPDF());
             exportButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
             exportButton.setEnabled(false); // Inicialmente deshabilitado
-            content.add(exportButton);
+
+            // ComboBox para seleccionar la opción de exportación
+            comboBoxOptions = new ComboBox<>();
+            comboBoxOptions.setItems("Datos personales", "Salud", "Vivienda");
+            comboBoxOptions.addValueChangeListener(e -> selectedOption = e.getValue());
+
+            horiLa.add(comboBoxOptions, exportButton);
         }
 
         // Add components to the view
         getContent().add(content);
+        getContent().add(horiLa);
     }
 
     private void exportToPDF() {
+        if (selectedOption == null) {
+            Notification.show("Por favor, seleccione una opción antes de exportar.");
+            return;
+        }
+
         List<Long> selectedFichaIds = new ArrayList<>();
         Map<Long, Ficha> selectedFichas = new HashMap<>();
         for (Checkbox checkbox : checkboxList) {
@@ -101,25 +117,39 @@ public class ReportesView extends Composite<VerticalLayout> {
             PdfWriter.getInstance(document, baos);
             document.open();
 
-            document.add(new Paragraph("Datos personales"));
-            for (Long fichaId : selectedFichaIds) {
-                Ficha ficha = selectedFichas.get(fichaId);
-                if (ficha != null) {
-                    String nombre = ficha.getPersonaPersona().getNombre();
-                    String apellido = ficha.getPersonaPersona().getApellido();
-                    String cuil = ficha.getPersonaPersona().getCuil();
-                    String details = String.format("Ficha nro %d", fichaId);
-                    if (nombre != null) {
-                        details += ", Nombre: " + nombre;
+
+            switch (selectedOption) {
+                case "Datos personales":
+                    for (Long fichaId : selectedFichaIds) {
+                        Ficha ficha = selectedFichas.get(fichaId);
+                        if (ficha != null) {
+                            String nombre = ficha.getPersonaPersona().getNombre();
+                            String apellido = ficha.getPersonaPersona().getApellido();
+                            String cuil = ficha.getPersonaPersona().getCuil();
+                            String details = String.format("Ficha nro %d", fichaId);
+                            if (nombre != null && !nombre.trim().isEmpty()) {
+                                details += ", Nombre: " + nombre;
+                            }
+                            if (apellido != null && !apellido.trim().isEmpty()) {
+                                details += ", Apellido: " + apellido;
+                            }
+                            if (cuil != null && !cuil.trim().isEmpty()) {
+                                details += ", CUIL: " + cuil;
+                            }
+                            document.add(new Paragraph(details));
+                        }
                     }
-                    if (apellido != null) {
-                        details += ", Apellido: " + apellido;
-                    }
-                    if (cuil != null) {
-                        details += ", CUIL: " + cuil;
-                    }
-                    document.add(new Paragraph(details));
-                }
+                    break;
+
+                case "Salud":
+                    document.add(new Paragraph("Información de Salud no implementada aún."));
+                    // Aquí puedes añadir el código específico para la información de salud
+                    break;
+
+                case "Vivienda":
+                    document.add(new Paragraph("Información de Vivienda no implementada aún."));
+                    // Aquí puedes añadir el código específico para la información de vivienda
+                    break;
             }
 
             document.close();
@@ -130,12 +160,12 @@ public class ReportesView extends Composite<VerticalLayout> {
         }
 
         StreamResource resource = new StreamResource("fichas_seleccionadas.pdf",
-        () -> new ByteArrayInputStream(baos.toByteArray()));
+            () -> new ByteArrayInputStream(baos.toByteArray()));
 
         StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(resource);
         String url = registration.getResourceUri().toString();
 
-        String script = "var xhr=new XMLHttpRequest();xhr.open('GET','" + url + "',true);xhr.responseType='blob';xhr.onload=function(e){if(this.status==200){var blob=new Blob([this.response],{type:'application/pdf'}),url=window.URL.createObjectURL(blob),a=document.createElement('a');document.body.appendChild(a),a.href=url,a.target='_blank',a.click()}};xhr.send();";
+        String script = "var xhr=new XMLHttpRequest();xhr.open('GET','" + url + "',true);xhr.responseType='blob';xhr.onload=function(e){if(this.status==200){var blob=new Blob([this.response],{type:'application/pdf'}),url=window.URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='fichas_seleccionadas.pdf';document.body.appendChild(a);a.click();a.remove();}};xhr.send();";
         UI.getCurrent().getPage().executeJs(script);
     }
 
