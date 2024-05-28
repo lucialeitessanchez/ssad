@@ -9,6 +9,8 @@ import java.util.Map;
 
 import com.lowagie.text.Document;
 import com.lowagie.text.DocumentException;
+import com.lowagie.text.Font;
+import com.lowagie.text.FontFactory;
 import com.lowagie.text.Paragraph;
 import com.lowagie.text.pdf.PdfWriter;
 import com.vaadin.flow.component.Composite;
@@ -30,6 +32,7 @@ import com.vaadin.flow.server.VaadinSession;
 
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
+import ar.gov.santafe.miydh.smgyd.services.SaludService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import jakarta.annotation.security.RolesAllowed;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,14 +44,16 @@ public class ReportesView extends Composite<VerticalLayout> {
 
     @Autowired
     private FichaService fichaService;
+    private SaludService saludService;
 
     private List<Checkbox> checkboxList = new ArrayList<>();
     private Button exportButton;
     private ComboBox<String> comboBoxOptions;
     private String selectedOption;
 
-    public ReportesView(FichaService fichaService) {
+    public ReportesView(FichaService fichaService,SaludService saludService) {
         this.fichaService = fichaService;
+        this.saludService = saludService;
 
         // Title
         H1 title = new H1("Reportes de personas");
@@ -116,13 +121,17 @@ public class ReportesView extends Composite<VerticalLayout> {
             Document document = new Document();
             PdfWriter.getInstance(document, baos);
             document.open();
+             Font boldFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14); //conf de texto en negrita
 
 
             switch (selectedOption) {
                 case "Datos personales":
+                            document.add(new Paragraph("Datos personales",boldFont));
+                            document.add(new Paragraph("\n"));  // Salto de línea
                     for (Long fichaId : selectedFichaIds) {
                         Ficha ficha = selectedFichas.get(fichaId);
                         if (ficha != null) {
+                            
                             String nombre = ficha.getPersonaPersona().getNombre();
                             String apellido = ficha.getPersonaPersona().getApellido();
                             String cuil = ficha.getPersonaPersona().getCuil();
@@ -142,7 +151,25 @@ public class ReportesView extends Composite<VerticalLayout> {
                     break;
 
                 case "Salud":
+                for (Long fichaId : selectedFichaIds) {
+                    Ficha ficha = selectedFichas.get(fichaId);
+                        
+                document.add(new Paragraph("Datos de Salud de "+fichaId,boldFont));
+                document.add(new Paragraph("\n"));  // Salto de línea
                     document.add(new Paragraph("Información de Salud no implementada aún."));
+                    if((saludService.obtenerPorFicha(ficha.getFichaId())).getEfectorObrasocial() != null ){
+                    Boolean tieneObs = saludService.obtenerPorFicha(ficha.getFichaId()).getEfectorObrasocial();
+                        if(tieneObs){
+                            String tiene="Si";
+                            document.add(new Paragraph(tiene+" Obras Social"));
+                        }
+                        else{
+                            String tiene="No";
+                            document.add(new Paragraph(tiene+" Obras Social"));
+                        }
+                        
+                }
+                }
                     // Aquí puedes añadir el código específico para la información de salud
                     break;
 
