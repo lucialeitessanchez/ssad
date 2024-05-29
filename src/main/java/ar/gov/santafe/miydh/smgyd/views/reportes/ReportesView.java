@@ -161,16 +161,26 @@ public class ReportesView extends Composite<VerticalLayout> {
                     Boolean tieneObs = saludService.obtenerPorFicha(ficha.getFichaId()).getEfectorObrasocial();
                         if(tieneObs){
                             String tiene="Si";
-                            document.add(new Paragraph(tiene+" Obras Social"));
+                            document.add(new Paragraph(tiene+" Obra Social"));
+
                         }
                         else{
                             String tiene="No";
-                            document.add(new Paragraph(tiene+" Obras Social"));
+                            document.add(new Paragraph(tiene+" Obra Social"));
                         }
                         
                 }
-                }
+                    if(saludService.obtenerPorFicha(ficha.getFichaId()).getCausaAsistencia() != null){
+                        document.add(new Paragraph(saludService.obtenerPorFicha(ficha.getFichaId()).getCausaAsistencia()));
+                    }
+                    if(saludService.obtenerPorFicha(ficha.getFichaId()).getProfesionalReferencia() != null){
+                        document.add(new Paragraph(saludService.obtenerPorFicha(ficha.getFichaId()).getProfesionalReferencia()));
+                                                                                                            }
+                    if(saludService.obtenerPorFicha(ficha.getFichaId()).getTratHormonizacionNomencladora() != null){
+                        document.add(new Paragraph((saludService.obtenerPorFicha(ficha.getFichaId()).getTratHormonizacionNomencladora()).toString()));
+                                                                                                                    }
                     // Aquí puedes añadir el código específico para la información de salud
+                                                        }
                     break;
 
                 case "Vivienda":
