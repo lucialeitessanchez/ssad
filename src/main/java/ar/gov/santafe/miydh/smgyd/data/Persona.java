@@ -8,30 +8,27 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
+
 import java.time.LocalDate;
-import java.time.LocalDate;
-import java.util.Set;
 
 
 @Entity
-public class Persona {
-
+public class Persona{
     @Id
     @Column(nullable = false, updatable = false)
     @SequenceGenerator(
-            name = "primary_sequence",
-            sequenceName = "primary_sequence",
+            name = "atributos_sequence",
+            sequenceName = "atributos_sequence",
             allocationSize = 1,
-            initialValue = 10000
+            initialValue = 100
     )
     @GeneratedValue(
             strategy = GenerationType.SEQUENCE,
             generator = "primary_sequence"
     )
-    private Integer personaId;
-
+    private Long Id;
+    
     @Column
     private String apellido;
 
@@ -130,15 +127,6 @@ public class Persona {
     public Persona(String aDNI) {
         this.nrodoc=aDNI;
     }
-
-    public Integer getPersonaId() {
-        return personaId;
-    }
-
-    public void setPersonaId(final Integer personaId) {
-        this.personaId = personaId;
-    }
-
     public String getApellido() {
         return apellido;
     }
@@ -373,6 +361,12 @@ public class Persona {
 
     public void setGeneroNomencladora(final Nomencladora generoNomencladora) {
         this.generoNomencladora = generoNomencladora;
+    }
+    public Long getId() {
+        return Id;
+    }
+    public void setId(Long id) {
+        Id = id;
     }
 
 }

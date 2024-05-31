@@ -10,27 +10,26 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
+
 import java.time.LocalDate;
 import java.util.Set;
 
 
 @Entity
-public class Salud {
-
+public class Salud{
     @Id
     @Column(nullable = false, updatable = false)
     @SequenceGenerator(
-            name = "primary_sequence",
-            sequenceName = "primary_sequence",
+            name = "atributos_sequence",
+            sequenceName = "atributos_sequence",
             allocationSize = 1,
-            initialValue = 10000
+            initialValue = 100
     )
     @GeneratedValue(
             strategy = GenerationType.SEQUENCE,
             generator = "primary_sequence"
     )
-    private Integer saludId;
-
+    private Long Id;
     @Column
     private Boolean efectorObrasocial;
 
@@ -109,14 +108,6 @@ public class Salud {
 
     public Salud(Ficha aFicha) {
         this.ficha=aFicha;
-    }
-
-    public Integer getSaludId() {
-        return saludId;
-    }
-
-    public void setSaludId(final Integer saludId) {
-        this.saludId = saludId;
     }
 
     public Boolean getEfectorObrasocial() {
@@ -309,6 +300,14 @@ public class Salud {
 
     public void setSaludSaludPersonae(final Set<Persona> saludSaludPersonae) {
         this.saludSaludPersonae = saludSaludPersonae;
+    }
+
+    public Long getId() {
+        return Id;
+    }
+
+    public void setId(Long id) {
+        Id = id;
     }
 
 }

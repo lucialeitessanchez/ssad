@@ -12,8 +12,6 @@ import ar.gov.santafe.miydh.smgyd.data.Beneficio;
 import ar.gov.santafe.miydh.smgyd.data.BeneficioRepository;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.data.Persona;
-import ar.gov.santafe.miydh.smgyd.data.PersonaConviviente;
-import ar.gov.santafe.miydh.smgyd.data.Trabajo;
 
 @Service
 public class BeneficioService {
@@ -24,7 +22,7 @@ public class BeneficioService {
     public boolean crearBeneficio(Ficha aFicha, Persona personaFicha){
         Beneficio aGuardar= new Beneficio(aFicha,personaFicha);
         Beneficio guardada=br.save(aGuardar);
-        if(guardada.getBeneficioId()>0){
+        if(guardada.getId()>0){
             return true;
         }else {
             return false;

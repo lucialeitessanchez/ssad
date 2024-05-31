@@ -21,7 +21,7 @@ public class ViviendaService {
     public boolean crearVivienda(Ficha aFicha, Persona personaFicha){
         Vivienda aGuardar= new Vivienda(aFicha,personaFicha);
         Vivienda guardada=vr.save(aGuardar);
-        if(guardada.getViviendaId()>0){
+        if(guardada.getId()>0){
             return true;
         }else {
             return false;
