@@ -33,6 +33,7 @@ import com.vaadin.flow.server.VaadinSession;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.SaludService;
+import ar.gov.santafe.miydh.smgyd.services.ViviendaService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import jakarta.annotation.security.RolesAllowed;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,15 +46,17 @@ public class ReportesView extends Composite<VerticalLayout> {
     @Autowired
     private FichaService fichaService;
     private SaludService saludService;
+    private ViviendaService viviendaService;
 
     private List<Checkbox> checkboxList = new ArrayList<>();
     private Button exportButton;
     private ComboBox<String> comboBoxOptions;
     private String selectedOption;
 
-    public ReportesView(FichaService fichaService,SaludService saludService) {
+    public ReportesView(FichaService fichaService,SaludService saludService,ViviendaService viviendaService) {
         this.fichaService = fichaService;
         this.saludService = saludService;
+        this.viviendaService = viviendaService;
 
         // Title
         H1 title = new H1("Reportes de personas");
@@ -122,6 +125,7 @@ public class ReportesView extends Composite<VerticalLayout> {
             PdfWriter.getInstance(document, baos);
             document.open();
              Font boldFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14); //conf de texto en negrita
+             Font boldiFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11); //conf de texto en negrita mas chica subt
 
 
             switch (selectedOption) {
@@ -153,10 +157,10 @@ public class ReportesView extends Composite<VerticalLayout> {
                 case "Salud":
                 for (Long fichaId : selectedFichaIds) {
                     Ficha ficha = selectedFichas.get(fichaId);
-                        
+                document.add(new Paragraph("\n"));        
                 document.add(new Paragraph("Datos de Salud de "+fichaId,boldFont));
                 document.add(new Paragraph("\n"));  // Salto de línea
-                    document.add(new Paragraph("Información de Salud no implementada aún."));
+                    
                     if((saludService.obtenerPorFicha(ficha.getFichaId())).getEfectorObrasocial() != null ){
                     Boolean tieneObs = saludService.obtenerPorFicha(ficha.getFichaId()).getEfectorObrasocial();
                         if(tieneObs){
@@ -184,8 +188,40 @@ public class ReportesView extends Composite<VerticalLayout> {
                     break;
 
                 case "Vivienda":
-                    document.add(new Paragraph("Información de Vivienda no implementada aún."));
+                    
                     // Aquí puedes añadir el código específico para la información de vivienda
+                    for (Long fichaId : selectedFichaIds) {
+                        Ficha ficha = selectedFichas.get(fichaId);
+                    document.add(new Paragraph("\n"));        
+                    document.add(new Paragraph("Datos de Vivienda de "+fichaId,boldFont));
+                    document.add(new Paragraph("\n"));  // Salto de línea
+                    if(viviendaService.obtenerPorFicha(ficha.getFichaId()).getTipoViviendaNomencladora() != null){ //quiere decir que tiene cargada una vivienda
+                        document.add(new Paragraph("Tipo de Vivienda: "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getTipoViviendaNomencladora().getDescripcion()));
+                        if(viviendaService.obtenerPorFicha(ficha.getFichaId()).getCondicionViviendaNomencladora() != null ){
+                            document.add(new Paragraph("Condicion: "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getCondicionViviendaNomencladora().getDescripcion()));
+                        }
+                        if(viviendaService.obtenerPorFicha(ficha.getFichaId()).getZonaVivienda() != null ){
+                            document.add(new Paragraph("Zona: "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getZonaVivienda()));
+                        }
+                        if(viviendaService.obtenerPorFicha(ficha.getFichaId()).getCondicionBaO() != null){
+                            document.add(new Paragraph("Condicion baño: "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getCondicionBaO()));
+                        }
+                        if(viviendaService.obtenerPorFicha(ficha.getFichaId()).getAgua() != null){
+                            document.add(new Paragraph("Agua "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getAgua()));
+                        }
+                        if(viviendaService.obtenerPorFicha(ficha.getFichaId()).getGas() != null){
+                            document.add(new Paragraph("Gas: "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getGas()));
+                        }
+                        if(viviendaService.obtenerPorFicha(ficha.getFichaId()).getLuz() != null){
+                            document.add(new Paragraph("Luz: "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getLuz()));
+                        }
+
+                        //falta lo del archivo aca
+                    }
+                    else{
+                        document.add(new Paragraph("Sin Información de Vivienda"));
+                    }
+                    }
                     break;
             }
 
