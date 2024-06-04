@@ -32,18 +32,13 @@ import com.vaadin.flow.component.html.H5;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.notification.Notification.Position;
-import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.textfield.NumberField;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
-import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLink;
@@ -69,7 +64,6 @@ public class BeneficiosView extends Composite<VerticalLayout> {
     private ComboBox<Nomencladora> comboBoxTipoBeneficio;
     private ComboBox<String> comboBoxEstadoBeneficio;
     private DatePicker fechaInicioCobro;
-    private TextField obsSantaFeMas;
     private TextField nroExpte5110;
     private TextArea observaciones;
     private Div hint;
@@ -417,33 +411,5 @@ public class BeneficiosView extends Composite<VerticalLayout> {
 
         dialog.open();
     }
-    /*
-    private void actualizarBeneficio() {
-        if (!fichaEditable) {
-            Notification.show("No tiene permiso para modificar esta ficha");
-            return;
-        }
-        Beneficio beneficioNuevo = new Beneficio();
-        beneficioNuevo.setFicha(fichaService.obtenerPorId(fichaId));
-        beneficioNuevo.setTipoBeneficioNomencladora(comboBoxTipoBeneficio.getValue());
-        beneficioNuevo.setBeneficioSino(comboBoxEstadoBeneficio.getValue());
-        beneficioNuevo.setFechaInicioCobro(fechaInicioCobro.getValue());
-        beneficioNuevo.setObsStafeMas(obsSantaFeMas.getValue());
-        beneficioNuevo.setFechaInicioCobro(fechaInicioCobro.getValue());
-        String nroExpte5110Value = (nroExpte5110.getValue() != null) ? nroExpte5110.getValue().toString() : "";
-        beneficioNuevo.setNroExpte5110(nroExpte5110Value);
-        beneficioNuevo.setObservaciones(observaciones.getValue());
-        beneficioService.crearBeneficio(beneficioNuevo);
-        listaBeneficios.add(beneficioNuevo);
     
-        //ACA
-        
-        
-        refreshGrid();
-
-        Notification notification = new Notification("Los datos se guardaron correctamente", 3000, Position.TOP_CENTER);
-        notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        notification.open();
-    }
-    */
 }

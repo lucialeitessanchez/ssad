@@ -1,5 +1,8 @@
 package ar.gov.santafe.miydh.smgyd.data;
 
+import java.util.List;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -8,26 +11,25 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
 
 
 @Entity
-public class Vivienda {
-
-    @Id
+public class Vivienda{
+@Id
     @Column(nullable = false, updatable = false)
     @SequenceGenerator(
-            name = "primary_sequence",
-            sequenceName = "primary_sequence",
+            name = "atributos_sequence",
+            sequenceName = "atributos_sequence",
             allocationSize = 1,
-            initialValue = 10000
+            initialValue = 100
     )
     @GeneratedValue(
             strategy = GenerationType.SEQUENCE,
             generator = "primary_sequence"
     )
-    private Integer viviendaId;
-
+    private Long Id;
     @Column
     private String condicionBaO;
 
@@ -65,6 +67,9 @@ public class Vivienda {
     @JoinColumn(name = "condicion_vivienda_nomencladora_id")
     private Nomencladora condicionViviendaNomencladora;
 
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "id_owner")
+    private List<ArchivoAdjunto> archivosAdjuntos;
+
     public Vivienda(Ficha aFicha, Persona personaFicha) {
         this.ficha=aFicha;
         this.personaPersona=personaFicha;
@@ -72,14 +77,6 @@ public class Vivienda {
 
     public Vivienda(){
         
-    }
-
-    public Integer getViviendaId() {
-        return viviendaId;
-    }
-
-    public void setViviendaId(final Integer viviendaId) {
-        this.viviendaId = viviendaId;
     }
 
     public String getCondicionBaO() {
@@ -168,6 +165,18 @@ public class Vivienda {
 
     public void setCondicionViviendaNomencladora(final Nomencladora condicionViviendaNomencladora) {
         this.condicionViviendaNomencladora = condicionViviendaNomencladora;
+    }
+
+    public Long getId() {
+        return Id;
+    }
+
+    public void setId(Long id) {
+        Id = id;
+    }
+
+    public void setFicha(Ficha ficha) {
+        this.ficha = ficha;
     }
 
 }

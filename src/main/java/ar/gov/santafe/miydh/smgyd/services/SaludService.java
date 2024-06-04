@@ -2,7 +2,6 @@ package ar.gov.santafe.miydh.smgyd.services;
 
 import ar.gov.santafe.miydh.smgyd.data.Salud;
 import ar.gov.santafe.miydh.smgyd.data.SaludRepository;
-import ar.gov.santafe.miydh.smgyd.data.Trabajo;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 
 import java.util.Optional;
@@ -28,7 +27,7 @@ public class SaludService {
     public boolean crearSalud(Ficha aFicha){
         Salud aGuardar= new Salud(aFicha);
         Salud guardada=sr.save(aGuardar);
-        if(guardada.getSaludId()>0){
+        if(guardada.getId()>0){
             return true;
         }else {
             return false;

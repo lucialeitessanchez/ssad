@@ -9,25 +9,25 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.SequenceGenerator;
+
 import java.time.LocalDate;
 
 
 @Entity
-public class Trabajo {
-
-    @Id
+public class Trabajo{
+@Id
     @Column(nullable = false, updatable = false)
     @SequenceGenerator(
-            name = "primary_sequence",
-            sequenceName = "primary_sequence",
+            name = "atributos_sequence",
+            sequenceName = "atributos_sequence",
             allocationSize = 1,
-            initialValue = 10000
+            initialValue = 100
     )
     @GeneratedValue(
             strategy = GenerationType.SEQUENCE,
             generator = "primary_sequence"
     )
-    private Integer trabajoId;
+    private Long Id;
 
     @Column
     private Boolean trabajoFormal;
@@ -65,14 +65,8 @@ public class Trabajo {
         this.personaPersona=personaFicha;
     }
 
-    public Trabajo(){}
-    
-    public Integer getTrabajoId() {
-        return trabajoId;
-    }
+    public Trabajo(){
 
-    public void setTrabajoId(final Integer trabajoId) {
-        this.trabajoId = trabajoId;
     }
 
     public Boolean getTrabajoFormal() {
@@ -145,6 +139,14 @@ public class Trabajo {
 
     public void setTipoIngresoNomencladora(final Nomencladora tipoIngresoNomencladora) {
         this.tipoIngresoNomencladora = tipoIngresoNomencladora;
+    }
+
+    public Long getId() {
+        return Id;
+    }
+
+    public void setId(Long id) {
+        Id = id;
     }
 
 }
