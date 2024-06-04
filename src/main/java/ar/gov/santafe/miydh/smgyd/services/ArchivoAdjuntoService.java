@@ -33,6 +33,15 @@ public class ArchivoAdjuntoService {
         }
     }
 
+    public Boolean borrarArchivo(Long idArchivo){
+        try{
+            aar.deleteById(idArchivo);
+        } catch (Exception e){
+            return false;
+        }
+        return true;
+    }
+
     public ArchivoAdjunto obtenerArchivoPorId(Long idArchivo){
         Optional<ArchivoAdjunto> optionalArchivo=aar.findById(idArchivo);
         ArchivoAdjunto result = new ArchivoAdjunto();

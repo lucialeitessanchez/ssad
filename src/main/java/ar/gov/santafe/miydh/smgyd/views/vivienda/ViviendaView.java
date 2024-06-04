@@ -265,7 +265,14 @@ public class ViviendaView extends Composite<VerticalLayout> {
             removeConviviente.setIcon(VaadinIcon.CLOSE_CIRCLE.create());
             removeConviviente.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
             removeConviviente.addClickListener(c -> {
-                //ras.borrar(item);
+                if(aas.borrarArchivo(item.getId())){
+                    Notification.show("Archivo eliminado con éxito");
+                    refreshGrid();
+                } else {
+                    Notification.show("No se pudo eliminar, error interno");
+                    refreshGrid();
+                }
+                
             });
 
             //si no tiene permiso para editar solo poner el de ver.

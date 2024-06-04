@@ -18,3 +18,4 @@ insert into application_user (version, id, username,name,hashed_password,profile
 INSERT INTO `nomencladora` (`nomencladora_id`, `tipo_nomenclador`, `descripcion`) VALUES (252, 'TIPO_TRABAJO', 'SIN EMPLEO')
 insert into user_roles (user_id, roles) values ('2', 'USER')
 insert into user_roles (user_id, roles) values ('2', 'ADMIN')
+
