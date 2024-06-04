@@ -9,6 +9,7 @@ import ar.gov.santafe.miydh.smgyd.views.educación.EducaciónView;
 import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
 import ar.gov.santafe.miydh.smgyd.views.intervenir.IntervenirView;
 import ar.gov.santafe.miydh.smgyd.views.redafectiva.RedAfectivaView;
+import ar.gov.santafe.miydh.smgyd.views.reportes.ReportesView;
 import ar.gov.santafe.miydh.smgyd.views.salud.SaludView;
 import ar.gov.santafe.miydh.smgyd.views.trabajo.TrabajoView;
 import ar.gov.santafe.miydh.smgyd.views.vivienda.ViviendaView;
@@ -187,6 +188,8 @@ public class MainLayout extends AppLayout {
                 new MenuItemInfo("Intervenir", LineAwesomeIcon.EXCLAMATION_TRIANGLE_SOLID.create(), IntervenirView.class), //
 
                 new MenuItemInfo("Administracion", LineAwesomeIcon.TOOLS_SOLID.create(), AdministracionView.class), //
+
+                new MenuItemInfo("Reportes", LineAwesomeIcon.FILE_PDF_SOLID.create(), ReportesView.class), //
 
         };
     }
