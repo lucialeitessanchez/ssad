@@ -149,6 +149,10 @@ public class ReportesView extends Composite<VerticalLayout> {
                             if (cuil != null && !cuil.trim().isEmpty()) {
                                 details += ", CUIL: " + cuil;
                             }
+                            
+                            if (ficha.getPersonaPersona().getFNac() != null) {
+                                details += ", Fecha de nacimiento: " + ficha.getPersonaPersona().getFNac();
+                            }
                             document.add(new Paragraph(details));
                         }
                     }

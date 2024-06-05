@@ -60,6 +60,8 @@ import com.vaadin.flow.server.VaadinSession;
 @RolesAllowed("USER")
 
 public class ViviendaView extends Composite<VerticalLayout> {
+    
+    @Autowired
     private final NomencladoraService nomencladoraService; //inyeccion de dependencia
     private final FichaService fichaService;
     private final ViviendaService viviendaService;
@@ -84,12 +86,11 @@ public class ViviendaView extends Composite<VerticalLayout> {
     private Integer fichaId;
     private Boolean fichaEditable;
 
-    @Autowired
     public ViviendaView(NomencladoraService nomencladoraS,FichaService fichaS,ViviendaService viviendaS,ArchivoAdjuntoService aaService) {
-        nomencladoraService = nomencladoraS;
-        fichaService=fichaS;
-        viviendaService=viviendaS;
-        aas=aaService;
+        this.nomencladoraService = nomencladoraS;
+        this.fichaService= fichaS;
+        this.viviendaService= viviendaS;
+        this.aas= aaService;
         //fin de inyección de dependencias
         
         try{        
