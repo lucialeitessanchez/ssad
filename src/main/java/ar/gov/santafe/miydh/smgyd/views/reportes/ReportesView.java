@@ -153,6 +153,10 @@ public class ReportesView extends Composite<VerticalLayout> {
                             if (ficha.getPersonaPersona().getFNac() != null) {
                                 details += ", Fecha de nacimiento: " + ficha.getPersonaPersona().getFNac();
                             }
+                            if(ficha.getPersonaPersona().getMail() != null){
+                                details += ", Correo electronico: " + ficha.getPersonaPersona().getMail();
+                            } 
+                            
                             document.add(new Paragraph(details));
                         }
                     }
