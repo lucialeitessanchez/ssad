@@ -34,6 +34,7 @@ import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.server.VaadinSession;
 
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
+import ar.gov.santafe.miydh.smgyd.services.BeneficioService;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.SaludService;
 import ar.gov.santafe.miydh.smgyd.services.ViviendaService;
@@ -50,17 +51,18 @@ public class ReportesView extends Composite<VerticalLayout> {
     private FichaService fichaService;
     private SaludService saludService;
     private ViviendaService viviendaService;
+    private BeneficioService beneficioService;
 
     private List<Checkbox> checkboxList = new ArrayList<>();
     private Button exportButton;
     private ComboBox<String> comboBoxOptions;
     private String selectedOption;
 
-    public ReportesView(FichaService fichaService,SaludService saludService,ViviendaService viviendaService) {
+    public ReportesView(FichaService fichaService,SaludService saludService,ViviendaService viviendaService,BeneficioService beneficioService) {
         this.fichaService = fichaService;
         this.saludService = saludService;
         this.viviendaService = viviendaService;
-
+        this.beneficioService = beneficioService;
         // Title
         H1 title = new H1("Reportes de personas");
         H3 subT = new H3("Selecciona las fichas que desea exportar");
@@ -93,7 +95,7 @@ public class ReportesView extends Composite<VerticalLayout> {
 
             // ComboBox para seleccionar la opción de exportación
             comboBoxOptions = new ComboBox<>();
-            comboBoxOptions.setItems("Datos personales", "Salud", "Vivienda");
+            comboBoxOptions.setItems("Datos personales", "Salud", "Vivienda", "Beneficios", "Educación", "Trabajo");
             comboBoxOptions.addValueChangeListener(e -> selectedOption = e.getValue());
 
             horiLa.add(comboBoxOptions, exportButton);
@@ -373,7 +375,18 @@ public class ReportesView extends Composite<VerticalLayout> {
                     }
                     }
                     break;
-            }
+                case "Beneficios":
+                for (Long fichaId : selectedFichaIds) {
+                    Ficha ficha = selectedFichas.get(fichaId);
+                document.add(new Paragraph("\n"));        
+                document.add(new Paragraph("Datos de Beneficios de "+fichaId,boldFont));
+                document.add(new Paragraph("\n"));  // Salto de línea
+                if (beneficioService.obtenerPorFicha(ficha.getFichaId()).getBeneficioSino() != null) { //quiere decir que tiene cargada una vivienda
+                
+                }
+                    break;
+                }    
+                }
 
             document.close();
         } catch (DocumentException e) {
