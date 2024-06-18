@@ -244,7 +244,8 @@ public class BeneficiosView extends Composite<VerticalLayout> {
                 aBeneficio.setBeneficioSino(comboBoxEstadoBeneficio.getValue());
                 aBeneficio.setFechaInicioCobro(fechaInicioCobro.getValue());
                 aBeneficio.setNroExpte5110(nroExpte5110.getValue());
-               
+                aBeneficio.setObservaciones(observaciones.getValue());
+                             
                 beneficioService.crearBeneficio(aBeneficio);
                 refreshGrid();
         

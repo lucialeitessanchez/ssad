@@ -51,7 +51,7 @@ public class SaludView extends Composite<VerticalLayout> {
     private Salud saludView;
 
     // componentes
-    private ComboBox<Nomencladora> comboBoxTratamientoRB = new ComboBox<Nomencladora>("Trat. de Hormonización?");
+    private ComboBox<Nomencladora> comboBoxTratamientoRB = new ComboBox<Nomencladora>("Reasignación de sexo");
     private Integer fichaId;
     private Boolean fichaEditable;
     // H5 h5 = new H5();
