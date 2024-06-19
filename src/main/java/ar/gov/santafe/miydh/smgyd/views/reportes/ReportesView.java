@@ -2,6 +2,7 @@ package ar.gov.santafe.miydh.smgyd.views.reportes;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -40,6 +41,8 @@ import ar.gov.santafe.miydh.smgyd.services.SaludService;
 import ar.gov.santafe.miydh.smgyd.services.ViviendaService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import jakarta.annotation.security.RolesAllowed;
+
+import org.hibernate.service.spi.ServiceException;
 import org.springframework.beans.factory.annotation.Autowired;
 
 @PageTitle("Reportes")
@@ -111,7 +114,7 @@ public class ReportesView extends Composite<VerticalLayout> {
             Notification.show("Por favor, seleccione una opción antes de exportar.");
             return;
         }
-
+    
         List<Long> selectedFichaIds = new ArrayList<>();
         Map<Long, Ficha> selectedFichas = new HashMap<>();
         for (Checkbox checkbox : checkboxList) {
@@ -122,23 +125,23 @@ public class ReportesView extends Composite<VerticalLayout> {
                 selectedFichas.put(fichaId, fichaService.obtenerPorId(fichaId.intValue()));
             }
         }
-
+    
         // Generar PDF
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         try {
             Document document = new Document();
             PdfWriter.getInstance(document, baos);
             document.open();
-             Font boldFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14); //conf de texto en negrita
-             Font boldiFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11); //conf de texto en negrita mas chica subt
-
-
+            Font boldFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14); //conf de texto en negrita
+            Font boldiFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11); //conf de texto en negrita mas chica subt
+    
             switch (selectedOption) {
                 case "Datos personales":
-                            document.add(new Paragraph("Datos personales ", boldFont));
-                            document.add(new Paragraph("\n"));  // Salto de línea
                     for (Long fichaId : selectedFichaIds) {
                         Ficha ficha = selectedFichas.get(fichaId);
+                        document.add(new Paragraph("\n"));        
+                        document.add(new Paragraph("Datos personales - Ficha n° "+fichaId,boldFont));
+                        document.add(new Paragraph("\n"));  // Salto de línea
                         if (ficha != null) {
                             
                             String nombre = ficha.getPersonaPersona().getNombre();
@@ -281,34 +284,63 @@ public class ReportesView extends Composite<VerticalLayout> {
                 case "Salud":
                 for (Long fichaId : selectedFichaIds) {
                     Ficha ficha = selectedFichas.get(fichaId);
-                document.add(new Paragraph("\n"));        
-                document.add(new Paragraph("Datos de Salud de "+fichaId,boldFont));
-                document.add(new Paragraph("\n"));  // Salto de línea
+                    document.add(new Paragraph("\n"));        
+                    document.add(new Paragraph("Datos de Salud de "+fichaId,boldFont));
+                    document.add(new Paragraph("\n"));  // Salto de línea
                     
                     if((saludService.obtenerPorFicha(ficha.getFichaId())).getEfectorObrasocial() != null ){
                     Boolean tieneObs = saludService.obtenerPorFicha(ficha.getFichaId()).getEfectorObrasocial();
                         if(tieneObs){
+                            Phrase phrase = new Phrase();
+                            phrase.add(new Chunk(" Obra Social: ", boldiFont));
                             String tiene="Si";
-                            document.add(new Paragraph(tiene+" Obra Social"));
-
+                            phrase.add(new Chunk(tiene));
+                            document.add(phrase);
+                            
                         }
                         else{
+                            Phrase phrase = new Phrase();
+                            phrase.add(new Chunk(" Obra Social: ", boldiFont));
                             String tiene="No";
-                            document.add(new Paragraph(tiene+" Obra Social"));
+                            phrase.add(new Chunk(tiene));
+                            document.add(phrase);
                         }
                         
                 }
                     if(saludService.obtenerPorFicha(ficha.getFichaId()).getCausaAsistencia() != null){
-                        document.add(new Paragraph(saludService.obtenerPorFicha(ficha.getFichaId()).getCausaAsistencia()));
+                        Phrase phrase = new Phrase();
+                        phrase.add(new Chunk("Causa de asistencia al efector: ", boldiFont));
+                        phrase.add(new Chunk((saludService.obtenerPorFicha(ficha.getFichaId()).getCausaAsistencia())));
+                        document.add(phrase);
                     }
                     if(saludService.obtenerPorFicha(ficha.getFichaId()).getProfesionalReferencia() != null){
-                        document.add(new Paragraph(saludService.obtenerPorFicha(ficha.getFichaId()).getProfesionalReferencia()));
-                                                                                                            }
+                        Phrase phrase = new Phrase();
+                        phrase.add(new Chunk("Profesional de referencia: ", boldiFont));
+                        phrase.add(new Chunk((saludService.obtenerPorFicha(ficha.getFichaId()).getProfesionalReferencia())));
+                        document.add(phrase);                                                                                  }
                     if(saludService.obtenerPorFicha(ficha.getFichaId()).getTratHormonizacionNomencladora() != null){
-                        document.add(new Paragraph((saludService.obtenerPorFicha(ficha.getFichaId()).getTratHormonizacionNomencladora()).toString()));
-                                                                                                                    }
+                        Phrase phrase = new Phrase();
+                        phrase.add(new Chunk("Trat. de Hormonización: ", boldiFont));
+                        phrase.add(new Chunk((saludService.obtenerPorFicha(ficha.getFichaId()).getTratHormonizacionNomencladora()).toString()));
+                        document.add(phrase);                                                                               }
                     // Aquí puedes añadir el código específico para la información de salud
+                    if(saludService.obtenerPorFicha(ficha.getFichaId()).getControlMedico() != null){
+                        Boolean tieneControlM = saludService.obtenerPorFicha(ficha.getFichaId()).getControlMedico();
+                        if(tieneControlM){
+                        Phrase phrase = new Phrase();
+                        phrase.add(new Chunk("Se hizo control médico: ", boldiFont));
+                        phrase.add(new Chunk("si"));
+                        document.add(phrase);
+                                        }
+                        else{
+                            Phrase phrase = new Phrase();
+                            phrase.add(new Chunk("Se hizo control médico: ", boldiFont));
+                            phrase.add(new Chunk("no"));
+                            document.add(phrase);
+                        }
+                    }
                                                         }
+                
                     break;
 
                 case "Vivienda":
@@ -332,7 +364,7 @@ public class ReportesView extends Composite<VerticalLayout> {
                             phrase1.add(new Chunk(viviendaService.obtenerPorFicha(ficha.getFichaId()).getCondicionViviendaNomencladora().getDescripcion()));
                             document.add(phrase1);
                         }
-                        if(viviendaService.obtenerPorFicha(ficha.getFichaId()).getZonaVivienda() != null ){
+                        if(viviendaService.obtenerPorFicha(ficha.getFichaId()).getZonaVivienda() != null || ! " ".equals((viviendaService.obtenerPorFicha(ficha.getFichaId()).getCondicionViviendaNomencladora()).toString())){
                            // document.add(new Paragraph("Zona: "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getZonaVivienda()));
                             Phrase phrase2 = new Phrase();
                             phrase2.add(new Chunk(" Zona: ", boldiFont));
@@ -378,23 +410,29 @@ public class ReportesView extends Composite<VerticalLayout> {
                 case "Beneficios":
                 for (Long fichaId : selectedFichaIds) {
                     Ficha ficha = selectedFichas.get(fichaId);
-                document.add(new Paragraph("\n"));        
-                document.add(new Paragraph("Datos de Beneficios de "+fichaId,boldFont));
-                document.add(new Paragraph("\n"));  // Salto de línea
-                if (beneficioService.obtenerPorFicha(ficha.getFichaId()).getBeneficioSino() != null) { //quiere decir que tiene cargada una vivienda
-                
+                if (beneficioService.obtenerPorFicha(ficha.getFichaId()).getId() != null) { //quiere decir que tiene cargada una vivienda
+                    document.add(new Paragraph("\n"));        
+                    document.add(new Paragraph("Datos de Beneficios de "+fichaId,boldFont));
+                    document.add(new Paragraph("\n"));  // Salto de línea
+                }
+                else{
+                    document.add(new Paragraph("Sin Información de Beneficios"));
                 }
                     break;
                 }    
                 }
 
             document.close();
-        } catch (DocumentException e) {
+        }    catch (DocumentException e) {
+    e.printStackTrace();
+    Notification.show("Error al generar el PDF: " + e.getMessage(), 5000, Notification.Position.TOP_CENTER);
+        } catch (ServiceException e) {
             e.printStackTrace();
-            Notification.show("Error al generar el PDF.");
-            return;
+            Notification.show("Error en el servicio: " + e.getMessage(), 5000, Notification.Position.TOP_CENTER);
+        } catch (Exception e) {
+            e.printStackTrace();
+            Notification.show("Ocurrió un error inesperado: " + e.getMessage(), 5000, Notification.Position.TOP_CENTER);
         }
-
         StreamResource resource = new StreamResource("fichas_seleccionadas.pdf",
             () -> new ByteArrayInputStream(baos.toByteArray()));
 
