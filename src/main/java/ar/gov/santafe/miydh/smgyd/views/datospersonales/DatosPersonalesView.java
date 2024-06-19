@@ -240,7 +240,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
             String mimeType=event.getMIMEType();
             Double tamanioMb=((event.getContentLength()/1024.0)/1024.0);
             String tamanio=Double.toString(tamanioMb).substring(0, 5)+" Mb";
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm - yyyy/MM/dd");
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm - dd/MM/yyyy");
             String uploadDateTime = LocalDateTime.now().format(formatter);
 
 
