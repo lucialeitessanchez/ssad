@@ -1,11 +1,14 @@
 package ar.gov.santafe.miydh.smgyd.views.datospersonales;
 
+import ar.gov.santafe.miydh.smgyd.data.ArchivoAdjunto;
+import ar.gov.santafe.miydh.smgyd.data.ArchivoAdjuntoDTO;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.data.Localidad;
 import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
 import ar.gov.santafe.miydh.smgyd.data.Persona;
 import ar.gov.santafe.miydh.smgyd.data.PersonaConviviente;
 import ar.gov.santafe.miydh.smgyd.data.TipoNomecladora;
+import ar.gov.santafe.miydh.smgyd.services.ArchivoAdjuntoService;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.LocalidadService;
 import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
@@ -29,6 +32,7 @@ import com.vaadin.flow.component.formlayout.FormLayout.ResponsiveStep;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.H4;
 import com.vaadin.flow.component.html.H5;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
@@ -49,12 +53,17 @@ import com.vaadin.flow.component.upload.receivers.MultiFileMemoryBuffer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLink;
+import com.vaadin.flow.server.StreamRegistration;
+import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.server.VaadinSession;
 
 import jakarta.annotation.security.RolesAllowed;
 
+import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -68,6 +77,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
     private final LocalidadService localidadService;
     private final PersonaConvivienteService personaConvivienteService;
     private final FichaService fichaService;
+    private final ArchivoAdjuntoService aas;
 
     private Span ventana;
 
@@ -81,6 +91,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
     private TextField cuilT;
     private TextField dniT;
     private EmailField correoE;
+    private Upload upload;
     private ComboBox<Nomencladora> comboBoxGenero; 
     private ComboBox<Nomencladora> comboBoxOrientacion;
     private ToggleButton cambioRegistral;
@@ -95,9 +106,12 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
     private TextField departamentoRealT;
     private TextField codigoAreaT;
     private TextField telefonoT;
+    private TextField empresaTelfT;
     private TextField codigoAreaAlT ;
     private TextField telefonoAlT;
+    private TextField empresaTelfAlT;
     private NumberField edadContacto;
+    private TextField cbuT;
 
     //componentes convivientes
     private VerticalLayout convivienteAreaVerticalLayout;// aca va todo lo de conviviente 
@@ -127,16 +141,19 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
 
     private List<PersonaConviviente> convivientesList;
 
+    private Grid<ArchivoAdjuntoDTO> gridAdjuntos;
+
     //atributos de sesión
     private Integer fichaId;
     private Boolean fichaEditable;
 
-    public DatosPersonalesView(NomencladoraService nomencladoraS,PersonaService personaS,LocalidadService localidadS,FichaService fichaS,PersonaConvivienteService pcS) {
+    public DatosPersonalesView(NomencladoraService nomencladoraS,PersonaService personaS,LocalidadService localidadS,FichaService fichaS,PersonaConvivienteService pcS,ArchivoAdjuntoService aaService) {
         nomencladoraService = nomencladoraS;
         personaService=personaS;
         localidadService=localidadS;
         fichaService=fichaS;
         personaConvivienteService=pcS;
+        aas=aaService;
         convivientesList=new ArrayList<PersonaConviviente>();
         //fin de inyección de dependencias
         
@@ -202,9 +219,11 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         }
 
         MultiFileMemoryBuffer archivo = new MultiFileMemoryBuffer();
-        Upload upload = new Upload(archivo);
-        
+        upload = new Upload(archivo);
         upload.setUploadButton(new Button("Subir Archivo"));
+        upload.setWidthFull();
+        upload.setMaxFileSize(10 * 1024 * 1024);
+        upload.setAcceptedFileTypes(".pdf");
         //js para que cambie el label del drop
         upload.getElement().executeJs("setTimeout(() => {" +
         "const upload = document.querySelector('vaadin-upload');" +
@@ -215,6 +234,31 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         "   }" +
         "}" +
         "}, 0);");
+        upload.addSucceededListener(event -> {
+            String fileName = event.getFileName();
+            InputStream inputStream = archivo.getInputStream(fileName);
+            String mimeType=event.getMIMEType();
+            Double tamanioMb=((event.getContentLength()/1024.0)/1024.0);
+            String tamanio=Double.toString(tamanioMb).substring(0, 5)+" Mb";
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm - dd/MM/yyyy");
+            String uploadDateTime = LocalDateTime.now().format(formatter);
+
+
+            try {
+                byte[] fileData = inputStream.readAllBytes();
+                Long ownerId = personaView.getId();
+
+                boolean success = aas.crearArchivo(ownerId, fileName, fileData,uploadDateTime,tamanio,mimeType);
+                if (success) {
+                    Notification.show("Archivo cargado con éxito");
+                    refreshGrid();
+                } else {
+                    Notification.show("Error al guardar el archivo");
+                }
+            } catch (Exception e) {
+                Notification.show("Error al procesar el archivo: " + e.getMessage());
+            }
+        });
     
 
         Button  buttonPrimary = new Button("Primary");
@@ -234,22 +278,35 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
             // Do something with the file data
             // processFile(inputStream, fileName);
         });
-        
+        H4 domicilioLegal=new H4("Domicilio Legal");
+        H4 domicilioReal=new H4("Domicilio Real");
+        H4 telfPrincipal=new H4("Teléfono principal");
+        H4 telfSecundario=new H4("Teléfono secundario");
+
         //centro los elementos
         getContent().setAlignItems(Alignment.CENTER);
-        formLayout.add(apellidoT,nombreT,fechaNacT,cuilT,dniT,correoE,comboBoxGenero,comboBoxOrientacion,cambioRegistral,
-        comboBoxEstadocivil,comboBoxLocalidadDoc,calleLegalT,alturaLegalT,departamentoLegalT,comboBoxLocalidadReal,
-        calleResidenciaT,alturaResidenciaT,departamentoRealT,codigoAreaT,telefonoT,codigoAreaAlT,telefonoAlT,edadContacto,upload);
-        formLayout.setResponsiveSteps(
-                // Use one column by default
-                new ResponsiveStep("0", 1),
-                // Use two columns, if the layout's width exceeds 320px
-                new ResponsiveStep("320px", 2),
-                // Use three columns, if the layout's width exceeds 500px
-                new ResponsiveStep("300px", 3));
-
-        
-        getContent().add(formLayout,convivienteAreaVerticalLayout,buttonPrimary);
+        formLayout.add(apellidoT,nombreT,dniT,
+            cuilT,fechaNacT,correoE,
+            comboBoxGenero,comboBoxOrientacion,cambioRegistral,
+            comboBoxEstadocivil,edadContacto,cbuT,
+            domicilioLegal,
+            comboBoxLocalidadDoc,new HorizontalLayout(),new HorizontalLayout(),
+            calleLegalT,alturaLegalT,departamentoLegalT,
+            domicilioReal,
+            comboBoxLocalidadReal,new HorizontalLayout(),new HorizontalLayout(),
+            calleResidenciaT,alturaResidenciaT,departamentoRealT,
+            telfPrincipal,
+            codigoAreaT,telefonoT,empresaTelfT,
+            telfSecundario,
+            codigoAreaAlT,telefonoAlT,empresaTelfAlT);
+        formLayout.setResponsiveSteps(new ResponsiveStep("0", 3));
+        formLayout.setColspan(domicilioLegal, 3);
+        formLayout.setColspan(domicilioReal, 3);
+        formLayout.setColspan(telfPrincipal, 3);
+        formLayout.setColspan(telfSecundario, 3);
+        upload.setWidth("97%");
+        H3 archAdjun=new H3("Archivos adjuntos");
+        getContent().add(formLayout,buttonPrimary,convivienteAreaVerticalLayout,archAdjun,upload,gridAdjuntos);
     }
 
     public void poblarComponentes(){
@@ -259,6 +316,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         cuilT.setValue(personaView.getCuil() != null ? personaView.getCuil() : "");
         dniT.setValue(personaView.getNrodoc());
         correoE.setValue(personaView.getMail() != null ? personaView.getMail() : "");
+        cbuT.setValue(personaView.getCbu() != null ? personaView.getCbu() : "");
         cambioRegistral.setValue(personaView.getCambioRegistral() != null ? personaView.getCambioRegistral() : false);
         comboBoxEstadocivil.setValue(personaView.getEstadoCivil());
         comboBoxLocalidadDoc.setValue(personaView.getLocalidadDni());
@@ -276,7 +334,10 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         comboBoxOrientacion.setValue(personaView.getOrientacionSexualNomencladora());
         departamentoLegalT.setValue(personaView.getDeptoInternoLegal() != null ? personaView.getDeptoInternoLegal() : "");
         departamentoRealT.setValue(personaView.getDeptoInternoReal() != null ? personaView.getDeptoInternoReal() : "");
+        empresaTelfT.setValue(personaView.getEmpresaTelf() != null ? personaView.getEmpresaTelf() : "");
+        empresaTelfAlT.setValue(personaView.getEmpresaTelfAlt() != null ? personaView.getEmpresaTelfAlt() : "");
         actualizarListaConvivientes();
+        refreshGrid();
     }
 
     private void inicializarComponentes() {
@@ -287,6 +348,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         dniT = new TextField("DNI");
         dniT.setEnabled(false);
         correoE = new EmailField("Correo Electrónico");
+        cbuT=new TextField("CBU");
         cambioRegistral = new ToggleButton("Cambio registral?");
         comboBoxEstadocivil = new ComboBox<String>("Estado civil");
         comboBoxEstadocivil.setItems(List.of("Casada/o/e","En pareja","Soltera/o/e","Viuda/o/e"));
@@ -310,9 +372,11 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         codigoAreaT = new TextField("Código de Area");
         codigoAreaT.setHelperText("sin 0");
         telefonoT = new TextField("Teléfono");
-        codigoAreaAlT = new TextField("Código de Area - alternativo");
+        empresaTelfT= new TextField("Empresa telefónica");
+        codigoAreaAlT = new TextField("Código de Area");
         codigoAreaAlT.setHelperText("sin 0");
-        telefonoAlT = new TextField("Teléfono - alternativo");
+        telefonoAlT = new TextField("Teléfono");
+        empresaTelfAlT= new TextField("Empresa telefónica");
         edadContacto = new NumberField("Edad en el primer contacto");
 
         List<Nomencladora> listNomencladoras;
@@ -405,7 +469,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         newConvivienteDialog.add(dialogVerticalLayout);
 
         newConvivienteDialog.getFooter().add(cancelarAgregarConvivienteButton,agregarConvivienteButton);
- 
+        inicializarGrid();
     }
 
     private void showViewConvivienteDialog(String nrodoc, String aVinculo) {
@@ -500,6 +564,9 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
             personaView.setEdad1erContacto((int)Math.round(edadContacto.getValue()));
             personaView.setGeneroNomencladora(comboBoxGenero.getValue());
             personaView.setOrientacionSexualNomencladora(comboBoxOrientacion.getValue());
+            personaView.setCbu(cbuT.getValue());
+            personaView.setEmpresaTelf(empresaTelfT.getValue());
+            personaView.setEmpresaTelfAlt(empresaTelfAlT.getValue());
 
         } else {
             Notification.show("No tiene permiso para editar en esta ficha");
@@ -509,5 +576,52 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         Notification notification = new Notification("Los datos se guardaron correctamente", 3000, Position.TOP_CENTER);
         notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
         notification.open();
+    }
+
+    private void inicializarGrid() {
+        gridAdjuntos=new Grid<ArchivoAdjuntoDTO>();
+        gridAdjuntos.removeAllColumns();
+        gridAdjuntos.addColumn(item -> item.getNombreArchivo()).setHeader("Archivo");
+        gridAdjuntos.addColumn(item -> item.getTamanioArchivo()).setHeader("Tamaño");
+        gridAdjuntos.addColumn(item -> item.getFechaHoraSubida()).setHeader("Fecha");
+        gridAdjuntos.addComponentColumn(item -> {
+            Button downloadButton=new Button("Descargar");
+            downloadButton.setIcon(VaadinIcon.DOWNLOAD.create());
+            downloadButton.addClickListener(e->{
+                ArchivoAdjunto archivoDescarga=aas.obtenerArchivoPorId(item.getId());
+                if (archivoDescarga != null) {
+                StreamResource streamResource = createStreamResource(archivoDescarga);
+                // Register the resource and get its URL
+                StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(streamResource);
+                String resourceUrl = registration.getResourceUri().toString();
+                // Trigger the download by navigating to the resource URL
+                UI.getCurrent().getPage().executeJs("window.open($0)", resourceUrl);
+                } else {
+                    // Handle file not found case
+                    Notification.show("File not found.");
+                }
+            });
+            Button removeArchivo=new Button("");
+            removeArchivo.setIcon(VaadinIcon.CLOSE_CIRCLE.create());
+            removeArchivo.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+            removeArchivo.addClickListener(c -> {
+                aas.borrarArchivo(item.getId());
+                refreshGrid();
+            });
+
+            //si no tiene permiso para editar solo poner el de ver.
+            HorizontalLayout buttonLayout= new HorizontalLayout(downloadButton,removeArchivo);
+            return buttonLayout;
+        }).setHeader("Acciones");
+        
+    }
+
+    private StreamResource createStreamResource(ArchivoAdjunto archivoDescarga) {
+        return new StreamResource(archivoDescarga.getNombreArchivo(), () -> new ByteArrayInputStream(archivoDescarga.getData()));
+    }
+
+    private void refreshGrid() {
+        List<ArchivoAdjuntoDTO> adjuntos = aas.obtenerPorArchivoOwner(this.personaView.getId());
+        gridAdjuntos.setItems(adjuntos);
     }
 }

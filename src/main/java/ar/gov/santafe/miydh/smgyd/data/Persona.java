@@ -38,6 +38,9 @@ public class Persona{
     @Column(length = 45)
     private String cuil;
 
+    @Column(length = 60)
+    private String cbu;
+
     @Column(nullable = false, length = 8)
     private String nrodoc;
 
@@ -83,11 +86,17 @@ public class Persona{
     @Column(length = 45)
     private String telefono;
 
+    @Column(length = 20)
+    private String empresaTelf;
+
     @Column(length = 45)
     private String codAreaOtro;
 
     @Column(length = 45)
     private String telefonoOtro;
+
+    @Column(length = 20)
+    private String empresaTelfAlt;
 
     @Column(length = 45)
     private String mail;
@@ -362,11 +371,30 @@ public class Persona{
     public void setGeneroNomencladora(final Nomencladora generoNomencladora) {
         this.generoNomencladora = generoNomencladora;
     }
+    
+    public String getEmpresaTelf() {
+        return empresaTelf;
+    }
+    public void setEmpresaTelf(String empresaTelf) {
+        this.empresaTelf = empresaTelf;
+    }
+    public String getEmpresaTelfAlt() {
+        return empresaTelfAlt;
+    }
+    public void setEmpresaTelfAlt(String empresaTelfAlt) {
+        this.empresaTelfAlt = empresaTelfAlt;
+    }
     public Long getId() {
         return Id;
     }
     public void setId(Long id) {
         Id = id;
+    }
+    public String getCbu() {
+        return cbu;
+    }
+    public void setCbu(String cbu) {
+        this.cbu = cbu;
     }
 
 }
