@@ -130,7 +130,7 @@ public class SaludView extends Composite<VerticalLayout> {
             });
             dialog.open(); // se agrega a la vista la ventana
         }
-      
+
         getContent().setWidth("100%");
         getContent().getStyle().set("flex-grow", "1");
 
@@ -154,23 +154,18 @@ public class SaludView extends Composite<VerticalLayout> {
         // layoutRow.setAligtnItems(Alignment.CENTER);
         layoutRow.setJustifyContentMode(JustifyContentMode.END);
         h5.setText("Número de ficha:");
-        textField.setEnabled(false);
-        //textField.setReadOnly(true);
-        Font boldiFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11);
+        // textField.setEnabled(false);
+        textField.setReadOnly(true);
+
         textField.setValue(String.valueOf(fichaId));
         layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
         h5.setWidth("max-content");
         textField.setLabel("");
         textField.setWidth("min-content");
-        textField.getStyle().setBackgroundColor("#000000");
-        //textField.getStyle().setFont("HELVETICA_BOLD");
-        //textField.getStyle().setFontSize("16px");
-        //textField.getStyle().setTextColor("#FFFFFF");
-     //   textField.getElement().getStyle().set("FontColor","white");
-     //textField.getElement().getStyle().set("-webkit-text-color", "white");
+        textField.getStyle().setBackgroundColor("#d2b4de");
+        textField.getStyle().setFontSize("18px");
+        textField.getStyle().setFontWeight("HELVETICA_BOLD");
 
-        textField.getStyle().set("--vaadin-input-text-color", "white");
-        
         layoutRow2.setWidthFull();
         getContent().setFlexGrow(1.0, layoutRow2);
         layoutRow2.addClassName(Gap.MEDIUM);
@@ -196,10 +191,11 @@ public class SaludView extends Composite<VerticalLayout> {
         renglon3.setWidthFull();
         getContent().setFlexGrow(1.0, renglon3);
         causaAsistencia.setLabel("Causa de asistencia al efector");
-        causaAsistencia.setWidth("50%");
+        causaAsistencia.setWidth("25%");
         profesionalReferencia.setLabel("Profesional de referencia");
-        profesionalReferencia.setWidth("50%");
-        renglon3.add(causaAsistencia, profesionalReferencia);
+        profesionalReferencia.setWidth("25%");
+        comboBoxTratamientoRB.setWidth("50%");
+        renglon3.add(causaAsistencia, profesionalReferencia, comboBoxTratamientoRB);
 
         HorizontalLayout renglon4 = new HorizontalLayout();
         renglon4.addClassName(Gap.MEDIUM);
@@ -251,18 +247,16 @@ public class SaludView extends Composite<VerticalLayout> {
         renglon7.addClassName(Gap.MEDIUM);
         renglon7.setWidthFull();
         observaciones.setLabel("Observaciones");
-        observaciones.setWidth("50%");
+        observaciones.setWidth("100%");
+        renglon7.add(observaciones);
 
+        HorizontalLayout renglon8 = new HorizontalLayout();
+        renglon8.addClassName(Gap.MEDIUM);
+        renglon8.setWidth("100%");
+        renglon8.setJustifyContentMode(JustifyContentMode.END);
         buttonPrimary.setText("Actualizar Datos");
         buttonPrimary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-        buttonPrimary.setWidth("15%");
-        // renglon7.add(observaciones, buttonPrimary);
-
-        // agrego los renglones
-        // formLayout.add(layoutRow, layoutRow2, renglon2, renglon3);esto lo pone uno al
-        // lado del otro
-        // getContent().add(layoutRow, layoutRow2, renglon2, renglon3, renglon4,
-        // renglon5, renglon6, renglon7);
+        renglon8.add(buttonPrimary);
 
         // poblar campos con los datos que hay en la base de datos
         saludView = saludService.obtenerPorFicha(fichaId);
@@ -323,8 +317,11 @@ public class SaludView extends Composite<VerticalLayout> {
                 Notification.show("Error al procesar el archivo: " + e.getMessage());
             }
         });
-        renglon7.add(observaciones, buttonPrimary, upload);
-        getContent().add(layoutRow, layoutRow2, renglon2, renglon3, renglon4, renglon5, renglon6, renglon7);
+
+        getContent().add(layoutRow, layoutRow2, renglon2, renglon3, renglon4, renglon5, renglon6, renglon7, renglon8);
+        getContent().add(upload);
+        getContent().setAlignItems(Alignment.START);
+
         getContent().add(gridAdjuntos);
     }
 
@@ -347,6 +344,7 @@ public class SaludView extends Composite<VerticalLayout> {
         // causaAsistencia.setValue(saludView.getCausaAsistencia());
 
         obraSocialRB.setValue(saludView.getEfectorObrasocial() != null ? saludView.getEfectorObrasocial() : false);
+        cual.setValue(saludView.getCual() != null ? saludView.getCual() : "");
         comboBoxTratamientoRB.setValue(saludView.getTratHormonizacionNomencladora());
         // comboBoxTratamientoRB.setValue(saludView.getTratHormonizacionNomencladora()
         // != null ? saludView.getTratHormonizacionNomencladora() : "");
@@ -423,6 +421,7 @@ public class SaludView extends Composite<VerticalLayout> {
         } else {
 
             saludView.setEfectorObrasocial(obraSocialRB.getValue());
+            saludView.setCual(cual.getValue());
             saludView.setCausaAsistencia(causaAsistencia.getValue());
             saludView.setProfesionalReferencia(profesionalReferencia.getValue());
             saludView.setControlMedico(controlMRB.getValue());
@@ -431,7 +430,10 @@ public class SaludView extends Composite<VerticalLayout> {
             saludView.setTratCual(tratCual.getValue());
             saludView.setMedicoCabecera(medicoCabecera.getValue());
             saludView.setDiscapacitado(discapacitadoRB.getValue());
+            saludView.setDiscapacidadCual(discapacidadCual.getValue());
             saludView.setCertificadoCud(cudRB.getValue());
+            saludView.setNroCud(nroCud.getValue());
+            saludView.setObsDiscapacidad(obsDiscapacidad.getValue());
             saludView.setAtencionSaludMental(saludMentalRB.getValue());
             saludView.setProfesionalSaludMental(profesionalSaludMental.getValue());
             saludView.setConsumoSustancias(consumoRB.getValue());
