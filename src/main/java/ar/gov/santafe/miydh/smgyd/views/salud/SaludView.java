@@ -134,44 +134,35 @@ public class SaludView extends Composite<VerticalLayout> {
         getContent().setWidth("100%");
         getContent().getStyle().set("flex-grow", "1");
 
-        HorizontalLayout layoutRow = new HorizontalLayout();
-        FormLayout formLayout = new FormLayout();
+       // HorizontalLayout layoutRow = new HorizontalLayout();
+       // FormLayout formLayout = new FormLayout();
         H5 h5 = new H5();
         TextField textField = new TextField();
         HorizontalLayout layoutRow2 = new HorizontalLayout();
 
         // TextField cual = new TextField();
         Button buttonPrimary = new Button();
-        getContent().setWidth("100%");
-        getContent().setHeight("min-content");
-        getContent().setJustifyContentMode(JustifyContentMode.CENTER);
-        getContent().setAlignItems(Alignment.END);
-        layoutRow.setWidthFull();
-        getContent().setFlexGrow(1.0, layoutRow);
-        layoutRow.addClassName(Gap.MEDIUM);
-        layoutRow.setWidth("100%");
-        // layoutRow.setHeight("70px");
-        // layoutRow.setAligtnItems(Alignment.CENTER);
-        layoutRow.setJustifyContentMode(JustifyContentMode.END);
-        h5.setText("Número de ficha:");
+        textField.setLabel("");
+        textField.setWidth("min-content");
+       
+         h5.setText("Ficha número:");
         // textField.setEnabled(false);
         textField.setReadOnly(true);
 
         textField.setValue(String.valueOf(fichaId));
-        layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
+        //layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
         h5.setWidth("max-content");
-        textField.setLabel("");
-        textField.setWidth("min-content");
+        
         textField.getStyle().setBackgroundColor("#d2b4de");
         textField.getStyle().setFontSize("18px");
-        textField.getStyle().setFontWeight("HELVETICA_BOLD");
-
+       
         layoutRow2.setWidthFull();
         getContent().setFlexGrow(1.0, layoutRow2);
         layoutRow2.addClassName(Gap.MEDIUM);
         layoutRow2.setWidth("100%");
         layoutRow2.getStyle().set("flex-grow", "1");
         layoutRow2.setJustifyContentMode(JustifyContentMode.END);
+        layoutRow2.setAlignSelf(FlexComponent.Alignment.END, h5);
         layoutRow2.add(h5, textField);
 
         HorizontalLayout renglon2 = new HorizontalLayout();
@@ -269,7 +260,7 @@ public class SaludView extends Composite<VerticalLayout> {
         });
 
         // Agregar el formulario al contenido
-        getContent().add(formLayout);
+        //getContent().add(formLayout);
 
         // }
 
@@ -318,7 +309,7 @@ public class SaludView extends Composite<VerticalLayout> {
             }
         });
 
-        getContent().add(layoutRow, layoutRow2, renglon2, renglon3, renglon4, renglon5, renglon6, renglon7, renglon8);
+        getContent().add(layoutRow2, renglon2, renglon3, renglon4, renglon5, renglon6, renglon7, renglon8);
         getContent().add(upload);
         getContent().setAlignItems(Alignment.START);
 
@@ -365,11 +356,8 @@ public class SaludView extends Composite<VerticalLayout> {
                 .setValue(saludView.getConsumoTratamiento() != null ? saludView.getConsumoTratamiento() : false);
         obsConsumo.setValue(saludView.getObsConsumo() != null ? saludView.getObsConsumo() : "");
         observaciones.setValue(saludView.getObservaciones() != null ? saludView.getObservaciones() : "");
-
         refreshGrid();
-
     }
-
     private void inicializarGrid() {
         gridAdjuntos = new Grid<ArchivoAdjuntoDTO>();
         gridAdjuntos.removeAllColumns();
@@ -394,15 +382,22 @@ public class SaludView extends Composite<VerticalLayout> {
                     Notification.show("File not found.");
                 }
             });
-            Button removeConviviente = new Button("");
-            removeConviviente.setIcon(VaadinIcon.CLOSE_CIRCLE.create());
-            removeConviviente.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-            removeConviviente.addClickListener(c -> {
+            Button removeArchivo = new Button("");
+            removeArchivo.setIcon(VaadinIcon.CLOSE_CIRCLE.create());
+            removeArchivo.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+            removeArchivo.addClickListener(c -> {
                 // ras.borrar(item);
+                aas.borrarArchivo(item.getId());
+                if (aas.borrarArchivo(item.getId())) {
+                    refreshGrid();
+                    Notification.show("Archivo borrado con éxito.");
+                } else {
+                    Notification.show("No se pudo borrar el archivo.");
+                }
             });
 
             // si no tiene permiso para editar solo poner el de ver.
-            HorizontalLayout buttonLayout = new HorizontalLayout(downloadButton, removeConviviente);
+            HorizontalLayout buttonLayout = new HorizontalLayout(downloadButton, removeArchivo);
             return buttonLayout;
         }).setHeader("Acciones");
     }
