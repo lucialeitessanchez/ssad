@@ -9,6 +9,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
 import com.lowagie.text.Chunk;
 import com.lowagie.text.Document;
 import com.lowagie.text.DocumentException;
@@ -34,8 +37,10 @@ import com.vaadin.flow.server.StreamRegistration;
 import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.server.VaadinSession;
 
+import ar.gov.santafe.miydh.smgyd.data.Beneficio;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.services.BeneficioService;
+import ar.gov.santafe.miydh.smgyd.services.EducacionService;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.SaludService;
 import ar.gov.santafe.miydh.smgyd.services.ViviendaService;
@@ -55,17 +60,20 @@ public class ReportesView extends Composite<VerticalLayout> {
     private SaludService saludService;
     private ViviendaService viviendaService;
     private BeneficioService beneficioService;
+    private EducacionService educacionService;
 
     private List<Checkbox> checkboxList = new ArrayList<>();
     private Button exportButton;
     private ComboBox<String> comboBoxOptions;
     private String selectedOption;
+    private List<Beneficio> listaBeneficios;
 
-    public ReportesView(FichaService fichaService,SaludService saludService,ViviendaService viviendaService,BeneficioService beneficioService) {
+    public ReportesView(FichaService fichaService,SaludService saludService,ViviendaService viviendaService,BeneficioService beneficioService,EducacionService educacionService) {
         this.fichaService = fichaService;
         this.saludService = saludService;
         this.viviendaService = viviendaService;
         this.beneficioService = beneficioService;
+        this.educacionService = educacionService;
         // Title
         H1 title = new H1("Reportes de personas");
         H3 subT = new H3("Selecciona las fichas que desea exportar");
@@ -134,8 +142,7 @@ public class ReportesView extends Composite<VerticalLayout> {
              document.open();
               Font boldFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14); //conf de texto en negrita
               Font boldiFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11); //conf de texto en negrita mas chica subt
- 
- 
+
     
             switch (selectedOption) {
                 case "Datos personales":
@@ -145,7 +152,7 @@ public class ReportesView extends Composite<VerticalLayout> {
                         document.add(new Paragraph("Datos personales - Ficha n° "+fichaId,boldFont));
                         document.add(new Paragraph("\n"));  // Salto de línea
                         
-                        if (ficha.getPersonaPersona() != null) {
+                        if (ficha.getPersonaPersona().getApellido() != null) {
                             
                             String nombre = ficha.getPersonaPersona().getNombre();
                             String apellido = ficha.getPersonaPersona().getApellido();
@@ -357,7 +364,7 @@ public class ReportesView extends Composite<VerticalLayout> {
                     for (Long fichaId : selectedFichaIds) {
                         Ficha ficha = selectedFichas.get(fichaId);
                     document.add(new Paragraph("\n"));        
-                    document.add(new Paragraph("Datos de Vivienda de "+fichaId,boldFont));
+                    document.add(new Paragraph("Datos de Vivienda - Ficha n° "+fichaId,boldFont));
                     document.add(new Paragraph("\n"));  // Salto de línea
                      if (viviendaService.obtenerPorFicha(ficha.getFichaId()).getTipoViviendaNomencladora() != null) { //quiere decir que tiene cargada una vivienda
                         Phrase phrase = new Phrase();
@@ -418,17 +425,93 @@ public class ReportesView extends Composite<VerticalLayout> {
                 case "Beneficios":
                 for (Long fichaId : selectedFichaIds) {
                     Ficha ficha = selectedFichas.get(fichaId);
-                if (beneficioService.obtenerPorFicha(ficha.getFichaId()).getId() != null) { //quiere decir que tiene cargada una vivienda
                     document.add(new Paragraph("\n"));        
-                    document.add(new Paragraph("Datos de Beneficios de "+fichaId,boldFont));
-                    document.add(new Paragraph("\n"));  // Salto de línea
+                    document.add(new Paragraph("Datos de Beneficios - Ficha n° "+fichaId,boldFont));
+                if(beneficioService.obtenerBeneficios(ficha.getFichaId()) != null) { //se fija 
+                    //obtengo el listado de beneficios o el beneficio
+                    listaBeneficios = beneficioService.obtenerBeneficios(ficha.getFichaId());
+                    if (!listaBeneficios.isEmpty()) { //si la lista no es vacia, la tiene que recorrer
+                        for (Beneficio beneficio : listaBeneficios) {
+                            if(beneficio.getTipoBeneficioNomencladora() != null){
+                                //    document.add(new Paragraph("Luz: "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getLuz()));
+                                    document.add(new Paragraph("\n")); 
+                                    Phrase phrase3 = new Phrase();
+                                    phrase3.add(new Chunk(" Beneficio: ", boldiFont));
+                                    phrase3.add(new Chunk(beneficio.getTipoBeneficioNomencladora().getDescripcion()));
+                                    document.add(phrase3);
+                                }
+                            if(beneficio.getBeneficioSino() != null){
+                                    Phrase phrase3 = new Phrase();
+                                    phrase3.add(new Chunk(" Estado: ", boldiFont));
+                                    phrase3.add(new Chunk(beneficio.getBeneficioSino()));
+                                    document.add(phrase3);
+                            }
+                            if(beneficio.getFechaInicioCobro() != null){
+                                DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+                                
+                                Phrase phrase3 = new Phrase();
+                                phrase3.add(new Chunk(" Inicio de cobro: ", boldiFont));
+                                
+                                // Formatear la fecha de inicio de cobro
+                                LocalDate fechaInicioCobro = beneficio.getFechaInicioCobro();
+                                String fechaFormateada = fechaInicioCobro.format(dateFormatter);
+                                
+                                phrase3.add(new Chunk(fechaFormateada));
+                                document.add(phrase3);
+                                                                        }
+                            if(! beneficio.getNroExpte5110().isEmpty()){ //si no es vacio el nro expediente, lo tiene
+                                Phrase phrase3 = new Phrase();
+                                phrase3.add(new Chunk(" N° expediente: ", boldiFont));
+                                phrase3.add(new Chunk(beneficio.getNroExpte5110()));
+                                document.add(phrase3);
+                                                                    }
+                            if(beneficio.getObsStafeMas() != null){
+                                if(beneficio.getObsStafeMas() == ""){
+                                    //no va nada
+                                }
+                                else{
+                                Phrase phrase3 = new Phrase();
+                                phrase3.add(new Chunk(" Observacion Santa Fe+: ", boldiFont));
+                                phrase3.add(new Chunk(beneficio.getObsStafeMas()));
+                                document.add(phrase3);
+                                }
+                                                                    }
+                            if(beneficio.getFechaBaja() != null){
+                                DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+                                
+                                Phrase phrase3 = new Phrase();
+                                phrase3.add(new Chunk(" Fecha fin cobro: ", boldiFont));
+                                
+                                // Formatear la fecha de inicio de cobro
+                                LocalDate fechaInicioCobro = beneficio.getFechaBaja();
+                                String fechaFormateada = fechaInicioCobro.format(dateFormatter);
+                                
+                                phrase3.add(new Chunk(fechaFormateada));
+                                document.add(phrase3);
+                                                                        }
+                            
+                        }
+                    }
+                    else{
+                        document.add(new Paragraph("Sin Información de Beneficio"));
+                    }
                 }
                 else{
                     document.add(new Paragraph("Sin Información de Beneficios"));
                 }
                     break;
                 }    
+                case "Educación":
+                for (Long fichaId : selectedFichaIds) {
+                Ficha ficha = selectedFichas.get(fichaId);
+                document.add(new Paragraph("\n"));        
+                document.add(new Paragraph("Datos de Educación - Ficha n° "+fichaId,boldFont));
+                document.add(new Paragraph("\n"));  // Salto de línea
+                if(){
+
                 }
+            }
+            }
 
                 document.close();
 
