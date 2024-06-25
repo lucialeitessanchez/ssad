@@ -135,55 +135,9 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         field.getStyle().setBackgroundColor("#d2b4de");
         field.getStyle().setFontSize("18px");
 
-        // archivos adjuntos
-        MultiFileMemoryBuffer archivo = new MultiFileMemoryBuffer();
-        upload = new Upload(archivo);
-        upload.setUploadButton(new Button("Subir Archivo"));
-        // upload.setWidthFull();
-        upload.setWidth("25%");
-        upload.setMaxFileSize(10 * 1024 * 1024);
-        upload.setAcceptedFileTypes(".pdf");
-
-        // js para que cambie el label del drop
-        upload.getElement().executeJs("setTimeout(() => {" +
-                "const upload = document.querySelector('vaadin-upload');" +
-                "if (upload) {" +
-                "   const dropArea = upload.shadowRoot.querySelector('[part=drop-label]');" +
-                "   if (dropArea) {" +
-                "       dropArea.textContent = 'Soltar Archivo';" +
-                "   }" +
-                "}" +
-                "}, 0);");
-
-        upload.addSucceededListener(event -> {
-            String fileName = event.getFileName();
-            InputStream inputStream = archivo.getInputStream(fileName);
-            String mimeType = event.getMIMEType();
-            Double tamanioMb = ((event.getContentLength() / 1024.0) / 1024.0);
-            String tamanio = Double.toString(tamanioMb).substring(0, 5) + " Mb";
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm - dd/MM/yyyy");
-            String uploadDateTime = LocalDateTime.now().format(formatter);
-
-            try {
-                byte[] fileData = inputStream.readAllBytes();
-                Long ownerId = beneficiosView.getId();
-
-                boolean success = aas.crearArchivo(ownerId, fileName, fileData, uploadDateTime, tamanio, mimeType);
-                if (success) {
-                    Notification.show("Archivo cargado con éxito");
-                    refreshGrid();
-                } else {
-                    Notification.show("Error al guardar el archivo");
-                }
-            } catch (Exception e) {
-                Notification.show("Error al procesar el archivo: " + e.getMessage());
-            }
-        });
-
         layoutRow.add(h5, field);
         getContent().add(layoutRow);
         inicializarComponentes();
-        getContent().add(gridAdjuntos);
 
     }
 
@@ -212,8 +166,8 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         });
 
         setupGrid();
-        inicializarGrid();
-        getContent().add(beneficioCrudNuevo, grid, upload);
+        getContent().add(beneficioCrudNuevo, grid);
+
     }
 
     private void refreshGrid() {
@@ -242,12 +196,18 @@ public class BeneficiosView extends Composite<VerticalLayout> {
             editButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
             editButton.getElement().setAttribute("title", "Editar beneficio");// cartelito de ayuda
             editButton.addClickListener(e -> openEditDialog(item));
+
+            Button adjuntarButton = new Button(new Icon(VaadinIcon.PLUS));
+            adjuntarButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
+            adjuntarButton.getElement().setAttribute("title", "Adjuntar Archivo");// cartelito de ayuda
+            adjuntarButton.addClickListener(e -> openAdjuntarDialog(item));
+
             Button deleteButton = new Button(new Icon(VaadinIcon.TRASH));
             deleteButton.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_SMALL);
             deleteButton.getElement().setAttribute("title", "Baja de beneficio");// cartelito de ayuda
             deleteButton.addClickListener(e -> openDeleteDialog(item)); // que le abra y le pida la fecha de baja
             // listaBeneficios.remove(item);
-            buttonsLayout.add(editButton, deleteButton);
+            buttonsLayout.add(editButton, adjuntarButton, deleteButton);
             // si tiene fecha de baja el beneficio que desactive el boton de editar
             if (item.getFechaBaja() != null) {
                 editButton.setEnabled(false);
@@ -319,6 +279,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
             // Cerrar el diálogo
             dialog.close();
         });
+
         saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
 
         // Botón de cancelar
@@ -335,14 +296,16 @@ public class BeneficiosView extends Composite<VerticalLayout> {
 
         dialog.add(dialogLayout);
         dialog.add(saveButton, cancelButton);
+
         dialog.open();
+
     }
 
     private void openEditDialog(Beneficio aBeneficio) {
         Dialog dialog = new Dialog();
         dialog.setCloseOnOutsideClick(false);
         dialog.setCloseOnEsc(false);
-
+        //dialog.setWidth("800px");
         VerticalLayout dialogLayout = new VerticalLayout();
         dialogLayout.setPadding(true);
         dialogLayout.setSpacing(true);
@@ -423,11 +386,90 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         dialog.open();
     }
 
+    private void openAdjuntarDialog(Beneficio aBeneficio) {
+        beneficiosView = aBeneficio;
+        inicializarGrid();
+        Dialog dialog = new Dialog();
+        dialog.setCloseOnOutsideClick(false);
+        dialog.setCloseOnEsc(false);
+        dialog.setWidth("1000px");
+        //dialog.setHeight("500px");
+
+        VerticalLayout dialogLayout = new VerticalLayout();
+        dialogLayout.setPadding(true);
+        dialogLayout.setSpacing(true);
+
+        // Crear campos de entrada para editar los detalles del beneficio
+        ComboBox<Nomencladora> tipoBeneficioComboBox = new ComboBox<>("Tipo Beneficio");
+        tipoBeneficioComboBox.setItems(nomencladoraService.obtenerPorTipo("TIPO_BENEFICIO"));
+        tipoBeneficioComboBox.setItemLabelGenerator(Nomencladora::getDescripcion);
+        tipoBeneficioComboBox.setValue(aBeneficio.getTipoBeneficioNomencladora());
+
+        // archivos adjuntos
+        MultiFileMemoryBuffer archivo = new MultiFileMemoryBuffer();
+        upload = new Upload(archivo);
+        upload.setUploadButton(new Button("Subir Archivo"));
+        // upload.setWidthFull();
+        upload.setWidth("100%");
+        upload.setMaxFileSize(10 * 1024 * 1024);
+        upload.setAcceptedFileTypes(".pdf");
+
+        // js para que cambie el label del drop
+        upload.getElement().executeJs("setTimeout(() => {" +
+                "const upload = document.querySelector('vaadin-upload');" +
+                "if (upload) {" +
+                "   const dropArea = upload.shadowRoot.querySelector('[part=drop-label]');" +
+                "   if (dropArea) {" +
+                "       dropArea.textContent = 'Soltar Archivo';" +
+                "   }" +
+                "}" +
+                "}, 0);");
+
+        upload.addSucceededListener(event -> {
+            String fileName = event.getFileName();
+            InputStream inputStream = archivo.getInputStream(fileName);
+            String mimeType = event.getMIMEType();
+            Double tamanioMb = ((event.getContentLength() / 1024.0) / 1024.0);
+            String tamanio = Double.toString(tamanioMb).substring(0, 5) + " Mb";
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm - dd/MM/yyyy");
+            String uploadDateTime = LocalDateTime.now().format(formatter);
+
+            try {
+                byte[] fileData = inputStream.readAllBytes();
+                Long ownerId = beneficiosView.getId();
+                // fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
+                // Long ownerId = fichaId;
+
+                boolean success = aas.crearArchivo(ownerId, fileName, fileData, uploadDateTime, tamanio, mimeType);
+                if (success) {
+                    Notification.show("Archivo cargado con éxito");
+                    refreshGridAdjuntos();
+                } else {
+                    Notification.show("Error al guardar el archivo");
+                }
+            } catch (Exception e) {
+                Notification.show("Error al procesar el archivo: " + e.getMessage());
+            }
+        });
+
+        // Botón de cancelar
+        Button cancelButton = new Button("Cerrar", event -> dialog.close());
+        dialogLayout.add(tipoBeneficioComboBox,upload,gridAdjuntos);
+        
+        // Agregar el botón a un diseño horizontal
+        HorizontalLayout buttonLayout = new HorizontalLayout(cancelButton);
+        buttonLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
+        dialog.add(dialogLayout, buttonLayout);
+     
+        refreshGridAdjuntos();
+        dialog.open();
+    }
+
     private void openDeleteDialog(Beneficio aBeneficio) {
         Dialog dialog = new Dialog();
         dialog.setCloseOnOutsideClick(false);
         dialog.setCloseOnEsc(false);
-
+        
         VerticalLayout dialogLayout = new VerticalLayout();
         dialogLayout.setPadding(true);
         dialogLayout.setSpacing(true);
@@ -474,14 +516,15 @@ public class BeneficiosView extends Composite<VerticalLayout> {
 
         // Agregar componentes al layout del diálogo
         dialogLayout.add(tipoBeneficioComboBox, beneficioComboBox, fechaInicioCobroPicker, fechaBajaPicker,
-                observaciones, saveButton, cancelButton);
+                observaciones);
         dialog.add(dialogLayout);
-
+        dialog.add(saveButton,cancelButton);
         dialog.open();
     }
 
     private void inicializarGrid() {
         gridAdjuntos = new Grid<ArchivoAdjuntoDTO>();
+        gridAdjuntos.setAllRowsVisible(true);
         gridAdjuntos.removeAllColumns();
         gridAdjuntos.addColumn(item -> item.getNombreArchivo()).setHeader("Archivo");
         gridAdjuntos.addColumn(item -> item.getTamanioArchivo()).setHeader("Tamaño");

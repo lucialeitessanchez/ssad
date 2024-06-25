@@ -110,7 +110,8 @@ public class IntervenirView extends Composite<VerticalLayout> {
             layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
             h5.setWidth("max-content");
             TextField field = new TextField();
-            field.setEnabled(false);
+            //field.setEnabled(false);
+            field.setReadOnly(true);
             field.setLabel("Ficha número");
             field.setValue(Integer.toString(fichaId));
             layoutRow.setWidthFull();
@@ -121,7 +122,9 @@ public class IntervenirView extends Composite<VerticalLayout> {
             h5.setWidth("max-content");
             field.setLabel("");
             field.setWidth("min-content");
-            field.setHeight("30px");
+            field.getStyle().setBackgroundColor("#d2b4de");
+            field.getStyle().setFontSize("18px");
+            //field.setHeight("30px");
             layoutRow.add(h5, field);
             getContent().add(layoutRow);
 

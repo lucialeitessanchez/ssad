@@ -312,7 +312,6 @@ public class SaludView extends Composite<VerticalLayout> {
         getContent().add(layoutRow2, renglon2, renglon3, renglon4, renglon5, renglon6, renglon7, renglon8);
         getContent().add(upload);
         getContent().setAlignItems(Alignment.START);
-
         getContent().add(gridAdjuntos);
     }
 
