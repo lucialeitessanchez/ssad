@@ -38,6 +38,7 @@ import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.server.VaadinSession;
 
 import ar.gov.santafe.miydh.smgyd.data.Beneficio;
+import ar.gov.santafe.miydh.smgyd.data.Educacion;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.services.BeneficioService;
 import ar.gov.santafe.miydh.smgyd.services.EducacionService;
@@ -422,6 +423,69 @@ public class ReportesView extends Composite<VerticalLayout> {
                     }
                     }
                     break;
+
+                    case "Educación":
+                    
+                    // Aquí puedes añadir el código específico para la información de vivienda
+                    for (Long fichaId : selectedFichaIds) {
+                        Ficha ficha = selectedFichas.get(fichaId);
+                    document.add(new Paragraph("\n"));        
+                    document.add(new Paragraph("Datos de Educacion- Ficha n° "+fichaId,boldFont));
+                    document.add(new Paragraph("\n"));  // Salto de línea
+                     if (educacionService.obtenerPorFicha(ficha.getFichaId()).getNivelEstudiosNomencladora() != null) { //quiere deci    
+                
+                            if(educacionService.obtenerPorFicha(ficha.getFichaId()).getNivelEstudiosNomencladora().getDescripcion() != null){
+                                Phrase phrase3 = new Phrase();
+                                phrase3.add(new Chunk(" Nivel de educación: ", boldiFont));
+                                phrase3.add(new Chunk(educacionService.obtenerPorFicha(ficha.getFichaId()).getNivelEstudiosNomencladora().getDescripcion()));
+                                document.add(phrase3);
+                            }
+                            if(educacionService.obtenerPorFicha(ficha.getFichaId()).getTallerCual() != null){
+                                Phrase phrase3 = new Phrase();
+                                phrase3.add(new Chunk(" Taller: ", boldiFont));
+                                phrase3.add(new Chunk(educacionService.obtenerPorFicha(ficha.getFichaId()).getTallerCual()));
+                                document.add(phrase3);
+                            }
+                            if(educacionService.obtenerPorFicha(ficha.getFichaId()).getCursaActualmente() ){
+                                Phrase phrase3 = new Phrase();
+                                phrase3.add(new Chunk(", Cursa actualmente "));
+                                document.add(phrase3);
+                            }
+                            if(educacionService.obtenerPorFicha(ficha.getFichaId()).getMaxNivelEstudiosNomencladora().getDescripcion() != null){
+                                Phrase phrase3 = new Phrase();
+                                phrase3.add(new Chunk(" Máximo nivel de estudio: ", boldiFont));
+                                phrase3.add(new Chunk(educacionService.obtenerPorFicha(ficha.getFichaId()).getMaxNivelEstudiosNomencladora().getDescripcion()));
+                                document.add(phrase3);
+                            }
+                            if(educacionService.obtenerPorFicha(ficha.getFichaId()).getSabeDelEempa()){
+                                Phrase phrase3 = new Phrase();
+                                phrase3.add(new Chunk(", Sabe del EEMPA "));
+                                document.add(phrase3);
+                                if(educacionService.obtenerPorFicha(ficha.getFichaId()).getObservacionesEempa() != null){
+                                    Phrase phrase = new Phrase();
+                                    phrase3.add(new Chunk(" Observaciones del EEMPA: ", boldiFont));
+                                    phrase3.add(new Chunk(educacionService.obtenerPorFicha(ficha.getFichaId()).getObservacionesEempa()));
+                                    document.add(phrase);
+                                }
+                                if(educacionService.obtenerPorFicha(ficha.getFichaId()).getObservaciones() != null){
+                                    Phrase phrase = new Phrase();
+                                    phrase3.add(new Chunk(" Observaciones: ", boldiFont));
+                                    phrase3.add(new Chunk(educacionService.obtenerPorFicha(ficha.getFichaId()).getObservaciones()));
+                                    document.add(phrase);
+                                }
+                            }
+        
+                        }
+                        else{
+                                    Phrase phrase = new Phrase();
+                                    phrase.add(new Chunk(" No hay información de Educación "));
+                                    document.add(phrase);
+                        }
+
+                    
+                                                                                                                }
+                break;
+
                 case "Beneficios":
                 for (Long fichaId : selectedFichaIds) {
                     Ficha ficha = selectedFichas.get(fichaId);
@@ -501,16 +565,7 @@ public class ReportesView extends Composite<VerticalLayout> {
                 }
                     break;
                 }    
-                case "Educación":
-                for (Long fichaId : selectedFichaIds) {
-                Ficha ficha = selectedFichas.get(fichaId);
-                document.add(new Paragraph("\n"));        
-                document.add(new Paragraph("Datos de Educación - Ficha n° "+fichaId,boldFont));
-                document.add(new Paragraph("\n"));  // Salto de línea
-                if(){
-
-                }
-            }
+                
             }
 
                 document.close();
