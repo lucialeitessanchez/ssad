@@ -126,14 +126,16 @@ public class ReportesView extends Composite<VerticalLayout> {
             }
         }
     
-        // Generar PDF
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        try {
-            Document document = new Document();
-            PdfWriter.getInstance(document, baos);
-            document.open();
-            Font boldFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14); //conf de texto en negrita
-            Font boldiFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11); //conf de texto en negrita mas chica subt
+         // Generar PDF
+         ByteArrayOutputStream baos = new ByteArrayOutputStream();
+         try {
+             Document document = new Document();
+             PdfWriter.getInstance(document, baos);
+             document.open();
+              Font boldFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14); //conf de texto en negrita
+              Font boldiFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11); //conf de texto en negrita mas chica subt
+ 
+ 
     
             switch (selectedOption) {
                 case "Datos personales":
@@ -142,7 +144,8 @@ public class ReportesView extends Composite<VerticalLayout> {
                         document.add(new Paragraph("\n"));        
                         document.add(new Paragraph("Datos personales - Ficha n° "+fichaId,boldFont));
                         document.add(new Paragraph("\n"));  // Salto de línea
-                        if (ficha != null) {
+                        
+                        if (ficha.getPersonaPersona() != null) {
                             
                             String nombre = ficha.getPersonaPersona().getNombre();
                             String apellido = ficha.getPersonaPersona().getApellido();
@@ -278,7 +281,10 @@ public class ReportesView extends Composite<VerticalLayout> {
                                 phrase.add(new Chunk(ficha.getPersonaPersona().getTelefonoOtro()));
                             }
                         }
+                    else{
+                        document.add(new Paragraph("Sin Información sobre datos personales"));
                     }
+                }
                     break;
 
                 case "Salud":
@@ -339,8 +345,10 @@ public class ReportesView extends Composite<VerticalLayout> {
                             document.add(phrase);
                         }
                     }
+                    else{
+                        document.add(new Paragraph("Sin Información acerca salud"));
+                    }
                                                         }
-                
                     break;
 
                 case "Vivienda":
@@ -422,29 +430,28 @@ public class ReportesView extends Composite<VerticalLayout> {
                 }    
                 }
 
-            document.close();
-        }    catch (DocumentException e) {
-    e.printStackTrace();
-    Notification.show("Error al generar el PDF: " + e.getMessage(), 5000, Notification.Position.TOP_CENTER);
-        } catch (ServiceException e) {
-            e.printStackTrace();
-            Notification.show("Error en el servicio: " + e.getMessage(), 5000, Notification.Position.TOP_CENTER);
-        } catch (Exception e) {
-            e.printStackTrace();
-            Notification.show("Ocurrió un error inesperado: " + e.getMessage(), 5000, Notification.Position.TOP_CENTER);
+                document.close();
+
+            } catch (DocumentException e) {
+                e.printStackTrace();
+                Notification.show("Error al generar el PDF.");
+                return;
+            }
+    
+            StreamResource resource = new StreamResource("fichas_seleccionadas.pdf",
+                () -> new ByteArrayInputStream(baos.toByteArray()));
+    
+            StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(resource);
+            String url = registration.getResourceUri().toString();
+    
+            String script = "var xhr=new XMLHttpRequest();xhr.open('GET','" + url + "',true);xhr.responseType='blob';xhr.onload=function(e){if(this.status==200){var blob=new Blob([this.response],{type:'application/pdf'}),url=window.URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='fichas_seleccionadas.pdf';document.body.appendChild(a);a.click();a.remove();}};xhr.send();";
+            UI.getCurrent().getPage().executeJs(script);
+    
+            }
+        
+    
+        private void updateExportButtonState() {
+            boolean enableButton = checkboxList.stream().anyMatch(Checkbox::getValue);
+            exportButton.setEnabled(enableButton);
         }
-        StreamResource resource = new StreamResource("fichas_seleccionadas.pdf",
-            () -> new ByteArrayInputStream(baos.toByteArray()));
-
-        StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(resource);
-        String url = registration.getResourceUri().toString();
-
-        String script = "var xhr=new XMLHttpRequest();xhr.open('GET','" + url + "',true);xhr.responseType='blob';xhr.onload=function(e){if(this.status==200){var blob=new Blob([this.response],{type:'application/pdf'}),url=window.URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='fichas_seleccionadas.pdf';document.body.appendChild(a);a.click();a.remove();}};xhr.send();";
-        UI.getCurrent().getPage().executeJs(script);
     }
-
-    private void updateExportButtonState() {
-        boolean hasSelected = checkboxList.stream().anyMatch(Checkbox::getValue);
-        exportButton.setEnabled(hasSelected);
-    }
-}
