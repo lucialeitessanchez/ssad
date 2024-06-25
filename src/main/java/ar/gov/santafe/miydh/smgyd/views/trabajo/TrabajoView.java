@@ -144,7 +144,7 @@ public class TrabajoView extends Composite<VerticalLayout> {
         h5.setWidth("max-content");
         field.setLabel("");
         field.setWidth("min-content");
-        field.setHeight("30px");
+       // field.setHeight("30px");
         field.getStyle().setBackgroundColor("#d2b4de");
         field.getStyle().setFontSize("18px");
         layoutRow.add(h5, field);
