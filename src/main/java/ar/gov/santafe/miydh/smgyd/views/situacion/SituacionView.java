@@ -1,10 +1,17 @@
 package ar.gov.santafe.miydh.smgyd.views.situacion;
 
+import ar.gov.santafe.miydh.smgyd.data.Equipo;
+import ar.gov.santafe.miydh.smgyd.data.IntegranteEquipo;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
+import ar.gov.santafe.miydh.smgyd.data.Localidad;
+import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
 import ar.gov.santafe.miydh.smgyd.data.Situacion;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
 import ar.gov.santafe.miydh.smgyd.services.SituacionService;
+import ar.gov.santafe.miydh.smgyd.services.EquipoService;
+import ar.gov.santafe.miydh.smgyd.services.IntegranteEquipoService;
+
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
 import jakarta.annotation.security.RolesAllowed;
@@ -50,18 +57,21 @@ public class SituacionView extends Composite<VerticalLayout> {
 
     private final FichaService fichaService;
     private final SituacionService situacionService;
+    private final NomencladoraService nomencladoraService;
+    private final EquipoService equipoService;
+    private final IntegranteEquipoService integranteEquipoService;
+
     private List<Situacion> situacionesList;
     private Situacion situacionView;
+    private ComboBox<Equipo> comboEquipo;
+    private ComboBox<IntegranteEquipo> comboIntegEquipo;
+    private ComboBox<Nomencladora> comboMotivo = new ComboBox<Nomencladora>("Motivo de Contacto");
+    private ComboBox<Nomencladora> comboTipoContacto = new ComboBox<Nomencladora>("Tipo de Contacto");
 
     VerticalLayout layoutColSituacion = new VerticalLayout();
     VerticalLayout layoutColListado = new VerticalLayout();
-
     HorizontalLayout layoutRowContenedor = new HorizontalLayout();
 
-    private ComboBox<String> comboEquipo;
-    private ComboBox<String> comboIntegEquipo;
-    private ComboBox<String> comboMotivo;
-    private ComboBox<String> comboTipoContacto;
     DatePicker fechaContactoDatePicker;
     TextArea descripcionSituacionTextArea; // descripcion situacion
     TextField referenciaTextField; // referencia
@@ -80,11 +90,15 @@ public class SituacionView extends Composite<VerticalLayout> {
     private Integer fichaId;
     private Boolean fichaEditable;
 
-    public SituacionView(FichaService fichaS, SituacionService situacionS) {
+    public SituacionView(FichaService fichaS, NomencladoraService nomecladoraS,SituacionService situacionS,EquipoService equipoS,IntegranteEquipoService integranteES) {
+
 
         fichaService = fichaS;
         situacionService = situacionS;
         situacionesList = new ArrayList<Situacion>();
+        nomencladoraService = nomecladoraS;
+        equipoService=equipoS;
+        integranteEquipoService=integranteES;
 
         try {
             fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
@@ -126,7 +140,7 @@ public class SituacionView extends Composite<VerticalLayout> {
         h5.setWidth("max-content");
         field.setLabel("");
         field.setWidth("min-content");
-        field.getStyle().setBackgroundColor("#d2b4de");
+        field.getStyle().setBackgroundColor("#d2b4de"); // layoutColListado.setWidth("75%");
         field.getStyle().setFontSize("18px");
 
         layoutRow.add(h5);
@@ -134,7 +148,7 @@ public class SituacionView extends Composite<VerticalLayout> {
         getContent().add(layoutRow);
 
         inicializarComponentes();
-
+      
         layoutRowContenedor.setWidthFull();
 
         getContent().add(layoutRowContenedor);
@@ -155,25 +169,45 @@ public class SituacionView extends Composite<VerticalLayout> {
         nuevaSituacion = new Button("Crear una nueva situación");
         cancelarNuevaSituacion = new Button("Cancelar");
         cancelarNuevaSituacion.setVisible(false);
-
         actualizarButton = new Button("Actualizar Situación");
         crearButton = new Button("Crear Situación");
         actualizarButton.setVisible(false);
         crearButton.setVisible(false);
-
         situacionTittle = new H5("Seleccione una situación o cree una nueva");
+        intervencionButton=new Button("Intervenciones");
+        derivacionButton=new Button("Derivaciones");
+        
+        intervencionDerivacHorizontalLayout=new HorizontalLayout(intervencionButton,derivacionButton);
+        intervencionDerivacHorizontalLayout.setVisible(false);
+        
         HorizontalLayout layoutRow1 = new HorizontalLayout();
         HorizontalLayout layoutRow2 = new HorizontalLayout();
-        intervencionButton = new Button("Intervenciones");
-        derivacionButton = new Button("Derivaciones");
+      
         DatePicker fechaContactoDatePicker = new DatePicker("Fecha de contacto");
         fechaContactoDatePicker.setWidth("20VW");
-        comboTipoContacto = new ComboBox<String>("Tipo de contacto");
-        // comboTipoContacto.setWidth("60VW");
         referenciaTextField = new TextField("Referencia");
-        comboEquipo = new ComboBox<String>("Equipo");
-        comboIntegEquipo = new ComboBox<String>("Integrande de Equipo");
-        comboMotivo = new ComboBox<String>("Motivo de Contacto");
+
+        List<Nomencladora> listNomencladoras;
+        listNomencladoras = nomencladoraService.obtenerPorTipo("TIPO_CONTACTO");
+        comboTipoContacto.setItems(listNomencladoras);
+        comboTipoContacto.setItemLabelGenerator(Nomencladora::getDescripcion);
+                               
+        List<Equipo> listEquipos;
+        listEquipos=equipoService.traerTodos();
+        comboEquipo = new ComboBox<Equipo>("Equipo");
+        comboEquipo.setItems(listEquipos);
+        comboEquipo.setItemLabelGenerator(Equipo::getNombreEquipo);
+ 
+        List<IntegranteEquipo> listIntegrantes;
+        listIntegrantes=integranteEquipoService.traerTodos();
+        comboIntegEquipo = new ComboBox<IntegranteEquipo>("Integrante equipo");
+        comboIntegEquipo.setItems(listIntegrantes);
+        
+        List<Nomencladora> listMotivos;
+        listMotivos = nomencladoraService.obtenerPorTipo("MOTIVO_CONTACTO");
+        comboMotivo.setItems(listMotivos);
+        comboMotivo.setItemLabelGenerator(Nomencladora::getDescripcion);
+      
         TextArea descripcionSituacionTextArea = new TextArea("Descripción de la situación");
         TextField observacionesTextArea = new TextField("Observaciones");
         Button buttonPrimary = new Button("Actualizar Datos");
@@ -219,18 +253,10 @@ public class SituacionView extends Composite<VerticalLayout> {
         layoutRow3.getStyle().set("flex-grow", "1");
         layoutRow3.add(fechaContactoDatePicker);
         comboTipoContacto.setWidth("300px");
-        comboTipoContacto.setItems(List.of("Tipo1", "Tipo2", "Tipo3", "Tipo4"));
-        // setComboBoxSampleData(comboTipoContacto);
         layoutRow3.add(comboTipoContacto);
         comboEquipo.setWidth("300px");
-        comboEquipo.setItems(List.of("Tipo1", "Tipo2", "Tipo3", "Tipo4"));
-        // setComboBoxSampleData(comboEquipo);
         comboIntegEquipo.setWidth("300px");
-        comboIntegEquipo.setItems(List.of("Tipo1", "Tipo2", "Tipo3", "Tipo4"));
-        // setComboBoxSampleData(comboIntegEquipo);
         comboMotivo.setWidth("300px");
-        comboMotivo.setItems(List.of("Tipo1", "Tipo2", "Tipo3", "Tipo4"));
-        // setComboBoxSampleData(comboMotivo);
 
         HorizontalLayout layoutRow4 = new HorizontalLayout();
         layoutRow4.addClassName(Gap.MEDIUM);
@@ -268,19 +294,20 @@ public class SituacionView extends Composite<VerticalLayout> {
         layoutRow7.setJustifyContentMode(JustifyContentMode.END);
         layoutRow7.add(buttonPrimary);
         layoutRow7.setVisible(true);
-        layoutColSituacion.add(layoutRow1, layoutRow2, layoutRowReferencia, layoutRow3, layoutRow4, layoutRow5,
+        layoutColSituacion.add(layoutRow1, intervencionDerivacHorizontalLayout,layoutRow2, layoutRowReferencia, layoutRow3, layoutRow4, layoutRow5,
                 layoutRow6, layoutRow7, layoutButtonNvaSituacion);
 
         listSituacionTittle = new H5("Histórico de situaciones");
         gridSituacion = new Grid<Situacion>(Situacion.class);
         gridSituacion.removeAllColumns();
-        gridSituacion.addColumn(Situacion::getReferencia).setHeader("Referencia");
-        gridSituacion.addColumn(Situacion::getFechaContacto).setHeader("Fecha");
+        gridSituacion.addColumn(Situacion::getReferencia).setHeader("Referencia").setWidth("60%");
+        gridSituacion.addColumn(Situacion::getFechaContacto).setHeader("Fecha").setWidth("25%");
         gridSituacion.addComponentColumn(item -> {
             Button selectButton = new Button("");
             selectButton.setIcon(VaadinIcon.SEARCH_PLUS.create());
             selectButton.addClickListener(e -> {
                 situacionView = item;
+                
                 intervencionDerivacHorizontalLayout.setVisible(true);
                 nuevaSituacion.setVisible(true);
                 crearButton.setVisible(false);
@@ -303,7 +330,7 @@ public class SituacionView extends Composite<VerticalLayout> {
             });
             HorizontalLayout buttonLayout = new HorizontalLayout(selectButton);
             return buttonLayout;
-        });
+        }).setWidth("15%");
         nuevaSituacion.addClickListener(e -> {
             nuevaSituacion.setVisible(false);
             actualizarButton.setVisible(false);
@@ -332,9 +359,8 @@ public class SituacionView extends Composite<VerticalLayout> {
             crearButton.setVisible(false);
             actualizarButton.setVisible(false);
             cancelarNuevaSituacion.setVisible(false);
-            //layoutRow7.setVisible(true);
-            situacionTittle.setText("Seleccione una situación o cree una nueva");
 
+            situacionTittle.setText("Seleccione una situación o cree una nueva");
             fechaContactoDatePicker.setValue(LocalDate.now());
             descripcionSituacionTextArea.setValue("");
             observacionesTextArea.setValue("");
@@ -358,9 +384,8 @@ public class SituacionView extends Composite<VerticalLayout> {
         });
 
         layoutColListado = new VerticalLayout();
-        layoutColListado.setWidth("28VW");
         layoutColListado.add(listSituacionTittle, gridSituacion);
-        layoutColListado.setWidth("60VW");
+        layoutColListado.setWidth("58VW");
 
         actualizarListaSituaciones();
     }

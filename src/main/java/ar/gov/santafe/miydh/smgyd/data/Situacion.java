@@ -56,6 +56,10 @@ public class Situacion {
     @JoinColumn(name = "integrante_equipo_id")
     private IntegranteEquipo integranteEquipo;
 
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "tipo_contacto_nomencladora")
+    private Nomencladora tipoContactoNomencladora;
+
     public Situacion(){
 
     }
@@ -143,4 +147,12 @@ public class Situacion {
         this.referencia = referencia;
     }
 
+    public Nomencladora getTipoContactoNomencladora() {
+        return tipoContactoNomencladora;
+    }
+
+    public void setTipoContactoNomencladora(final Nomencladora tipoContactoNomencladora) {
+        this.tipoContactoNomencladora = tipoContactoNomencladora;
+    }
+   
 }

@@ -182,8 +182,8 @@ public class IntervenirView extends Composite<VerticalLayout> {
                 intervencionDerivacHorizontalLayout.setVisible(true);
                 nuevaSituacion.setVisible(true);
                 crearButton.setVisible(false);
-                actualizarButton.setVisible(true);
                 cancelarNuevaSituacion.setVisible(false);
+                actualizarButton.setVisible(true);
 
                 referenciaTextField.setVisible(true);
                 fechaContactoDatePicker.setVisible(true);
