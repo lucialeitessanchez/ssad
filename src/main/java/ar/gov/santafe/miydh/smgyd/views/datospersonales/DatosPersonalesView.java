@@ -56,6 +56,7 @@ import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.StreamRegistration;
 import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.server.VaadinSession;
+import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
 
 import jakarta.annotation.security.RolesAllowed;
 
@@ -189,7 +190,8 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
         h5.setWidth("max-content");
         TextField field = new TextField();
-        field.setEnabled(false);
+        //field.setEnabled(false);
+        field.setReadOnly(true);
         field.setLabel("Ficha número");
         field.setValue(Integer.toString(fichaId));
         layoutRow.setWidthFull();
@@ -200,7 +202,9 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         h5.setWidth("max-content");
         field.setLabel("");
         field.setWidth("min-content");
-        field.setHeight("30px");
+        field.getStyle().setBackgroundColor("#d2b4de");
+        field.getStyle().setFontSize("18px");
+      //  field.setHeight("30px");
         layoutRow.add(h5, field);
         getContent().add(layoutRow);
 
@@ -260,10 +264,17 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
             }
         });
     
-
-        Button  buttonPrimary = new Button("Primary");
+        HorizontalLayout layoutButton = new HorizontalLayout();
+        Button  buttonPrimary = new Button();
+        layoutButton.addClassName(Gap.MEDIUM);
+        layoutButton.setWidth("100%");
+        layoutButton.setJustifyContentMode(JustifyContentMode.END);
         buttonPrimary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         buttonPrimary.setText("Actualizar Datos");
+     
+        layoutButton.add(buttonPrimary);
+    
+
         buttonPrimary.addClickListener(e -> {
             this.actualizarPersona();
         });
@@ -306,7 +317,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         formLayout.setColspan(telfSecundario, 3);
         upload.setWidth("97%");
         H3 archAdjun=new H3("Archivos adjuntos");
-        getContent().add(formLayout,buttonPrimary,convivienteAreaVerticalLayout,archAdjun,upload,gridAdjuntos);
+        getContent().add(formLayout,layoutButton,convivienteAreaVerticalLayout,archAdjun,upload,gridAdjuntos);
     }
 
     public void poblarComponentes(){

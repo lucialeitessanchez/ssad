@@ -183,7 +183,7 @@ public class MainLayout extends AppLayout {
 
                 new MenuItemInfo("Red Afectiva", LineAwesomeIcon.HAND_HOLDING_HEART_SOLID.create(), RedAfectivaView.class), //
 
-                new MenuItemInfo("Intervenir", LineAwesomeIcon.EXCLAMATION_TRIANGLE_SOLID.create(), IntervenirView.class), //
+                new MenuItemInfo("Situaciones", LineAwesomeIcon.EXCLAMATION_TRIANGLE_SOLID.create(), IntervenirView.class), //
 
                 new MenuItemInfo("Administracion", LineAwesomeIcon.TOOLS_SOLID.create(), AdministracionView.class), //
 
