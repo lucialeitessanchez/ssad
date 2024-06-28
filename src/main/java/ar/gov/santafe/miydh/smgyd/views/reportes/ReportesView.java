@@ -44,6 +44,7 @@ import ar.gov.santafe.miydh.smgyd.services.BeneficioService;
 import ar.gov.santafe.miydh.smgyd.services.EducacionService;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.SaludService;
+import ar.gov.santafe.miydh.smgyd.services.TrabajoService;
 import ar.gov.santafe.miydh.smgyd.services.ViviendaService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import jakarta.annotation.security.RolesAllowed;
@@ -62,6 +63,7 @@ public class ReportesView extends Composite<VerticalLayout> {
     private ViviendaService viviendaService;
     private BeneficioService beneficioService;
     private EducacionService educacionService;
+    private TrabajoService trabajoService;
 
     private List<Checkbox> checkboxList = new ArrayList<>();
     private Button exportButton;
@@ -69,12 +71,13 @@ public class ReportesView extends Composite<VerticalLayout> {
     private String selectedOption;
     private List<Beneficio> listaBeneficios;
 
-    public ReportesView(FichaService fichaService,SaludService saludService,ViviendaService viviendaService,BeneficioService beneficioService,EducacionService educacionService) {
+    public ReportesView(FichaService fichaService,SaludService saludService,ViviendaService viviendaService,BeneficioService beneficioService,EducacionService educacionService,TrabajoService trabajoService) {
         this.fichaService = fichaService;
         this.saludService = saludService;
         this.viviendaService = viviendaService;
         this.beneficioService = beneficioService;
         this.educacionService = educacionService;
+        this.trabajoService = trabajoService;
         // Title
         H1 title = new H1("Reportes de personas");
         H3 subT = new H3("Selecciona las fichas que desea exportar");
@@ -426,7 +429,6 @@ public class ReportesView extends Composite<VerticalLayout> {
 
                     case "Educación":
                     
-                    // Aquí puedes añadir el código específico para la información de vivienda
                     for (Long fichaId : selectedFichaIds) {
                         Ficha ficha = selectedFichas.get(fichaId);
                     document.add(new Paragraph("\n"));        
@@ -564,8 +566,48 @@ public class ReportesView extends Composite<VerticalLayout> {
                     document.add(new Paragraph("Sin Información de Beneficios"));
                 }
                     break;
+                    
                 }    
                 
+                case "Trabajo":
+                for (Long fichaId : selectedFichaIds) {
+                    Ficha ficha = selectedFichas.get(fichaId);
+                    document.add(new Paragraph("\n"));        
+                    document.add(new Paragraph("Datos de Trabajo - Ficha n° "+fichaId,boldFont));
+                if(trabajoService.obtenerPorFicha(ficha.getFichaId()).getTipoIngresoNomencladora() != null) { //se fija 
+                    if(trabajoService.obtenerPorFicha(ficha.getFichaId()).getTipoIngresoNomencladora().getDescripcion() != null){
+                        document.add(new Paragraph("\n"));
+                        Phrase phrase3 = new Phrase();
+                        phrase3.add(new Chunk(" Ingreso: ", boldiFont));
+                        phrase3.add(new Chunk(trabajoService.obtenerPorFicha(ficha.getFichaId()).getTipoIngresoNomencladora().getDescripcion()));
+                        document.add(phrase3);
+                                                                                                                                }
+                    if(trabajoService.obtenerPorFicha(ficha.getFichaId()).getCualCooperativa() != null && trabajoService.obtenerPorFicha(ficha.getFichaId()).getCualCooperativa() != ""){
+                        Phrase phrase3 = new Phrase();
+                        phrase3.add(new Chunk(" Cooperativa: ", boldiFont));
+                        phrase3.add(new Chunk(trabajoService.obtenerPorFicha(ficha.getFichaId()).getCualCooperativa()));
+                        document.add(phrase3);
+                    }
+                    if(trabajoService.obtenerPorFicha(ficha.getFichaId()).getCupoLaboral() != null){
+                        Phrase phrase3 = new Phrase();
+                        phrase3.add(new Chunk(" Cupo laboral: ", boldiFont));
+                        phrase3.add(new Chunk(trabajoService.obtenerPorFicha(ficha.getFichaId()).getCupoLaboral()));
+                        document.add(phrase3);
+                    }
+                    if(trabajoService.obtenerPorFicha(ficha.getFichaId()).getObservaciones() != "" && trabajoService.obtenerPorFicha(ficha.getFichaId()).getObservaciones() != null ){
+                        Phrase phrase3 = new Phrase();
+                        phrase3.add(new Chunk(" Observaciones: ", boldiFont));
+                        phrase3.add(new Chunk(trabajoService.obtenerPorFicha(ficha.getFichaId()).getObservaciones()));
+                        document.add(phrase3);
+                    }
+                }
+                else{
+                    document.add(new Paragraph("\n"));
+                    document.add(new Paragraph("Sin Información de Trabajo"));
+                }
+                break;
+                                                    }
+            
             }
 
                 document.close();
