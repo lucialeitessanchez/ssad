@@ -68,11 +68,8 @@ public class IntervenirView extends Composite<VerticalLayout> {
     H5 listSituacionTittle;
     Grid<Situacion> gridSituacion;
 
-
-
     private Integer fichaId;
     private Boolean fichaEditable;
-
 
     public IntervenirView(NomencladoraService nomencladoraS,FichaService fichaS,SituacionService situacionS) {
         nomencladoraService = nomencladoraS;
@@ -127,16 +124,12 @@ public class IntervenirView extends Composite<VerticalLayout> {
             //field.setHeight("30px");
             layoutRow.add(h5, field);
             getContent().add(layoutRow);
-
             
             inicializarComponentes();
             HorizontalLayout intervenirHorizontalLayout=new HorizontalLayout(situacionLayout,listSituacionesLayout);
             getContent().add(nuevaSituacion,cancelarNuevaSituacion,intervenirHorizontalLayout);
 
-            
-            
             //poblarComponentes();
-
         }
 
     private void poblarCamposSituacion() {
@@ -180,7 +173,6 @@ public class IntervenirView extends Composite<VerticalLayout> {
         gridSituacion= new Grid<Situacion>(Situacion.class);
         gridSituacion.removeAllColumns();
         gridSituacion.addColumn(Situacion::getReferencia).setHeader("Referencia");
-
         gridSituacion.addColumn(Situacion::getFechaContacto).setHeader("Fecha");
         gridSituacion.addComponentColumn(item -> {
             Button selectButton=new Button("");
@@ -190,8 +182,8 @@ public class IntervenirView extends Composite<VerticalLayout> {
                 intervencionDerivacHorizontalLayout.setVisible(true);
                 nuevaSituacion.setVisible(true);
                 crearButton.setVisible(false);
-                actualizarButton.setVisible(true);
                 cancelarNuevaSituacion.setVisible(false);
+                actualizarButton.setVisible(true);
 
                 referenciaTextField.setVisible(true);
                 fechaContactoDatePicker.setVisible(true);
@@ -218,7 +210,7 @@ public class IntervenirView extends Composite<VerticalLayout> {
             nuevaSituacion.setVisible(false);
             actualizarButton.setVisible(false);
             cancelarNuevaSituacion.setVisible(true);
-
+         
             situacionTittle.setText("Nueva situación: ");
 
             fechaContactoDatePicker.setValue(LocalDate.now());
