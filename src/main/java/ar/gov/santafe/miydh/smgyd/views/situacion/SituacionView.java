@@ -400,14 +400,13 @@ public class SituacionView extends Composite<VerticalLayout> {
             actualizarListaSituaciones();
         });
 
-        /*intervencionButton.addClickListener(e -> {
-            Ficha aFicha = fichaService.obtenerPorId(fichaId);
-            // aqui agregar lógica de control de campos vacios
-            situacionService.crearSituacion(aFicha, fechaContactoDatePicker.getValue(), referenciaTextField.getValue(),
-                    descripcionSituacionTextArea.getValue(), observacionesTextArea.getValue());
-            actualizarListaSituaciones();
-            
-        });*/
+        intervencionButton.addClickListener(e -> {
+            // Construye la URL de la página de intervención
+            String urlIntervencion = "/intervenir"; // a la view
+        
+            // Abre la URL en una nueva pestaña
+            UI.getCurrent().getPage().open(urlIntervencion, "_blank");
+        });
 
         layoutColListado = new VerticalLayout();
         layoutColListado.add(listSituacionTittle, gridSituacion);
