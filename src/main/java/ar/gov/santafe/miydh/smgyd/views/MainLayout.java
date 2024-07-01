@@ -11,6 +11,7 @@ import ar.gov.santafe.miydh.smgyd.views.intervenir.IntervenirView;
 import ar.gov.santafe.miydh.smgyd.views.redafectiva.RedAfectivaView;
 import ar.gov.santafe.miydh.smgyd.views.reportes.ReportesView;
 import ar.gov.santafe.miydh.smgyd.views.salud.SaludView;
+import ar.gov.santafe.miydh.smgyd.views.situacion.SituacionView;
 import ar.gov.santafe.miydh.smgyd.views.trabajo.TrabajoView;
 import ar.gov.santafe.miydh.smgyd.views.vivienda.ViviendaView;
 import com.vaadin.flow.component.Component;
@@ -183,7 +184,7 @@ public class MainLayout extends AppLayout {
 
                 new MenuItemInfo("Red Afectiva", LineAwesomeIcon.HAND_HOLDING_HEART_SOLID.create(), RedAfectivaView.class), //
 
-                new MenuItemInfo("Situaciones", LineAwesomeIcon.EXCLAMATION_TRIANGLE_SOLID.create(), IntervenirView.class), //
+                new MenuItemInfo("Situaciones", LineAwesomeIcon.EXCLAMATION_TRIANGLE_SOLID.create(), SituacionView.class), //
 
                 new MenuItemInfo("Administracion", LineAwesomeIcon.TOOLS_SOLID.create(), AdministracionView.class), //
 

@@ -6,8 +6,10 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-
+import ar.gov.santafe.miydh.smgyd.data.Equipo;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
+import ar.gov.santafe.miydh.smgyd.data.IntegranteEquipo;
+import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
 import ar.gov.santafe.miydh.smgyd.data.Situacion;
 import ar.gov.santafe.miydh.smgyd.data.SituacionRepository;
 
@@ -19,8 +21,8 @@ public class SituacionService {
     @Autowired
     private SituacionRepository sr;
     
-    public boolean crearSituacion(Ficha aFicha,LocalDate aFechaContacto, String aReferencia, String aDescripcionSituacion, String aObservaciones ){
-        Situacion aGuardar= new Situacion(aFicha,aReferencia,aFechaContacto,aDescripcionSituacion,aObservaciones);
+    public boolean crearSituacion(Ficha aFicha,LocalDate aFechaContacto, String aReferencia, String aDescripcionSituacion, String aObservaciones, Equipo aEquipo,IntegranteEquipo aIntegranteEquipo, Nomencladora aTipoContactoNomencladora, Nomencladora aMotivoContactoNomencladora ){
+        Situacion aGuardar= new Situacion(aFicha,aReferencia,aFechaContacto,aDescripcionSituacion,aObservaciones,aEquipo,aIntegranteEquipo,aTipoContactoNomencladora,aMotivoContactoNomencladora);
         Situacion guardada=sr.save(aGuardar);
         if(guardada.getSituacionId()>0){
             return true;

@@ -60,16 +60,24 @@ public class Situacion {
     @JoinColumn(name = "tipo_contacto_nomencladora")
     private Nomencladora tipoContactoNomencladora;
 
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "motivo_contacto_nomencladora")
+    private Nomencladora motivoContactoNomencladora;
+
     public Situacion(){
 
     }
 
-    public Situacion(Ficha aFicha, String aReferencia, LocalDate aFechaContacto, String aDescripcionSituacion, String aObservaciones) {
+    public Situacion(Ficha aFicha, String aReferencia, LocalDate aFechaContacto, String aDescripcionSituacion, String aObservaciones, Equipo aEquipo,IntegranteEquipo aIntegranteEquipo, Nomencladora aTipoContactoNomencladora, Nomencladora aMotivoContactoNomencladora) {
         this.ficha=aFicha;
         this.fechaContacto=aFechaContacto;
         this.referencia=aReferencia;
         this.descripcionSituacion=aDescripcionSituacion;
         this.observaciones=aObservaciones;
+        this.equipo=aEquipo;
+        this.integranteEquipo=aIntegranteEquipo;
+        this.tipoContactoNomencladora=aTipoContactoNomencladora;
+        this.motivoContactoNomencladora=aMotivoContactoNomencladora;
         this.fechaAlta=LocalDate.now();
 
     }
@@ -155,4 +163,11 @@ public class Situacion {
         this.tipoContactoNomencladora = tipoContactoNomencladora;
     }
    
+    public Nomencladora getMotivoContactoNomencladora() {
+        return motivoContactoNomencladora;
+    }
+
+    public void setMotivoContactoNomencladora(final Nomencladora motivoContactoNomencladora) {
+        this.motivoContactoNomencladora = motivoContactoNomencladora;
+    }
 }

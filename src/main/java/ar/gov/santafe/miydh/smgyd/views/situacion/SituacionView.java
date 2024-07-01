@@ -75,7 +75,7 @@ public class SituacionView extends Composite<VerticalLayout> {
     DatePicker fechaContactoDatePicker;
     TextArea descripcionSituacionTextArea; // descripcion situacion
     TextField referenciaTextField; // referencia
-    TextArea observacionesTextArea; // observaciones
+    TextField observacionesTextArea; // observaciones
 
     Button nuevaSituacion, cancelarNuevaSituacion;
     H5 situacionTittle;
@@ -156,6 +156,19 @@ public class SituacionView extends Composite<VerticalLayout> {
     }
 
     private void poblarCamposSituacion() {
+        
+        referenciaTextField.setValue(situacionView.getReferencia());
+        //fechaContactoDatePicker.setValue(situacionView.getFechaContacto());
+        //comboTipoContacto.setValue(situacionView.getTipoContactoNomencladora());
+        //comboEquipo.setValue(situacionView.getEquipo());
+        //comboIntegEquipo.setValue(situacionView.getIntegranteEquipo());
+        //comboMotivo.setValue(situacionView.getMotivoContactoNomencladora());
+        //observacionesTextArea.setValue(situacionView.getObservaciones()!= null ? situacionView.getObservaciones(): "");
+        
+
+       // descripcionSituacionTextArea.setValue(situacionView.getDescripcionSituacion());
+
+        //observacionesTextArea.setValue(situacionView.getObservaciones());
         // fechaContactoDatePicker.setValue(situacionView.getFechaContacto());
         // referenciaTextField.setValue(situacionView.getReferencia());
         // descripcionSituacionTextArea.setValue(situacionView.getDescripcionSituacion());
@@ -176,7 +189,8 @@ public class SituacionView extends Composite<VerticalLayout> {
         situacionTittle = new H5("Seleccione una situación o cree una nueva");
         intervencionButton=new Button("Intervenciones");
         derivacionButton=new Button("Derivaciones");
-        
+
+
         intervencionDerivacHorizontalLayout=new HorizontalLayout(intervencionButton,derivacionButton);
         intervencionDerivacHorizontalLayout.setVisible(false);
         
@@ -223,7 +237,8 @@ public class SituacionView extends Composite<VerticalLayout> {
         descripcionSituacionTextArea.setVisible(false);
         observacionesTextArea.setVisible(false);
         buttonPrimary.setVisible(false);
-
+        descripcionSituacionTextArea.setValue("");
+        observacionesTextArea.setValue("");
         layoutRow1.addClassName(Gap.MEDIUM);
         layoutRow1.setWidth("95%");
         layoutRow1.getStyle().set("flex-grow", "1");
@@ -321,6 +336,7 @@ public class SituacionView extends Composite<VerticalLayout> {
                 comboIntegEquipo.setVisible(true);
                 comboMotivo.setVisible(true);
                 descripcionSituacionTextArea.setVisible(true);
+                descripcionSituacionTextArea.setValue("");
                 observacionesTextArea.setVisible(true);
                 buttonPrimary.setVisible(true);
                 layoutRow7.setVisible(true);
@@ -331,6 +347,7 @@ public class SituacionView extends Composite<VerticalLayout> {
             HorizontalLayout buttonLayout = new HorizontalLayout(selectButton);
             return buttonLayout;
         }).setWidth("15%");
+
         nuevaSituacion.addClickListener(e -> {
             nuevaSituacion.setVisible(false);
             actualizarButton.setVisible(false);
@@ -379,9 +396,18 @@ public class SituacionView extends Composite<VerticalLayout> {
             Ficha aFicha = fichaService.obtenerPorId(fichaId);
             // aqui agregar lógica de control de campos vacios
             situacionService.crearSituacion(aFicha, fechaContactoDatePicker.getValue(), referenciaTextField.getValue(),
-                    descripcionSituacionTextArea.getValue(), observacionesTextArea.getValue());
+                    descripcionSituacionTextArea.getValue(), observacionesTextArea.getValue(),comboEquipo.getValue(), comboIntegEquipo.getValue(), comboTipoContacto.getValue(),comboMotivo.getEmptyValue());
             actualizarListaSituaciones();
         });
+
+        /*intervencionButton.addClickListener(e -> {
+            Ficha aFicha = fichaService.obtenerPorId(fichaId);
+            // aqui agregar lógica de control de campos vacios
+            situacionService.crearSituacion(aFicha, fechaContactoDatePicker.getValue(), referenciaTextField.getValue(),
+                    descripcionSituacionTextArea.getValue(), observacionesTextArea.getValue());
+            actualizarListaSituaciones();
+            
+        });*/
 
         layoutColListado = new VerticalLayout();
         layoutColListado.add(listSituacionTittle, gridSituacion);
