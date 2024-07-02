@@ -14,6 +14,7 @@ import ar.gov.santafe.miydh.smgyd.views.salud.SaludView;
 import ar.gov.santafe.miydh.smgyd.views.situacion.SituacionView;
 import ar.gov.santafe.miydh.smgyd.views.trabajo.TrabajoView;
 import ar.gov.santafe.miydh.smgyd.views.vivienda.ViviendaView;
+import ar.gov.santafe.miydh.smgyd.views.derivar.DerivacionView;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.avatar.Avatar;
@@ -189,6 +190,8 @@ public class MainLayout extends AppLayout {
                 new MenuItemInfo("Administracion", LineAwesomeIcon.TOOLS_SOLID.create(), AdministracionView.class), //
 
                 new MenuItemInfo("Reportes", LineAwesomeIcon.FILE_PDF_SOLID.create(), ReportesView.class), //
+                
+                new MenuItemInfo("Prueba DERIVACION", LineAwesomeIcon.FILE_PDF_SOLID.create(), DerivacionView.class), //
 
         };
     }
