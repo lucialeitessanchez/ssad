@@ -80,7 +80,7 @@ public class SituacionView extends Composite<VerticalLayout> {
     Button nuevaSituacion, cancelarNuevaSituacion;
     H5 situacionTittle;
     HorizontalLayout intervencionDerivacHorizontalLayout;
-    Button intervencionButton, derivacionButton;
+    Button intervencionButton,verMasIntervencionesButton;
     Button crearButton, actualizarButton;
 
     // componentes listSituacion
@@ -187,11 +187,11 @@ public class SituacionView extends Composite<VerticalLayout> {
         actualizarButton.setVisible(false);
         crearButton.setVisible(false);
         situacionTittle = new H5("Seleccione una situación o cree una nueva");
-        intervencionButton=new Button("Intervenciones");
-        derivacionButton=new Button("Derivaciones");
+        intervencionButton=new Button("Ingresar Nueva Intervención");
+        verMasIntervencionesButton=new Button("Ver intervenciones anteriores");
 
 
-        intervencionDerivacHorizontalLayout=new HorizontalLayout(intervencionButton,derivacionButton);
+        intervencionDerivacHorizontalLayout=new HorizontalLayout(intervencionButton,verMasIntervencionesButton);
         intervencionDerivacHorizontalLayout.setVisible(false);
         
         HorizontalLayout layoutRow1 = new HorizontalLayout();
@@ -226,7 +226,7 @@ public class SituacionView extends Composite<VerticalLayout> {
         TextField observacionesTextArea = new TextField("Observaciones");
         Button buttonPrimary = new Button("Actualizar Datos");
 
-        intervencionDerivacHorizontalLayout = new HorizontalLayout(intervencionButton, derivacionButton);
+        intervencionDerivacHorizontalLayout = new HorizontalLayout(intervencionButton,verMasIntervencionesButton);
         intervencionDerivacHorizontalLayout.setVisible(false);
         referenciaTextField.setVisible(false);
         fechaContactoDatePicker.setVisible(false);
@@ -401,6 +401,14 @@ public class SituacionView extends Composite<VerticalLayout> {
         });
 
         intervencionButton.addClickListener(e -> {
+            // Construye la URL de la página de intervención
+            String urlIntervencion = "/intervenir"; // a la view
+        
+            // Abre la URL en una nueva pestaña
+            UI.getCurrent().getPage().open(urlIntervencion, "_blank");
+        });
+
+        verMasIntervencionesButton.addClickListener(e -> {
             // Construye la URL de la página de intervención
             String urlIntervencion = "/intervenir"; // a la view
         
