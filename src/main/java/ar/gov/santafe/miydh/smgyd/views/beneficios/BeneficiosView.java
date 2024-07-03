@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.UI;
@@ -188,7 +189,9 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         grid.addColumn(beneficio -> beneficio.getTipoBeneficioNomencladora().getDescripcion())
                 .setHeader("Tipo Beneficio");
         grid.addColumn(Beneficio::getBeneficioSino).setHeader("Estado");
-        grid.addColumn(Beneficio::getFechaInicioCobro).setHeader("Fecha inicio cobro");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        //String fInicioCobro = beneficio -> beneficio.getTipoBeneficioNomencladora().format(formatter);
+        grid.addColumn(beneficio -> beneficio.getFechaInicioCobro().format(formatter)).setHeader("Fecha inicio cobro");
 
         grid.addComponentColumn(item -> {
             HorizontalLayout buttonsLayout = new HorizontalLayout();
@@ -486,8 +489,9 @@ public class BeneficiosView extends Composite<VerticalLayout> {
 
         DatePicker fechaInicioCobroPicker = new DatePicker("Fecha Inicio Cobro");
         fechaInicioCobroPicker.setValue(
-                aBeneficio.getFechaInicioCobro() != null ? aBeneficio.getFechaInicioCobro() : LocalDate.now());
+            aBeneficio.getFechaInicioCobro() != null ? aBeneficio.getFechaInicioCobro() : LocalDate.now());
 
+        
         TextField observaciones = new TextField("Observaciones");
         observaciones.setValue(aBeneficio.getObservaciones() != null ? aBeneficio.getObservaciones() : "");
 

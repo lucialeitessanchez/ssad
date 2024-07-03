@@ -140,7 +140,7 @@ public class DerivacionView extends Composite<VerticalLayout> {
         layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
         h5.setWidth("max-content");
         TextField field = new TextField();
-        // field.setEnabled(false);
+        // field.setEnalayoutColSituacionbled(false);
         field.setReadOnly(true);
         field.setLabel("Ficha número");
         field.setValue(Integer.toString(fichaId));
