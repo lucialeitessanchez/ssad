@@ -48,11 +48,11 @@ public class Situacion {
     @JoinColumn(name = "ficha_id")
     private Ficha ficha;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "equipo_id")
     private Equipo equipo;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "integrante_equipo_id")
     private IntegranteEquipo integranteEquipo;
 

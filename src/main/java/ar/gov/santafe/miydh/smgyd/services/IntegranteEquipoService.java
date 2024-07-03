@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import ar.gov.santafe.miydh.smgyd.data.Equipo;
 import ar.gov.santafe.miydh.smgyd.data.IntegranteEquipo;
 import ar.gov.santafe.miydh.smgyd.data.IntegranteEquipoRepository;
 
@@ -25,6 +26,10 @@ public class IntegranteEquipoService {
 
     public List<IntegranteEquipo> traerTodos() {
         return IEr.findAll();
+    }
+
+    public List<IntegranteEquipo> traerPorEquipo(Equipo anEquipo){
+        return IEr.findByEquipoEquipo(anEquipo);
     }
 
     
