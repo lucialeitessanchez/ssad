@@ -430,7 +430,7 @@ public class SituacionView extends Composite<VerticalLayout> {
             Ficha aFicha = fichaService.obtenerPorId(fichaId);
             // aqui agregar lógica de control de campos vacios
             situacionService.crearSituacion(aFicha, fechaContactoDatePicker.getValue(), referenciaTextField.getValue(),
-                    descripcionSituacionTextArea.getValue(), observacionesTextArea.getValue(),comboEquipo.getValue(), comboIntegEquipo.getValue(), comboTipoContacto.getValue(),comboMotivo.getEmptyValue());
+                    descripcionSituacionTextArea.getValue(), observacionesTextArea.getValue(),comboEquipo.getValue(), comboIntegEquipo.getValue(), comboTipoContacto.getValue(),comboMotivo.getValue());
             actualizarListaSituaciones();
         });
 
