@@ -16,6 +16,7 @@ import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
 import jakarta.annotation.security.RolesAllowed;
 
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -116,13 +117,16 @@ public class IntervenirView extends Composite<VerticalLayout> implements BeforeE
         }
         // componentes ficha numero
         HorizontalLayout layoutRow = new HorizontalLayout();
-        layoutRow.setAlignItems(FlexComponent.Alignment.CENTER);
-            
+        layoutRow.setWidth("100%");
+        HorizontalLayout layoutRowReferencia = new HorizontalLayout();
+        layoutRowReferencia.setWidth("60%");
+        
         H5 h5referencia = new H5();
         H5 h5 = new H5();
         h5referencia.setText("ACA QUIERO QUE SALGA LA REFERENCIA DE LA SITUACION");
-     
-        
+        layoutRowReferencia.setAlignSelf(FlexComponent.Alignment.START, h5referencia);
+        layoutRowReferencia.setJustifyContentMode(JustifyContentMode.START);
+
         h5.setText("Ficha número:");
         layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
         h5.setWidth("max-content");
@@ -142,7 +146,8 @@ public class IntervenirView extends Composite<VerticalLayout> implements BeforeE
         field.getStyle().setBackgroundColor("#d2b4de"); // layoutColListado.setWidth("75%");
         field.getStyle().setFontSize("18px");
 
-        layoutRow.add(h5referencia,h5);
+        layoutRowReferencia.add(h5referencia);
+        layoutRow.add(h5referencia, h5);
         layoutRow.add(field);
 
         getContent().add(layoutRow);
@@ -165,14 +170,17 @@ public class IntervenirView extends Composite<VerticalLayout> implements BeforeE
 
         intervencionesGrid = new Grid<Intervencion>(Intervencion.class);
         intervencionesGrid.removeAllColumns();
-        intervencionesGrid.addColumn(Intervencion::getFechaIntervencion).setHeader("Fecha intervencion")
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        intervencionesGrid.addColumn(intervencion->intervencion.getFechaIntervencion().format(formatter)).setHeader("Fecha intervencion")
                 .setWidth("30%");
         intervencionesGrid.addColumn(Intervencion::getAccionesASeguir).setHeader("Acciones a seguir").setWidth("80%");
-      /*  intervencionesGrid.addComponentColumn(item -> {
-            Button selectButton = new Button("");
-            selectButton.setIcon(VaadinIcon.SEARCH_PLUS.create());
-
-        });*/
+        /*
+         * intervencionesGrid.addComponentColumn(item -> {
+         * Button selectButton = new Button("");
+         * selectButton.setIcon(VaadinIcon.SEARCH_PLUS.create());
+         * 
+         * });
+         */
         intervencionesGrid.setWidth("700px");
         intervencionesGrid.setHeight("300px");
 

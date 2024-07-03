@@ -190,8 +190,6 @@ public class MainLayout extends AppLayout {
                 new MenuItemInfo("Administracion", LineAwesomeIcon.TOOLS_SOLID.create(), AdministracionView.class), //
 
                 new MenuItemInfo("Reportes", LineAwesomeIcon.FILE_PDF_SOLID.create(), ReportesView.class), //
-                
-                new MenuItemInfo("Prueba DERIVACION", LineAwesomeIcon.FILE_PDF_SOLID.create(), DerivacionView.class), //
 
         };
     }
