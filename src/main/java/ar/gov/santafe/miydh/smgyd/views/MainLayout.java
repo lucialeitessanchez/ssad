@@ -23,7 +23,6 @@ import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Header;
-import com.vaadin.flow.component.html.ListItem;
 import com.vaadin.flow.component.html.Nav;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.html.UnorderedList;
@@ -41,11 +40,11 @@ import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
 import com.vaadin.flow.theme.lumo.LumoUtility.Height;
 import com.vaadin.flow.theme.lumo.LumoUtility.ListStyleType;
 import com.vaadin.flow.theme.lumo.LumoUtility.Margin;
-import com.vaadin.flow.theme.lumo.LumoUtility.Overflow;
 import com.vaadin.flow.theme.lumo.LumoUtility.Padding;
 import com.vaadin.flow.theme.lumo.LumoUtility.TextColor;
 import com.vaadin.flow.theme.lumo.LumoUtility.Whitespace;
 import com.vaadin.flow.theme.lumo.LumoUtility.Width;
+import com.vaadin.flow.theme.lumo.LumoUtility.Overflow;
 import java.util.Optional;
 
 import org.vaadin.lineawesome.LineAwesomeIcon;
@@ -53,43 +52,39 @@ import org.vaadin.lineawesome.LineAwesomeIcon;
 /**
  * The main view is a top-level placeholder for other views.
  */
-
 public class MainLayout extends AppLayout {
 
     /**
-     * A simple navigation item component, based on ListItem element.
+     * A simple navigation item component, based on RouterLink element.
      */
-    public static class MenuItemInfo extends ListItem {
+    public static class MenuItemInfo extends RouterLink {
 
         private final Class<? extends Component> view;
 
         public MenuItemInfo(String menuTitle, Component icon, Class<? extends Component> view) {
             this.view = view;
-            RouterLink link = new RouterLink();
+            setRoute(view);
             // Use Lumo classnames for various styling
-            link.addClassNames(Display.FLEX, Gap.XSMALL, Height.MEDIUM, AlignItems.CENTER, Padding.Horizontal.SMALL,
+            addClassNames(Display.FLEX, Gap.XSMALL, Height.MEDIUM, AlignItems.CENTER, Padding.Horizontal.SMALL,
                     TextColor.BODY);
-            link.setRoute(view);
 
             Span text = new Span(menuTitle);
             // Use Lumo classnames for various styling
             text.addClassNames(FontWeight.MEDIUM, FontSize.MEDIUM, Whitespace.NOWRAP);
 
             if (icon != null) {
-                link.add(icon);
+                add(icon);
             }
-            link.add(text);
-            add(link);
+            add(text);
         }
 
-        public Class<?> getView() {
+        public Class<? extends Component> getView() {
             return view;
         }
-
     }
 
-    private AuthenticatedUser authenticatedUser;
-    private AccessAnnotationChecker accessChecker;
+    private final AuthenticatedUser authenticatedUser;
+    private final AccessAnnotationChecker accessChecker;
 
     public MainLayout(AuthenticatedUser authenticatedUser, AccessAnnotationChecker accessChecker) {
         this.authenticatedUser = authenticatedUser;
@@ -130,9 +125,7 @@ public class MainLayout extends AppLayout {
             div.getElement().getStyle().set("align-items", "center");
             div.getElement().getStyle().set("gap", "var(--lumo-space-s)");
             userName.add(div);
-            userName.getSubMenu().addItem("Salir", e -> {
-                authenticatedUser.logout();
-            });
+            userName.getSubMenu().addItem("Salir", e -> authenticatedUser.logout());
 
             layout.add(userMenu);
         } else {
@@ -148,50 +141,42 @@ public class MainLayout extends AppLayout {
         list.addClassNames(Display.FLEX, Gap.SMALL, ListStyleType.NONE, Margin.NONE, Padding.NONE);
         nav.add(list);
 
-        for (MenuItemInfo menuItem : createMenuItems()) {
-            if (accessChecker.hasAccess(menuItem.getView())) {
+        for (Component menuItem : createMenuItems()) {
+            if (menuItem instanceof MenuItemInfo) {
+                MenuItemInfo menuItemInfo = (MenuItemInfo) menuItem;
+                if (accessChecker.hasAccess(menuItemInfo.getView())) {
+                    list.add(menuItemInfo);
+                }
+            } else {
                 list.add(menuItem);
             }
-
         }
 
         header.add(layout, nav);
         return header;
     }
 
-    public AuthenticatedUser getAuthenticatedUser() {
-        return authenticatedUser;
-    }
+    private Component[] createMenuItems() {
+        MenuItemInfo administracion = new MenuItemInfo("Administracion", LineAwesomeIcon.TOOLS_SOLID.create(), AdministracionView.class);
 
-    public void setAuthenticatedUser(AuthenticatedUser authenticatedUser) {
-        this.authenticatedUser = authenticatedUser;
-    }
+        MenuBar administracionMenu = new MenuBar();
+        MenuItem administracionItem = administracionMenu.addItem(administracion);
+        administracionItem.getSubMenu().addItem(new RouterLink("Nomencladora", AdministracionView.class));
+        administracionItem.getSubMenu().addItem(new RouterLink("Equipos", ViviendaView.class));
 
-    private MenuItemInfo[] createMenuItems() {
-        return new MenuItemInfo[]{ //
-                new MenuItemInfo("Fichas", LineAwesomeIcon.FILE_ALT.create(), FichasView.class), //
-
-                new MenuItemInfo("Datos Personales", LineAwesomeIcon.USER.create(), DatosPersonalesView.class), //
-
-                new MenuItemInfo("Salud", LineAwesomeIcon.HEARTBEAT_SOLID.create(), SaludView.class), //
-
-                new MenuItemInfo("Vivienda", LineAwesomeIcon.HOME_SOLID.create(), ViviendaView.class), //
-
-                new MenuItemInfo("Beneficios", LineAwesomeIcon.PIGGY_BANK_SOLID.create(), BeneficiosView.class), //
-
-                new MenuItemInfo("Educación", LineAwesomeIcon.SCHOOL_SOLID.create(), EducaciónView.class), //
-
-                new MenuItemInfo("Trabajo", LineAwesomeIcon.BRUSH_SOLID.create(), TrabajoView.class), //
-
-                new MenuItemInfo("Red Afectiva", LineAwesomeIcon.HAND_HOLDING_HEART_SOLID.create(), RedAfectivaView.class), //
-
-                new MenuItemInfo("Situaciones", LineAwesomeIcon.EXCLAMATION_TRIANGLE_SOLID.create(), SituacionView.class), //
-
-                new MenuItemInfo("Administracion", LineAwesomeIcon.TOOLS_SOLID.create(), AdministracionView.class), //
-
-                new MenuItemInfo("Reportes", LineAwesomeIcon.FILE_PDF_SOLID.create(), ReportesView.class), //
-
+        return new Component[]{
+                new MenuItemInfo("Fichas", LineAwesomeIcon.FILE_ALT.create(), FichasView.class),
+                new MenuItemInfo("Datos Personales", LineAwesomeIcon.USER.create(), DatosPersonalesView.class),
+                new MenuItemInfo("Salud", LineAwesomeIcon.HEARTBEAT_SOLID.create(), SaludView.class),
+                new MenuItemInfo("Vivienda", LineAwesomeIcon.HOME_SOLID.create(), ViviendaView.class),
+                new MenuItemInfo("Beneficios", LineAwesomeIcon.PIGGY_BANK_SOLID.create(), BeneficiosView.class),
+                new MenuItemInfo("Educación", LineAwesomeIcon.SCHOOL_SOLID.create(), EducaciónView.class),
+                new MenuItemInfo("Trabajo", LineAwesomeIcon.BRUSH_SOLID.create(), TrabajoView.class),
+                new MenuItemInfo("Red Afectiva", LineAwesomeIcon.HAND_HOLDING_HEART_SOLID.create(), RedAfectivaView.class),
+                new MenuItemInfo("Situaciones", LineAwesomeIcon.EXCLAMATION_TRIANGLE_SOLID.create(), SituacionView.class),
+                administracionMenu,
+                new MenuItemInfo("Reportes", LineAwesomeIcon.FILE_PDF_SOLID.create(), ReportesView.class),
+                new MenuItemInfo("Derivacion", LineAwesomeIcon.SHARE_SOLID.create(), DerivacionView.class),
         };
     }
-
 }

@@ -2,6 +2,7 @@ package ar.gov.santafe.miydh.smgyd.views.situacion;
 
 import ar.gov.santafe.miydh.smgyd.data.Equipo;
 import ar.gov.santafe.miydh.smgyd.data.IntegranteEquipo;
+import ar.gov.santafe.miydh.smgyd.data.Intervencion;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.data.Localidad;
 import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
@@ -31,6 +32,7 @@ import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.dependency.Uses;
+import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H5;
@@ -45,6 +47,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
+import com.vaadin.flow.component.splitlayout.SplitLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.VaadinSession;
@@ -68,6 +71,7 @@ public class SituacionView extends Composite<VerticalLayout> {
 
     private List<Situacion> situacionesList;
     private List<IntegranteEquipo> listIntegrantes;
+    private List<IntegranteEquipo> listIntegrantesInter;
     private Situacion situacionView;
     private ComboBox<Equipo> comboEquipo;
     private ComboBox<IntegranteEquipo> comboIntegEquipo;
@@ -433,17 +437,13 @@ public class SituacionView extends Composite<VerticalLayout> {
             Ficha aFicha = fichaService.obtenerPorId(fichaId);
             // aqui agregar lógica de control de campos vacios
             situacionService.crearSituacion(aFicha, fechaContactoDatePicker.getValue(), referenciaTextField.getValue(),
-                    descripcionSituacionTextArea.getValue(), observacionesTextArea.getValue(), comboEquipo.getValue(),
-                    comboIntegEquipo.getValue(), comboTipoContacto.getValue(), comboMotivo.getEmptyValue());
+                    descripcionSituacionTextArea.getValue(), observacionesTextArea.getValue(),comboEquipo.getValue(), comboIntegEquipo.getValue(), comboTipoContacto.getValue(),comboMotivo.getValue());
             actualizarListaSituaciones();
         });
 
         intervencionButton.addClickListener(e -> {
             // Construye la URL de la página de intervención
-            String urlIntervencion = "/intervenir"; // a la view
-
-            // Abre la URL en una nueva pestaña
-            UI.getCurrent().getPage().open(urlIntervencion, "_blank");
+            this.ventanaIntervencion();
         });
 
         layoutColListado = new VerticalLayout();
@@ -456,6 +456,113 @@ public class SituacionView extends Composite<VerticalLayout> {
     private void actualizarListaSituaciones() {
         situacionesList = situacionService.obtenerSituacions(fichaId);
         gridSituacion.setItems(situacionesList);
+    }
+
+    private void ventanaIntervencion(){
+        Dialog intervencionesDialog=new Dialog("Situación: "+situacionView.getReferencia()+" - Ficha: "+fichaId);
+        
+        Button salirButton = new Button("Salir");
+        salirButton.addClickListener(e -> {
+            intervencionesDialog.close();
+        });
+        Button derivarButton = new Button("Derivar");
+        Button agregarIntButton = new Button("Agregar intervención");
+        derivarButton.setVisible(false);
+        agregarIntButton.setVisible(false);
+        agregarIntButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        derivarButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+
+        //inicio parte izquierda
+        DatePicker fechaIntervencionDatePicker = new DatePicker("Fecha de intervención");
+        fechaIntervencionDatePicker.setWidth("20VW");
+
+        List<Equipo> listEquipos;
+        listEquipos=equipoService.traerTodos();
+        listIntegrantesInter=new ArrayList<IntegranteEquipo>();
+        listIntegrantesInter=integranteEquipoService.traerPorEquipo(listEquipos.get(0));
+        comboIntegEquipo = new ComboBox<IntegranteEquipo>("Integrante equipo");
+        comboIntegEquipo.setItems(listIntegrantesInter);
+        comboIntegEquipo.setItemLabelGenerator(integranteEquipo -> {
+            Persona persona = integranteEquipo.getPersonaPersona();
+            return persona.getNombre()+", "+persona.getApellido();
+        });        
+        comboEquipo = new ComboBox<Equipo>("Equipo");
+        comboEquipo.setItems(listEquipos);
+        comboEquipo.setItemLabelGenerator(Equipo::getNombreEquipo);
+        comboEquipo.setValue(listEquipos.get(0));
+        comboEquipo.addValueChangeListener(v ->{
+            listIntegrantesInter=integranteEquipoService.traerPorEquipo(v.getValue());
+        });
+        HorizontalLayout rowEquipo=new HorizontalLayout(comboEquipo,comboIntegEquipo);
+
+        TextArea accionaseguirTextArea = new TextArea("Acciones a Seguir");
+        accionaseguirTextArea.setWidth("100%");
+        TextArea observacionesTextArea = new TextArea("Observaciones");
+        observacionesTextArea.setWidth("100%");
+
+        fechaIntervencionDatePicker.setReadOnly(true);
+        comboEquipo.setReadOnly(true);
+        comboIntegEquipo.setReadOnly(true);
+        accionaseguirTextArea.setReadOnly(true);
+        observacionesTextArea.setReadOnly(true);
+
+        VerticalLayout izquierdaVertical=new VerticalLayout(fechaIntervencionDatePicker,rowEquipo,accionaseguirTextArea,observacionesTextArea);
+        //fin parte izquierda
+        //parte derecha
+        H5 tituloGrid = new H5("Otras intervenciones");
+        Grid<Intervencion> intervencionesGrid = new Grid<Intervencion>(Intervencion.class);
+        intervencionesGrid.removeAllColumns();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        intervencionesGrid.addColumn(intervencion->intervencion.getFechaIntervencion().format(formatter)).setHeader("Fecha intervencion")
+                .setWidth("30%");
+        intervencionesGrid.addColumn(Intervencion::getAccionesASeguir).setHeader("Acciones a seguir")
+                .setWidth("80%");
+        intervencionesGrid.addItemClickListener(e ->{//o el select
+            agregarIntButton.setVisible(false);
+            derivarButton.setVisible(true);
+
+            fechaIntervencionDatePicker.setReadOnly(true);
+            comboEquipo.setReadOnly(true);
+            comboIntegEquipo.setReadOnly(true);
+            accionaseguirTextArea.setReadOnly(true);
+            observacionesTextArea.setReadOnly(true);
+            //poblar cada campo con e.get de cada cosa
+        });
+        intervencionesGrid.setWidth("700px");
+        intervencionesGrid.setHeight("300px");
+        VerticalLayout derechaVertical = new VerticalLayout(tituloGrid,intervencionesGrid);
+        //fin parte derecha
+
+        HorizontalLayout cuerpo =new HorizontalLayout(izquierdaVertical,derechaVertical);
+
+
+        Button nuevaIntervencionButton= new Button("Nueva intervención");
+        nuevaIntervencionButton.setIcon(VaadinIcon.PLUS.create());
+        nuevaIntervencionButton.addClickListener(e->{
+
+            fechaIntervencionDatePicker.setReadOnly(false);
+            fechaIntervencionDatePicker.clear();
+            //estos dos se tienen que completar con el usuario loggeado
+            comboEquipo.setReadOnly(false);
+            comboIntegEquipo.setReadOnly(false);
+            comboEquipo.setEnabled(false);
+            comboIntegEquipo.setEnabled(false);
+            //comboEquipo.setValue(el equipo al q pertenece);
+            //comboIntegEquipo.setValue(la persona q esta loggeada);
+
+
+            accionaseguirTextArea.setReadOnly(false);
+            accionaseguirTextArea.clear();
+            observacionesTextArea.setReadOnly(false);
+            observacionesTextArea.clear();
+
+            agregarIntButton.setVisible(true);
+            derivarButton.setVisible(false);
+        });
+        intervencionesDialog.add(nuevaIntervencionButton,cuerpo);
+        intervencionesDialog.getFooter().add(agregarIntButton,derivarButton,salirButton);
+
+        intervencionesDialog.open();
     }
 
 }
