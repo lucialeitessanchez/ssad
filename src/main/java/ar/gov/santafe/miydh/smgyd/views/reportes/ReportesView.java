@@ -9,17 +9,23 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.sound.sampled.Line;
+
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
+import com.lowagie.text.Chapter;
 import com.lowagie.text.Chunk;
 import com.lowagie.text.Document;
 import com.lowagie.text.DocumentException;
 import com.lowagie.text.Font;
 import com.lowagie.text.FontFactory;
+import com.lowagie.text.HeaderFooter;
 import com.lowagie.text.Paragraph;
 import com.lowagie.text.Phrase;
 import com.lowagie.text.pdf.PdfWriter;
+import com.lowagie.text.pdf.draw.DottedLineSeparator;
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -28,6 +34,7 @@ import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.Header;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -40,6 +47,7 @@ import com.vaadin.flow.server.VaadinSession;
 import ar.gov.santafe.miydh.smgyd.data.Beneficio;
 import ar.gov.santafe.miydh.smgyd.data.Educacion;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
+import ar.gov.santafe.miydh.smgyd.data.Persona;
 import ar.gov.santafe.miydh.smgyd.services.BeneficioService;
 import ar.gov.santafe.miydh.smgyd.services.EducacionService;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
@@ -71,7 +79,8 @@ public class ReportesView extends Composite<VerticalLayout> {
     private String selectedOption;
     private List<Beneficio> listaBeneficios;
 
-    public ReportesView(FichaService fichaService,SaludService saludService,ViviendaService viviendaService,BeneficioService beneficioService,EducacionService educacionService,TrabajoService trabajoService) {
+    public ReportesView(FichaService fichaService, SaludService saludService, ViviendaService viviendaService,
+            BeneficioService beneficioService, EducacionService educacionService, TrabajoService trabajoService) {
         this.fichaService = fichaService;
         this.saludService = saludService;
         this.viviendaService = viviendaService;
@@ -94,7 +103,8 @@ public class ReportesView extends Composite<VerticalLayout> {
             // Lista de fichas con checkboxes
             for (Ficha ficha : fichasObtenidas) {
                 Integer fichaId = ficha.getFichaId();
-                String nombreApellido = ficha.getPersonaPersona().getNombre() + " " + ficha.getPersonaPersona().getApellido();
+                String nombreApellido = ficha.getPersonaPersona().getNombre() + " "
+                        + ficha.getPersonaPersona().getApellido();
                 String cuil = ficha.getPersonaPersona().getCuil();
 
                 Checkbox checkbox = new Checkbox("Ficha nro " + fichaId);
@@ -126,7 +136,7 @@ public class ReportesView extends Composite<VerticalLayout> {
             Notification.show("Por favor, seleccione una opción antes de exportar.");
             return;
         }
-    
+
         List<Long> selectedFichaIds = new ArrayList<>();
         Map<Long, Ficha> selectedFichas = new HashMap<>();
         for (Checkbox checkbox : checkboxList) {
@@ -137,40 +147,57 @@ public class ReportesView extends Composite<VerticalLayout> {
                 selectedFichas.put(fichaId, fichaService.obtenerPorId(fichaId.intValue()));
             }
         }
-    
-         // Generar PDF
-         ByteArrayOutputStream baos = new ByteArrayOutputStream();
-         try {
-             Document document = new Document();
-             PdfWriter.getInstance(document, baos);
-             document.open();
-              Font boldFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14); //conf de texto en negrita
-              Font boldiFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11); //conf de texto en negrita mas chica subt
 
-    
+        // Generar PDF
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        try {
+            Document document = new Document();
+            PdfWriter.getInstance(document, baos);
+            document.open();
+            Font boldFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14); // conf de texto en negrita
+            Font boldiFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11); // conf de texto en negrita mas chica
+            Font italicFont = FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE, 10);
+
+            DateTimeFormatter formatter1 = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            String creacionPdf = LocalDateTime.now().format(formatter1); // subt
+
+            HeaderFooter header = new HeaderFooter(
+                    new Phrase("Secretaria de Mujeres, Género y Diversidad - Reporte creado el " + creacionPdf,
+                            italicFont),
+                    false);
+            HeaderFooter footer = new HeaderFooter(new Phrase("This is page "), new Phrase("."));
+            // document.add(header);
+            header.setBorderWidthTop(5);
+            Paragraph headerParagraph = header.paragraph();
+            // headerParagraph.setSpacingBefore(10);
+            document.add(headerParagraph);
+            document.add(new Paragraph("____________________________________________________________________________"));
+
             switch (selectedOption) {
+
                 case "Datos personales":
                     for (Long fichaId : selectedFichaIds) {
                         Ficha ficha = selectedFichas.get(fichaId);
-                        document.add(new Paragraph("\n"));        
-                        document.add(new Paragraph("Datos personales - Ficha n° "+fichaId,boldFont));
-                        document.add(new Paragraph("\n"));  // Salto de línea
-                        
+
+                        document.add(new Paragraph("\n"));
+                        document.add(new Paragraph("Datos personales - Ficha n° " + fichaId, boldFont));
+                        document.add(new Paragraph("\n")); // Salto de línea
+
                         if (ficha.getPersonaPersona().getApellido() != null) {
-                            
+
                             String nombre = ficha.getPersonaPersona().getNombre();
                             String apellido = ficha.getPersonaPersona().getApellido();
                             String cuil = ficha.getPersonaPersona().getCuil();
                             String details = String.format("Ficha nro %d", fichaId);
                             if (nombre != null && !nombre.trim().isEmpty()) {
-                               // details += ", Nombre: " + nombre;
+                                // details += ", Nombre: " + nombre;
                                 Phrase phrase = new Phrase();
                                 phrase.add(new Chunk("Nombre: ", boldiFont));
                                 phrase.add(new Chunk(nombre));
                                 document.add(phrase);
                             }
                             if (apellido != null && !apellido.trim().isEmpty()) {
-                           //     details += ", Apellido: " + apellido;
+                                // details += ", Apellido: " + apellido;
                                 Phrase phrase = new Phrase();
                                 phrase.add(new Chunk(" Apellido: ", boldiFont));
                                 phrase.add(new Chunk(apellido));
@@ -178,7 +205,7 @@ public class ReportesView extends Composite<VerticalLayout> {
                             }
 
                             if (ficha.getPersonaPersona().getFNac() != null) {
-                                //details += ", Fecha de nacimiento: " + ficha.getPersonaPersona().getFNac();
+                                // details += ", Fecha de nacimiento: " + ficha.getPersonaPersona().getFNac();
                                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
                                 String fechaNac = ficha.getPersonaPersona().getFNac().format(formatter);
                                 Phrase phrase = new Phrase();
@@ -188,450 +215,517 @@ public class ReportesView extends Composite<VerticalLayout> {
                             }
 
                             if (cuil != null && !cuil.trim().isEmpty()) {
-                               // details += ", CUIL: " + cuil;
+                                // details += ", CUIL: " + cuil;
                                 Phrase phrase = new Phrase();
                                 phrase.add(new Chunk(" CUIL: ", boldiFont));
                                 phrase.add(new Chunk(cuil));
                                 document.add(phrase);
-                                document.add(new Paragraph("\n"));  // Salto de línea
+                                document.add(new Paragraph("\n")); // Salto de línea
                             }
-                            
-                            if(ficha.getPersonaPersona().getMail() != null){
-                                //details += ", Correo electronico: " + ficha.getPersonaPersona().getMail();
+
+                            if (ficha.getPersonaPersona().getMail() != null) {
+                                // details += ", Correo electronico: " + ficha.getPersonaPersona().getMail();
                                 Phrase phrase = new Phrase();
                                 phrase.add(new Chunk(" Correo electronico: ", boldiFont));
                                 phrase.add(new Chunk(ficha.getPersonaPersona().getMail()));
                                 document.add(phrase);
-                            } 
-                            if(ficha.getPersonaPersona().getGeneroNomencladora().getDescripcion() != null){
-                        
+                            }
+                            if (ficha.getPersonaPersona().getGeneroNomencladora().getDescripcion() != null) {
+
                                 Phrase phrase = new Phrase();
                                 phrase.add(new Chunk(" Genero : ", boldiFont));
-                                phrase.add(new Chunk(ficha.getPersonaPersona().getGeneroNomencladora().getDescripcion()));
+                                phrase.add(
+                                        new Chunk(ficha.getPersonaPersona().getGeneroNomencladora().getDescripcion()));
                                 document.add(phrase);
-                            } 
-                            if(ficha.getPersonaPersona().getOrientacionSexualNomencladora().getDescripcion() != null){
-                                
+                            }
+                            if (ficha.getPersonaPersona().getOrientacionSexualNomencladora().getDescripcion() != null) {
+
                                 Phrase phrase = new Phrase();
                                 phrase.add(new Chunk(" Orientación sexual : ", boldiFont));
-                                phrase.add(new Chunk(ficha.getPersonaPersona().getOrientacionSexualNomencladora().getDescripcion()));
+                                phrase.add(new Chunk(
+                                        ficha.getPersonaPersona().getOrientacionSexualNomencladora().getDescripcion()));
                                 document.add(phrase);
-                            } 
-                            if(ficha.getPersonaPersona().getCambioRegistral() != null){
-                                //se fija si existe y como es un booleano verifica si es verdadero o falso
+                            }
+                            if (ficha.getPersonaPersona().getCambioRegistral() != null) {
+                                // se fija si existe y como es un booleano verifica si es verdadero o falso
                                 Phrase phrase = new Phrase();
-                                if(ficha.getPersonaPersona().getCambioRegistral()){
+                                if (ficha.getPersonaPersona().getCambioRegistral()) {
                                     phrase.add(new Chunk(" - Tiene cambio registral "));
-                                }
-                                else{
+                                } else {
                                     phrase.add(new Chunk(" - No tiene cambio registral "));
                                 }
                                 document.add(phrase);
-                                document.add(new Paragraph("\n"));  // Salto de línea
-                            } 
-                            if(ficha.getPersonaPersona().getEstadoCivil() != null){
+                                document.add(new Paragraph("\n")); // Salto de línea
+                            }
+                            if (ficha.getPersonaPersona().getEstadoCivil() != null) {
                                 Phrase phrase = new Phrase();
                                 phrase.add(new Chunk(" Estado civil : ", boldiFont));
                                 phrase.add(new Chunk(ficha.getPersonaPersona().getEstadoCivil()));
                                 document.add(phrase);
                             }
-                            if(ficha.getPersonaPersona().getLocalidadDni() != null){
+                            if (ficha.getPersonaPersona().getLocalidadDni() != null) {
                                 Phrase phrase = new Phrase();
                                 phrase.add(new Chunk(" Localidad documento : ", boldiFont));
                                 phrase.add(new Chunk(ficha.getPersonaPersona().getLocalidadDni()));
                                 document.add(phrase);
                             }
-                            if(ficha.getPersonaPersona().getCalleLegal() != null){
+                            if (ficha.getPersonaPersona().getCalleLegal() != null) {
                                 Phrase phrase = new Phrase();
                                 phrase.add(new Chunk(" Domicilio documento: ", boldiFont));
-                                phrase.add(new Chunk(ficha.getPersonaPersona().getCalleLegal())); //esta es la del documento ?
-                                if(ficha.getPersonaPersona().getNroLegal() != null) { //si tiene altura lo pone al lado de la calle
-                                    phrase.add(new Chunk(" "+ficha.getPersonaPersona().getNroLegal())); //esta es la del documento ?
-                                }    
-                                if(ficha.getPersonaPersona().getDeptoInternoLegal() != null){
-                                    phrase.add(new Chunk(" depto:  "+ficha.getPersonaPersona().getDeptoInternoLegal()));
+                                phrase.add(new Chunk(ficha.getPersonaPersona().getCalleLegal())); // esta es la del
+                                                                                                  // documento ?
+                                if (ficha.getPersonaPersona().getNroLegal() != null) { // si tiene altura lo pone al
+                                                                                       // lado de la calle
+                                    phrase.add(new Chunk(" " + ficha.getPersonaPersona().getNroLegal())); // esta es la
+                                                                                                          // del
+                                                                                                          // documento ?
+                                }
+                                if (ficha.getPersonaPersona().getDeptoInternoLegal() != null) {
+                                    phrase.add(
+                                            new Chunk(" depto:  " + ficha.getPersonaPersona().getDeptoInternoLegal()));
                                 }
                                 document.add(phrase);
-                                document.add(new Paragraph("\n"));  // Salto de línea
+                                document.add(new Paragraph("\n")); // Salto de línea
                             }
 
-                            //domicilio REAL
-                            if(ficha.getPersonaPersona().getLocalidadReal() != null){
+                            // domicilio REAL
+                            if (ficha.getPersonaPersona().getLocalidadReal() != null) {
                                 Phrase phrase = new Phrase();
                                 phrase.add(new Chunk(" Localidad real : ", boldiFont));
                                 phrase.add(new Chunk((ficha.getPersonaPersona()).getLocalidadReal().getLocalidad()));
                                 document.add(phrase);
                             }
-                            if(ficha.getPersonaPersona().getCalleResidencia() != null){
+                            if (ficha.getPersonaPersona().getCalleResidencia() != null) {
                                 Phrase phrase = new Phrase();
                                 phrase.add(new Chunk(" Domicilio real: ", boldiFont));
-                                phrase.add(new Chunk(ficha.getPersonaPersona().getCalleResidencia())); //esta es la del documento ?
-                                if(ficha.getPersonaPersona().getNroResidencia() != null) { //si tiene altura lo pone al lado de la calle
-                                    phrase.add(new Chunk(" "+ficha.getPersonaPersona().getNroResidencia())); //esta es la del documento ?
-                                }    
-                                if(ficha.getPersonaPersona().getDeptoInternoReal() != null){
-                                    phrase.add(new Chunk(" departamento:  "+ficha.getPersonaPersona().getDeptoInternoReal()));
+                                phrase.add(new Chunk(ficha.getPersonaPersona().getCalleResidencia())); // esta es la del
+                                                                                                       // documento ?
+                                if (ficha.getPersonaPersona().getNroResidencia() != null) { // si tiene altura lo pone
+                                                                                            // al lado de la calle
+                                    phrase.add(new Chunk(" " + ficha.getPersonaPersona().getNroResidencia())); // esta
+                                                                                                               // es la
+                                                                                                               // del
+                                                                                                               // documento
+                                                                                                               // ?
+                                }
+                                if (ficha.getPersonaPersona().getDeptoInternoReal() != null) {
+                                    phrase.add(new Chunk(
+                                            " departamento:  " + ficha.getPersonaPersona().getDeptoInternoReal()));
                                 }
                                 document.add(phrase);
-                                document.add(new Paragraph("\n"));  // Salto de línea
+                                document.add(new Paragraph("\n")); // Salto de línea
                             }
-                            //Telefonos
+                            // Telefonos
 
-                            if(ficha.getPersonaPersona().getCodArea() != null) {
+                            if (ficha.getPersonaPersona().getCodArea() != null) {
                                 Phrase phrase = new Phrase();
                                 phrase.add(new Chunk("Teléfono: ", boldiFont));
                                 phrase.add(new Chunk(ficha.getPersonaPersona().getCodArea()));
                                 phrase.add(new Chunk(" - ", boldiFont));
                                 phrase.add(new Chunk(ficha.getPersonaPersona().getTelefono()));
                             }
-                            if(ficha.getPersonaPersona().getCodAreaOtro() != null){
+                            if (ficha.getPersonaPersona().getCodAreaOtro() != null) {
                                 Phrase phrase = new Phrase();
                                 phrase.add(new Chunk("Teléfono otro: ", boldiFont));
                                 phrase.add(new Chunk(ficha.getPersonaPersona().getCodAreaOtro()));
                                 phrase.add(new Chunk(" - ", boldiFont));
                                 phrase.add(new Chunk(ficha.getPersonaPersona().getTelefonoOtro()));
                             }
+                        } else {
+                            document.add(new Paragraph("Sin Información sobre datos personales"));
                         }
-                    else{
-                        document.add(new Paragraph("Sin Información sobre datos personales"));
                     }
-                }
                     break;
 
                 case "Salud":
-                for (Long fichaId : selectedFichaIds) {
-                    Ficha ficha = selectedFichas.get(fichaId);
-                    document.add(new Paragraph("\n"));        
-                    document.add(new Paragraph("Datos de Salud de "+fichaId,boldFont));
-                    document.add(new Paragraph("\n"));  // Salto de línea
-                    
-                    if((saludService.obtenerPorFicha(ficha.getFichaId())).getEfectorObrasocial() != null ){
-                    Boolean tieneObs = saludService.obtenerPorFicha(ficha.getFichaId()).getEfectorObrasocial();
-                        if(tieneObs){
-                            Phrase phrase = new Phrase();
-                            phrase.add(new Chunk(" Obra Social: ", boldiFont));
-                            String tiene="Si";
-                            phrase.add(new Chunk(tiene));
-                            document.add(phrase);
-                            
+                    for (Long fichaId : selectedFichaIds) {
+                        Ficha ficha = selectedFichas.get(fichaId);
+
+                        document.add(new Paragraph("\n"));
+                        document.add(new Paragraph("Datos de Salud - Ficha n° " + fichaId, boldFont));
+                        document.add(new Paragraph("\n")); // Salto de línea
+
+                        if (ficha.getPersonaPersona().getApellido() != null) {
+                            String apellido = ficha.getPersonaPersona().getApellido();
+                            String nombre = ficha.getPersonaPersona().getNombre();
+                            String cuil = ficha.getPersonaPersona().getCuil();
+                            if (nombre != null && !nombre.trim().isEmpty()) {
+                                // details += ", Nombre: " + nombre;
+                                document.add(new Paragraph(
+                                        "Apellido y Nombre: " + apellido + " " + nombre + " - Cuil: " + cuil,
+                                        boldiFont));
+                                Phrase phrase = new Phrase();
+                                document.add(new Paragraph("\n"));
+                            }
+
                         }
-                        else{
-                            Phrase phrase = new Phrase();
-                            phrase.add(new Chunk(" Obra Social: ", boldiFont));
-                            String tiene="No";
-                            phrase.add(new Chunk(tiene));
-                            document.add(phrase);
+                        if ((saludService.obtenerPorFicha(ficha.getFichaId())).getEfectorObrasocial() != null) {
+                            Boolean tieneObs = saludService.obtenerPorFicha(ficha.getFichaId()).getEfectorObrasocial();
+                            if (tieneObs) {
+                                Phrase phrase = new Phrase();
+                                phrase.add(new Chunk(" Obra Social: ", boldiFont));
+                                String tiene = "Si";
+                                phrase.add(new Chunk(tiene));
+                                document.add(phrase);
+
+                            } else {
+                                Phrase phrase = new Phrase();
+                                phrase.add(new Chunk(" Obra Social: ", boldiFont));
+                                String tiene = "No";
+                                phrase.add(new Chunk(tiene));
+                                document.add(phrase);
+                            }
+                            document.add(new Paragraph("\n"));
                         }
-                        
-                }
-                    if(saludService.obtenerPorFicha(ficha.getFichaId()).getCausaAsistencia() != null){
-                        Phrase phrase = new Phrase();
-                        phrase.add(new Chunk("Causa de asistencia al efector: ", boldiFont));
-                        phrase.add(new Chunk((saludService.obtenerPorFicha(ficha.getFichaId()).getCausaAsistencia())));
-                        document.add(phrase);
-                    }
-                    if(saludService.obtenerPorFicha(ficha.getFichaId()).getProfesionalReferencia() != null){
-                        Phrase phrase = new Phrase();
-                        phrase.add(new Chunk("Profesional de referencia: ", boldiFont));
-                        phrase.add(new Chunk((saludService.obtenerPorFicha(ficha.getFichaId()).getProfesionalReferencia())));
-                        document.add(phrase);                                                                                  }
-                    if(saludService.obtenerPorFicha(ficha.getFichaId()).getTratHormonizacionNomencladora() != null){
-                        Phrase phrase = new Phrase();
-                        phrase.add(new Chunk("Trat. de Hormonización: ", boldiFont));
-                        phrase.add(new Chunk((saludService.obtenerPorFicha(ficha.getFichaId()).getTratHormonizacionNomencladora()).toString()));
-                        document.add(phrase);                                                                               }
-                    // Aquí puedes añadir el código específico para la información de salud
-                    if(saludService.obtenerPorFicha(ficha.getFichaId()).getControlMedico() != null){
-                        Boolean tieneControlM = saludService.obtenerPorFicha(ficha.getFichaId()).getControlMedico();
-                        if(tieneControlM){
-                        Phrase phrase = new Phrase();
-                        phrase.add(new Chunk("Se hizo control médico: ", boldiFont));
-                        phrase.add(new Chunk("si"));
-                        document.add(phrase);
-                                        }
-                        else{
+                        if (saludService.obtenerPorFicha(ficha.getFichaId()).getCausaAsistencia() != null) {
                             Phrase phrase = new Phrase();
-                            phrase.add(new Chunk("Se hizo control médico: ", boldiFont));
-                            phrase.add(new Chunk("no"));
+                            phrase.add(new Chunk("Causa de asistencia al efector: ", boldiFont));
+                            phrase.add(
+                                    new Chunk((saludService.obtenerPorFicha(ficha.getFichaId()).getCausaAsistencia())));
                             document.add(phrase);
+                            document.add(new Paragraph("\n"));
                         }
+                        if (saludService.obtenerPorFicha(ficha.getFichaId()).getProfesionalReferencia() != null) {
+                            Phrase phrase = new Phrase();
+                            phrase.add(new Chunk("Profesional de referencia: ", boldiFont));
+                            phrase.add(new Chunk(
+                                    (saludService.obtenerPorFicha(ficha.getFichaId()).getProfesionalReferencia())));
+                            document.add(phrase);
+                            document.add(new Paragraph("\n"));
+                        }
+                        if (saludService.obtenerPorFicha(ficha.getFichaId())
+                                .getTratHormonizacionNomencladora() != null) {
+                            Phrase phrase = new Phrase();
+                            phrase.add(new Chunk("Reasignación de sexo: ", boldiFont));
+                            phrase.add(new Chunk((saludService.obtenerPorFicha(ficha.getFichaId())
+                                    .getTratHormonizacionNomencladora().getDescripcion())));
+
+                            document.add(phrase);
+                            document.add(new Paragraph("\n"));
+                        }
+                        // Aquí puedes añadir el código específico para la información de salud
+                        if (saludService.obtenerPorFicha(ficha.getFichaId()).getControlMedico() != null) {
+                            Boolean tieneControlM = saludService.obtenerPorFicha(ficha.getFichaId()).getControlMedico();
+                            if (tieneControlM) {
+                                Phrase phrase = new Phrase();
+                                phrase.add(new Chunk("Se hizo control médico: ", boldiFont));
+                                phrase.add(new Chunk("si"));
+                                document.add(phrase);
+                            } else {
+                                Phrase phrase = new Phrase();
+                                phrase.add(new Chunk("Se hizo control médico: ", boldiFont));
+                                phrase.add(new Chunk("no"));
+                                document.add(phrase);
+                            }
+                            document.add(new Paragraph("\n"));
+
+                        } else {
+                            document.add(new Paragraph("Sin Información acerca salud"));
+                        }
+
                     }
-                    else{
-                        document.add(new Paragraph("Sin Información acerca salud"));
-                    }
-                                                        }
                     break;
 
                 case "Vivienda":
-                    
+
                     // Aquí puedes añadir el código específico para la información de vivienda
                     for (Long fichaId : selectedFichaIds) {
                         Ficha ficha = selectedFichas.get(fichaId);
-                    document.add(new Paragraph("\n"));        
-                    document.add(new Paragraph("Datos de Vivienda - Ficha n° "+fichaId,boldFont));
-                    document.add(new Paragraph("\n"));  // Salto de línea
-                     if (viviendaService.obtenerPorFicha(ficha.getFichaId()).getTipoViviendaNomencladora() != null) { //quiere decir que tiene cargada una vivienda
-                        Phrase phrase = new Phrase();
-                        phrase.add(new Chunk("Tipo de Vivienda: ", boldiFont));
-                        phrase.add(new Chunk(viviendaService.obtenerPorFicha(ficha.getFichaId()).getTipoViviendaNomencladora().getDescripcion()));
-                        document.add(phrase);
+                        document.add(new Paragraph("\n"));
+                        document.add(new Paragraph("Datos de Vivienda - Ficha n° " + fichaId, boldFont));
+                        document.add(new Paragraph("\n")); // Salto de línea
+                        if (viviendaService.obtenerPorFicha(ficha.getFichaId()).getTipoViviendaNomencladora() != null) { // quiere
+                                                                                                                         // vivienda
+                            Phrase phrase = new Phrase();
+                            phrase.add(new Chunk("Tipo de Vivienda: ", boldiFont));
+                            phrase.add(new Chunk(viviendaService.obtenerPorFicha(ficha.getFichaId())
+                                    .getTipoViviendaNomencladora().getDescripcion()));
+                            document.add(phrase);
 
-                        if(viviendaService.obtenerPorFicha(ficha.getFichaId()).getCondicionViviendaNomencladora() != null ){
-                           // document.add(new Paragraph("Condicion: "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getCondicionViviendaNomencladora().getDescripcion()));
-                            Phrase phrase1 = new Phrase();
-                            phrase1.add(new Chunk("  Condicion: ", boldiFont));
-                            phrase1.add(new Chunk(viviendaService.obtenerPorFicha(ficha.getFichaId()).getCondicionViviendaNomencladora().getDescripcion()));
-                            document.add(phrase1);
-                        }
-                        if(viviendaService.obtenerPorFicha(ficha.getFichaId()).getZonaVivienda() != null || ! " ".equals((viviendaService.obtenerPorFicha(ficha.getFichaId()).getCondicionViviendaNomencladora()).toString())){
-                           // document.add(new Paragraph("Zona: "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getZonaVivienda()));
-                            Phrase phrase2 = new Phrase();
-                            phrase2.add(new Chunk(" Zona: ", boldiFont));
-                            phrase2.add(new Chunk(viviendaService.obtenerPorFicha(ficha.getFichaId()).getZonaVivienda()));
-                            document.add(phrase2);
-                        }
-                        if(viviendaService.obtenerPorFicha(ficha.getFichaId()).getCondicionBaO() != null){
-                          //  document.add(new Paragraph("Condicion baño: "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getCondicionBaO()));
-                            Phrase phrase3 = new Phrase();
-                            phrase3.add(new Chunk(" Condicion baño: ", boldiFont));
-                            phrase3.add(new Chunk(viviendaService.obtenerPorFicha(ficha.getFichaId()).getCondicionBaO()));
-                            document.add(phrase3);
-                        }
-                        if(viviendaService.obtenerPorFicha(ficha.getFichaId()).getAgua() != null){
-                          //  document.add(new Paragraph("Agua "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getAgua()));
-                            Phrase phrase3 = new Phrase();
-                            phrase3.add(new Chunk(" Agua: ", boldiFont));
-                            phrase3.add(new Chunk(viviendaService.obtenerPorFicha(ficha.getFichaId()).getAgua()));
-                            document.add(phrase3);
-                        }
-                        if(viviendaService.obtenerPorFicha(ficha.getFichaId()).getGas() != null){
-                      //      document.add(new Paragraph("Gas: "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getGas()));
-                            Phrase phrase3 = new Phrase();
-                            phrase3.add(new Chunk(" Gas: ", boldiFont));
-                            phrase3.add(new Chunk(viviendaService.obtenerPorFicha(ficha.getFichaId()).getGas()));
-                            document.add(phrase3);
-                        }
-                        if(viviendaService.obtenerPorFicha(ficha.getFichaId()).getLuz() != null){
-                        //    document.add(new Paragraph("Luz: "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getLuz()));
-                            Phrase phrase3 = new Phrase();
-                            phrase3.add(new Chunk(" Luz: ", boldiFont));
-                            phrase3.add(new Chunk(viviendaService.obtenerPorFicha(ficha.getFichaId()).getLuz()));
-                            document.add(phrase3);
-                        }
+                            if (viviendaService.obtenerPorFicha(ficha.getFichaId())
+                                    .getCondicionViviendaNomencladora() != null) {
+                                // document.add(new Paragraph("Condicion:
+                                // "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getCondicionViviendaNomencladora().getDescripcion()));
+                                Phrase phrase1 = new Phrase();
+                                phrase1.add(new Chunk("  Condicion: ", boldiFont));
+                                phrase1.add(new Chunk(viviendaService.obtenerPorFicha(ficha.getFichaId())
+                                        .getCondicionViviendaNomencladora().getDescripcion()));
+                                document.add(phrase1);
+                            }
+                            if (viviendaService.obtenerPorFicha(ficha.getFichaId()).getZonaVivienda() != null
+                                    || !" ".equals((viviendaService.obtenerPorFicha(ficha.getFichaId())
+                                            .getCondicionViviendaNomencladora()).toString())) {
+                                // document.add(new Paragraph("Zona:
+                                // "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getZonaVivienda()));
+                                Phrase phrase2 = new Phrase();
+                                phrase2.add(new Chunk(" Zona: ", boldiFont));
+                                phrase2.add(new Chunk(
+                                        viviendaService.obtenerPorFicha(ficha.getFichaId()).getZonaVivienda()));
+                                document.add(phrase2);
+                            }
+                            if (viviendaService.obtenerPorFicha(ficha.getFichaId()).getCondicionBaO() != null) {
+                                // document.add(new Paragraph("Condicion baño:
+                                // "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getCondicionBaO()));
+                                Phrase phrase3 = new Phrase();
+                                phrase3.add(new Chunk(" Condicion baño: ", boldiFont));
+                                phrase3.add(new Chunk(
+                                        viviendaService.obtenerPorFicha(ficha.getFichaId()).getCondicionBaO()));
+                                document.add(phrase3);
+                            }
+                            if (viviendaService.obtenerPorFicha(ficha.getFichaId()).getAgua() != null) {
+                                // document.add(new Paragraph("Agua
+                                // "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getAgua()));
+                                Phrase phrase3 = new Phrase();
+                                phrase3.add(new Chunk(" Agua: ", boldiFont));
+                                phrase3.add(new Chunk(viviendaService.obtenerPorFicha(ficha.getFichaId()).getAgua()));
+                                document.add(phrase3);
+                            }
+                            if (viviendaService.obtenerPorFicha(ficha.getFichaId()).getGas() != null) {
+                                // document.add(new Paragraph("Gas:
+                                // "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getGas()));
+                                Phrase phrase3 = new Phrase();
+                                phrase3.add(new Chunk(" Gas: ", boldiFont));
+                                phrase3.add(new Chunk(viviendaService.obtenerPorFicha(ficha.getFichaId()).getGas()));
+                                document.add(phrase3);
+                            }
+                            if (viviendaService.obtenerPorFicha(ficha.getFichaId()).getLuz() != null) {
+                                // document.add(new Paragraph("Luz:
+                                // "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getLuz()));
+                                Phrase phrase3 = new Phrase();
+                                phrase3.add(new Chunk(" Luz: ", boldiFont));
+                                phrase3.add(new Chunk(viviendaService.obtenerPorFicha(ficha.getFichaId()).getLuz()));
+                                document.add(phrase3);
+                            }
 
-                        //falta lo del archivo aca
-                    }
-                    else{
-                        document.add(new Paragraph("Sin Información de Vivienda"));
-                    }
+                            // falta lo del archivo aca
+                        } else {
+                            document.add(new Paragraph("Sin Información de Vivienda"));
+                        }
                     }
                     break;
 
-                    case "Educación":
-                    
+                case "Educación":
+
                     for (Long fichaId : selectedFichaIds) {
                         Ficha ficha = selectedFichas.get(fichaId);
-                    document.add(new Paragraph("\n"));        
-                    document.add(new Paragraph("Datos de Educacion- Ficha n° "+fichaId,boldFont));
-                    document.add(new Paragraph("\n"));  // Salto de línea
-                     if (educacionService.obtenerPorFicha(ficha.getFichaId()).getNivelEstudiosNomencladora() != null) { //quiere deci    
-                
-                            if(educacionService.obtenerPorFicha(ficha.getFichaId()).getNivelEstudiosNomencladora().getDescripcion() != null){
+                        document.add(new Paragraph("\n"));
+                        document.add(new Paragraph("Datos de Educacion- Ficha n° " + fichaId, boldFont));
+                        document.add(new Paragraph("\n")); // Salto de línea
+                        if (educacionService.obtenerPorFicha(ficha.getFichaId())
+                                .getNivelEstudiosNomencladora() != null) { // quiere deci
+
+                            if (educacionService.obtenerPorFicha(ficha.getFichaId()).getNivelEstudiosNomencladora()
+                                    .getDescripcion() != null) {
                                 Phrase phrase3 = new Phrase();
                                 phrase3.add(new Chunk(" Nivel de educación: ", boldiFont));
-                                phrase3.add(new Chunk(educacionService.obtenerPorFicha(ficha.getFichaId()).getNivelEstudiosNomencladora().getDescripcion()));
+                                phrase3.add(new Chunk(educacionService.obtenerPorFicha(ficha.getFichaId())
+                                        .getNivelEstudiosNomencladora().getDescripcion()));
                                 document.add(phrase3);
                             }
-                            if(educacionService.obtenerPorFicha(ficha.getFichaId()).getTallerCual() != null){
+                            if (educacionService.obtenerPorFicha(ficha.getFichaId()).getTallerCual() != null) {
                                 Phrase phrase3 = new Phrase();
                                 phrase3.add(new Chunk(" Taller: ", boldiFont));
-                                phrase3.add(new Chunk(educacionService.obtenerPorFicha(ficha.getFichaId()).getTallerCual()));
+                                phrase3.add(new Chunk(
+                                        educacionService.obtenerPorFicha(ficha.getFichaId()).getTallerCual()));
                                 document.add(phrase3);
                             }
-                            if(educacionService.obtenerPorFicha(ficha.getFichaId()).getCursaActualmente() ){
+                            if (educacionService.obtenerPorFicha(ficha.getFichaId()).getCursaActualmente()) {
                                 Phrase phrase3 = new Phrase();
                                 phrase3.add(new Chunk(", Cursa actualmente "));
                                 document.add(phrase3);
                             }
-                            if(educacionService.obtenerPorFicha(ficha.getFichaId()).getMaxNivelEstudiosNomencladora().getDescripcion() != null){
+                            if (educacionService.obtenerPorFicha(ficha.getFichaId()).getMaxNivelEstudiosNomencladora()
+                                    .getDescripcion() != null) {
                                 Phrase phrase3 = new Phrase();
                                 phrase3.add(new Chunk(" Máximo nivel de estudio: ", boldiFont));
-                                phrase3.add(new Chunk(educacionService.obtenerPorFicha(ficha.getFichaId()).getMaxNivelEstudiosNomencladora().getDescripcion()));
+                                phrase3.add(new Chunk(educacionService.obtenerPorFicha(ficha.getFichaId())
+                                        .getMaxNivelEstudiosNomencladora().getDescripcion()));
                                 document.add(phrase3);
                             }
-                            if(educacionService.obtenerPorFicha(ficha.getFichaId()).getSabeDelEempa()){
+                            if (educacionService.obtenerPorFicha(ficha.getFichaId()).getSabeDelEempa()) {
                                 Phrase phrase3 = new Phrase();
                                 phrase3.add(new Chunk(", Sabe del EEMPA "));
                                 document.add(phrase3);
-                                if(educacionService.obtenerPorFicha(ficha.getFichaId()).getObservacionesEempa() != null){
+                                if (educacionService.obtenerPorFicha(ficha.getFichaId())
+                                        .getObservacionesEempa() != null) {
                                     Phrase phrase = new Phrase();
                                     phrase3.add(new Chunk(" Observaciones del EEMPA: ", boldiFont));
-                                    phrase3.add(new Chunk(educacionService.obtenerPorFicha(ficha.getFichaId()).getObservacionesEempa()));
+                                    phrase3.add(new Chunk(educacionService.obtenerPorFicha(ficha.getFichaId())
+                                            .getObservacionesEempa()));
                                     document.add(phrase);
                                 }
-                                if(educacionService.obtenerPorFicha(ficha.getFichaId()).getObservaciones() != null){
+                                if (educacionService.obtenerPorFicha(ficha.getFichaId()).getObservaciones() != null) {
                                     Phrase phrase = new Phrase();
                                     phrase3.add(new Chunk(" Observaciones: ", boldiFont));
-                                    phrase3.add(new Chunk(educacionService.obtenerPorFicha(ficha.getFichaId()).getObservaciones()));
+                                    phrase3.add(new Chunk(
+                                            educacionService.obtenerPorFicha(ficha.getFichaId()).getObservaciones()));
                                     document.add(phrase);
                                 }
+                                Paragraph footerParagraph = footer.paragraph();
+                                footerParagraph.setSpacingBefore(10);
+                                document.add(footerParagraph);
                             }
-        
-                        }
-                        else{
-                                    Phrase phrase = new Phrase();
-                                    phrase.add(new Chunk(" No hay información de Educación "));
-                                    document.add(phrase);
+
+                        } else {
+                            Phrase phrase = new Phrase();
+                            phrase.add(new Chunk(" No hay información de Educación "));
+                            document.add(phrase);
                         }
 
-                    
-                                                                                                                }
-                break;
+                    }
+                    break;
 
                 case "Beneficios":
-                for (Long fichaId : selectedFichaIds) {
-                    Ficha ficha = selectedFichas.get(fichaId);
-                    document.add(new Paragraph("\n"));        
-                    document.add(new Paragraph("Datos de Beneficios - Ficha n° "+fichaId,boldFont));
-                if(beneficioService.obtenerBeneficios(ficha.getFichaId()) != null) { //se fija 
-                    //obtengo el listado de beneficios o el beneficio
-                    listaBeneficios = beneficioService.obtenerBeneficios(ficha.getFichaId());
-                    if (!listaBeneficios.isEmpty()) { //si la lista no es vacia, la tiene que recorrer
-                        for (Beneficio beneficio : listaBeneficios) {
-                            if(beneficio.getTipoBeneficioNomencladora() != null){
-                                //    document.add(new Paragraph("Luz: "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getLuz()));
-                                    document.add(new Paragraph("\n")); 
-                                    Phrase phrase3 = new Phrase();
-                                    phrase3.add(new Chunk(" Beneficio: ", boldiFont));
-                                    phrase3.add(new Chunk(beneficio.getTipoBeneficioNomencladora().getDescripcion()));
-                                    document.add(phrase3);
-                                }
-                            if(beneficio.getBeneficioSino() != null){
-                                    Phrase phrase3 = new Phrase();
-                                    phrase3.add(new Chunk(" Estado: ", boldiFont));
-                                    phrase3.add(new Chunk(beneficio.getBeneficioSino()));
-                                    document.add(phrase3);
-                            }
-                            if(beneficio.getFechaInicioCobro() != null){
-                                DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-                                
-                                Phrase phrase3 = new Phrase();
-                                phrase3.add(new Chunk(" Inicio de cobro: ", boldiFont));
-                                
-                                // Formatear la fecha de inicio de cobro
-                                LocalDate fechaInicioCobro = beneficio.getFechaInicioCobro();
-                                String fechaFormateada = fechaInicioCobro.format(dateFormatter);
-                                
-                                phrase3.add(new Chunk(fechaFormateada));
-                                document.add(phrase3);
-                                                                        }
-                            if(! beneficio.getNroExpte5110().isEmpty()){ //si no es vacio el nro expediente, lo tiene
-                                Phrase phrase3 = new Phrase();
-                                phrase3.add(new Chunk(" N° expediente: ", boldiFont));
-                                phrase3.add(new Chunk(beneficio.getNroExpte5110()));
-                                document.add(phrase3);
-                                                                    }
-                            if(beneficio.getObsStafeMas() != null){
-                                if(beneficio.getObsStafeMas() == ""){
-                                    //no va nada
-                                }
-                                else{
-                                Phrase phrase3 = new Phrase();
-                                phrase3.add(new Chunk(" Observacion Santa Fe+: ", boldiFont));
-                                phrase3.add(new Chunk(beneficio.getObsStafeMas()));
-                                document.add(phrase3);
-                                }
-                                                                    }
-                            if(beneficio.getFechaBaja() != null){
-                                DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-                                
-                                Phrase phrase3 = new Phrase();
-                                phrase3.add(new Chunk(" Fecha fin cobro: ", boldiFont));
-                                
-                                // Formatear la fecha de inicio de cobro
-                                LocalDate fechaInicioCobro = beneficio.getFechaBaja();
-                                String fechaFormateada = fechaInicioCobro.format(dateFormatter);
-                                
-                                phrase3.add(new Chunk(fechaFormateada));
-                                document.add(phrase3);
-                                                                        }
-                            
-                        }
-                    }
-                    else{
-                        document.add(new Paragraph("Sin Información de Beneficio"));
-                    }
-                }
-                else{
-                    document.add(new Paragraph("Sin Información de Beneficios"));
-                }
-                    break;
-                    
-                }    
-                
-                case "Trabajo":
-                for (Long fichaId : selectedFichaIds) {
-                    Ficha ficha = selectedFichas.get(fichaId);
-                    document.add(new Paragraph("\n"));        
-                    document.add(new Paragraph("Datos de Trabajo - Ficha n° "+fichaId,boldFont));
-                if(trabajoService.obtenerPorFicha(ficha.getFichaId()).getTipoIngresoNomencladora() != null) { //se fija 
-                    if(trabajoService.obtenerPorFicha(ficha.getFichaId()).getTipoIngresoNomencladora().getDescripcion() != null){
+                    for (Long fichaId : selectedFichaIds) {
+                        Ficha ficha = selectedFichas.get(fichaId);
                         document.add(new Paragraph("\n"));
-                        Phrase phrase3 = new Phrase();
-                        phrase3.add(new Chunk(" Ingreso: ", boldiFont));
-                        phrase3.add(new Chunk(trabajoService.obtenerPorFicha(ficha.getFichaId()).getTipoIngresoNomencladora().getDescripcion()));
-                        document.add(phrase3);
-                                                                                                                                }
-                    if(trabajoService.obtenerPorFicha(ficha.getFichaId()).getCualCooperativa() != null && trabajoService.obtenerPorFicha(ficha.getFichaId()).getCualCooperativa() != ""){
-                        Phrase phrase3 = new Phrase();
-                        phrase3.add(new Chunk(" Cooperativa: ", boldiFont));
-                        phrase3.add(new Chunk(trabajoService.obtenerPorFicha(ficha.getFichaId()).getCualCooperativa()));
-                        document.add(phrase3);
+                        document.add(new Paragraph("Datos de Beneficios - Ficha n° " + fichaId, boldFont));
+                        if (beneficioService.obtenerBeneficios(ficha.getFichaId()) != null) { // se fija
+                            // obtengo el listado de beneficios o el beneficio
+                            listaBeneficios = beneficioService.obtenerBeneficios(ficha.getFichaId());
+                            if (!listaBeneficios.isEmpty()) { // si la lista no es vacia, la tiene que recorrer
+                                for (Beneficio beneficio : listaBeneficios) {
+                                    if (beneficio.getTipoBeneficioNomencladora() != null) {
+                                        // document.add(new Paragraph("Luz:
+                                        // "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getLuz()));
+                                        document.add(new Paragraph("\n"));
+                                        Phrase phrase3 = new Phrase();
+                                        phrase3.add(new Chunk(" Beneficio: ", boldiFont));
+                                        phrase3.add(
+                                                new Chunk(beneficio.getTipoBeneficioNomencladora().getDescripcion()));
+                                        document.add(phrase3);
+                                    }
+                                    if (beneficio.getBeneficioSino() != null) {
+                                        Phrase phrase3 = new Phrase();
+                                        phrase3.add(new Chunk(" Estado: ", boldiFont));
+                                        phrase3.add(new Chunk(beneficio.getBeneficioSino()));
+                                        document.add(phrase3);
+                                    }
+                                    if (beneficio.getFechaInicioCobro() != null) {
+                                        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+                                        Phrase phrase3 = new Phrase();
+                                        phrase3.add(new Chunk(" Inicio de cobro: ", boldiFont));
+
+                                        // Formatear la fecha de inicio de cobro
+                                        LocalDate fechaInicioCobro = beneficio.getFechaInicioCobro();
+                                        String fechaFormateada = fechaInicioCobro.format(dateFormatter);
+
+                                        phrase3.add(new Chunk(fechaFormateada));
+                                        document.add(phrase3);
+                                    }
+                                    if (!beneficio.getNroExpte5110().isEmpty()) { // si no es vacio el nro expediente,
+                                                                                  // lo tiene
+                                        Phrase phrase3 = new Phrase();
+                                        phrase3.add(new Chunk(" N° expediente: ", boldiFont));
+                                        phrase3.add(new Chunk(beneficio.getNroExpte5110()));
+                                        document.add(phrase3);
+                                    }
+                                    if (beneficio.getObsStafeMas() != null) {
+                                        if (beneficio.getObsStafeMas() == "") {
+                                            // no va nada
+                                        } else {
+                                            Phrase phrase3 = new Phrase();
+                                            phrase3.add(new Chunk(" Observacion Santa Fe+: ", boldiFont));
+                                            phrase3.add(new Chunk(beneficio.getObsStafeMas()));
+                                            document.add(phrase3);
+                                        }
+                                    }
+                                    if (beneficio.getFechaBaja() != null) {
+                                        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+                                        Phrase phrase3 = new Phrase();
+                                        phrase3.add(new Chunk(" Fecha fin cobro: ", boldiFont));
+
+                                        // Formatear la fecha de inicio de cobro
+                                        LocalDate fechaInicioCobro = beneficio.getFechaBaja();
+                                        String fechaFormateada = fechaInicioCobro.format(dateFormatter);
+
+                                        phrase3.add(new Chunk(fechaFormateada));
+                                        document.add(phrase3);
+                                    }
+
+                                }
+                            } else {
+                                document.add(new Paragraph("Sin Información de Beneficio"));
+                            }
+                        } else {
+                            document.add(new Paragraph("Sin Información de Beneficios"));
+                        }
+                        break;
+
                     }
-                    if(trabajoService.obtenerPorFicha(ficha.getFichaId()).getCupoLaboral() != null){
-                        Phrase phrase3 = new Phrase();
-                        phrase3.add(new Chunk(" Cupo laboral: ", boldiFont));
-                        phrase3.add(new Chunk(trabajoService.obtenerPorFicha(ficha.getFichaId()).getCupoLaboral()));
-                        document.add(phrase3);
+
+                case "Trabajo":
+                    for (Long fichaId : selectedFichaIds) {
+                        Ficha ficha = selectedFichas.get(fichaId);
+                        document.add(new Paragraph("\n"));
+                        document.add(new Paragraph("Datos de Trabajo - Ficha n° " + fichaId, boldFont));
+                        if (trabajoService.obtenerPorFicha(ficha.getFichaId()).getTipoIngresoNomencladora() != null) { // se
+                                                                                                                       // fija
+                            if (trabajoService.obtenerPorFicha(ficha.getFichaId()).getTipoIngresoNomencladora()
+                                    .getDescripcion() != null) {
+                                document.add(new Paragraph("\n"));
+                                Phrase phrase3 = new Phrase();
+                                phrase3.add(new Chunk(" Ingreso: ", boldiFont));
+                                phrase3.add(new Chunk(trabajoService.obtenerPorFicha(ficha.getFichaId())
+                                        .getTipoIngresoNomencladora().getDescripcion()));
+                                document.add(phrase3);
+                            }
+                            if (trabajoService.obtenerPorFicha(ficha.getFichaId()).getCualCooperativa() != null
+                                    && trabajoService.obtenerPorFicha(ficha.getFichaId()).getCualCooperativa() != "") {
+                                Phrase phrase3 = new Phrase();
+                                phrase3.add(new Chunk(" Cooperativa: ", boldiFont));
+                                phrase3.add(new Chunk(
+                                        trabajoService.obtenerPorFicha(ficha.getFichaId()).getCualCooperativa()));
+                                document.add(phrase3);
+                            }
+                            if (trabajoService.obtenerPorFicha(ficha.getFichaId()).getCupoLaboral() != null) {
+                                Phrase phrase3 = new Phrase();
+                                phrase3.add(new Chunk(" Cupo laboral: ", boldiFont));
+                                phrase3.add(
+                                        new Chunk(trabajoService.obtenerPorFicha(ficha.getFichaId()).getCupoLaboral()));
+                                document.add(phrase3);
+                            }
+                            if (trabajoService.obtenerPorFicha(ficha.getFichaId()).getObservaciones() != ""
+                                    && trabajoService.obtenerPorFicha(ficha.getFichaId()).getObservaciones() != null) {
+                                Phrase phrase3 = new Phrase();
+                                phrase3.add(new Chunk(" Observaciones: ", boldiFont));
+                                phrase3.add(new Chunk(
+                                        trabajoService.obtenerPorFicha(ficha.getFichaId()).getObservaciones()));
+                                document.add(phrase3);
+                            }
+                        } else {
+                            document.add(new Paragraph("\n"));
+                            document.add(new Paragraph("Sin Información de Trabajo"));
+                        }
+                        break;
                     }
-                    if(trabajoService.obtenerPorFicha(ficha.getFichaId()).getObservaciones() != "" && trabajoService.obtenerPorFicha(ficha.getFichaId()).getObservaciones() != null ){
-                        Phrase phrase3 = new Phrase();
-                        phrase3.add(new Chunk(" Observaciones: ", boldiFont));
-                        phrase3.add(new Chunk(trabajoService.obtenerPorFicha(ficha.getFichaId()).getObservaciones()));
-                        document.add(phrase3);
-                    }
-                }
-                else{
-                    document.add(new Paragraph("\n"));
-                    document.add(new Paragraph("Sin Información de Trabajo"));
-                }
-                break;
-                                                    }
-            
+
             }
 
-                document.close();
+            document.close();
 
-            } catch (DocumentException e) {
-                e.printStackTrace();
-                Notification.show("Error al generar el PDF.");
-                return;
-            }
-    
-            StreamResource resource = new StreamResource("fichas_seleccionadas.pdf",
-                () -> new ByteArrayInputStream(baos.toByteArray()));
-    
-            StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(resource);
-            String url = registration.getResourceUri().toString();
-    
-            String script = "var xhr=new XMLHttpRequest();xhr.open('GET','" + url + "',true);xhr.responseType='blob';xhr.onload=function(e){if(this.status==200){var blob=new Blob([this.response],{type:'application/pdf'}),url=window.URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='fichas_seleccionadas.pdf';document.body.appendChild(a);a.click();a.remove();}};xhr.send();";
-            UI.getCurrent().getPage().executeJs(script);
-    
-            }
-        
-    
-        private void updateExportButtonState() {
-            boolean enableButton = checkboxList.stream().anyMatch(Checkbox::getValue);
-            exportButton.setEnabled(enableButton);
+        } catch (DocumentException e) {
+            e.printStackTrace();
+            Notification.show("Error al generar el PDF.");
+            return;
         }
+
+        StreamResource resource = new StreamResource("fichas_seleccionadas.pdf",
+                () -> new ByteArrayInputStream(baos.toByteArray()));
+
+        StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(resource);
+        String url = registration.getResourceUri().toString();
+
+        String script = "var xhr=new XMLHttpRequest();xhr.open('GET','" + url
+                + "',true);xhr.responseType='blob';xhr.onload=function(e){if(this.status==200){var blob=new Blob([this.response],{type:'application/pdf'}),url=window.URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='fichas_seleccionadas.pdf';document.body.appendChild(a);a.click();a.remove();}};xhr.send();";
+        UI.getCurrent().getPage().executeJs(script);
+
     }
+
+    private void updateExportButtonState() {
+        boolean enableButton = checkboxList.stream().anyMatch(Checkbox::getValue);
+        exportButton.setEnabled(enableButton);
+    }
+}
