@@ -41,7 +41,7 @@ public class IntegranteEquipo {
     @JoinColumn(name = "equipo_equipo_id")
     private Equipo equipoEquipo;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "persona_id")
     private Persona personaPersona;
 

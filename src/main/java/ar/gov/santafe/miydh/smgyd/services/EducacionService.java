@@ -29,7 +29,7 @@ public class EducacionService {
     public boolean crearEducacion(Ficha aFicha,Persona aPersona){
         Educacion aGuardar= new Educacion(aFicha,aPersona);
         Educacion guardada=er.save(aGuardar);
-        if(guardada.getEducacionId()>0){
+        if(guardada.getId()>0L){
             return true;
         }else {
             return false;

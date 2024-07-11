@@ -9,9 +9,12 @@ import ar.gov.santafe.miydh.smgyd.views.educación.EducaciónView;
 import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
 import ar.gov.santafe.miydh.smgyd.views.intervenir.IntervenirView;
 import ar.gov.santafe.miydh.smgyd.views.redafectiva.RedAfectivaView;
+import ar.gov.santafe.miydh.smgyd.views.reportes.ReportesView;
 import ar.gov.santafe.miydh.smgyd.views.salud.SaludView;
+import ar.gov.santafe.miydh.smgyd.views.situacion.SituacionView;
 import ar.gov.santafe.miydh.smgyd.views.trabajo.TrabajoView;
 import ar.gov.santafe.miydh.smgyd.views.vivienda.ViviendaView;
+import ar.gov.santafe.miydh.smgyd.views.derivar.DerivacionView;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.avatar.Avatar;
@@ -182,9 +185,11 @@ public class MainLayout extends AppLayout {
 
                 new MenuItemInfo("Red Afectiva", LineAwesomeIcon.HAND_HOLDING_HEART_SOLID.create(), RedAfectivaView.class), //
 
-                new MenuItemInfo("Intervenir", LineAwesomeIcon.EXCLAMATION_TRIANGLE_SOLID.create(), IntervenirView.class), //
+                new MenuItemInfo("Situaciones", LineAwesomeIcon.EXCLAMATION_TRIANGLE_SOLID.create(), SituacionView.class), //
 
                 new MenuItemInfo("Administracion", LineAwesomeIcon.TOOLS_SOLID.create(), AdministracionView.class), //
+
+                new MenuItemInfo("Reportes", LineAwesomeIcon.FILE_PDF_SOLID.create(), ReportesView.class), //
 
         };
     }

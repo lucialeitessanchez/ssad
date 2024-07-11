@@ -12,22 +12,13 @@ import jakarta.persistence.SequenceGenerator;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-
 @Entity
 public class Derivacion {
 
     @Id
     @Column(nullable = false, updatable = false)
-    @SequenceGenerator(
-            name = "primary_sequence",
-            sequenceName = "primary_sequence",
-            allocationSize = 1,
-            initialValue = 10000
-    )
-    @GeneratedValue(
-            strategy = GenerationType.SEQUENCE,
-            generator = "primary_sequence"
-    )
+    @SequenceGenerator(name = "primary_sequence", sequenceName = "primary_sequence", allocationSize = 1, initialValue = 10000)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "primary_sequence")
     private Integer derivacionId;
 
     @Column
@@ -61,6 +52,25 @@ public class Derivacion {
     @JoinColumn(name = "intervencion_id")
     private Intervencion intervencion;
 
+    public Derivacion() {
+
+    }
+
+    public Derivacion(
+            Intervencion aIntervencion, LocalDate aFechaDerivacion, LocalDateTime aFechaAlta,
+            String aMotivo,
+            String aObservaciones, Equipo aEquipoIdOrigen, Equipo aEquipoIdDestino,
+            Institucion aInstitucionIdDestino) {
+        this.intervencion = aIntervencion;
+        this.fechaDerivacion = aFechaDerivacion;
+        this.motivo = aMotivo;
+        this.observaciones = aObservaciones;
+        this.equipoIdOrigen = aEquipoIdOrigen;
+        this.equipoIdDestino = aEquipoIdDestino;
+        this.institucionIdDestino = aInstitucionIdDestino;
+        this.fechaAlta = LocalDateTime.now();
+
+    }
 
     public Integer getDerivacionId() {
         return derivacionId;

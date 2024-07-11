@@ -1,6 +1,5 @@
 package ar.gov.santafe.miydh.smgyd.services;
 
-import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,11 +9,8 @@ import com.vaadin.flow.component.notification.Notification;
 
 import ar.gov.santafe.miydh.smgyd.data.Trabajo;
 import ar.gov.santafe.miydh.smgyd.data.TrabajoRepository;
-import ar.gov.santafe.miydh.smgyd.data.Vivienda;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
-import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
 import ar.gov.santafe.miydh.smgyd.data.Persona;
-import java.util.List;
 
 @Service
 public class TrabajoService {
@@ -28,7 +24,7 @@ public class TrabajoService {
     public boolean crearTrabajo(Ficha aFicha, Persona personaFicha){
         Trabajo aGuardar= new Trabajo(aFicha,personaFicha);
         Trabajo guardada=tr.save(aGuardar);
-        if(guardada.getTrabajoId()>0){
+        if(guardada.getId()>0){
             return true;
         }else {
             return false;

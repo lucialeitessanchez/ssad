@@ -1,8 +1,11 @@
 package ar.gov.santafe.miydh.smgyd.views.educación;
 
+import ar.gov.santafe.miydh.smgyd.data.ArchivoAdjunto;
+import ar.gov.santafe.miydh.smgyd.data.ArchivoAdjuntoDTO;
 import ar.gov.santafe.miydh.smgyd.data.Educacion;
 import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
 import ar.gov.santafe.miydh.smgyd.data.Trabajo;
+import ar.gov.santafe.miydh.smgyd.services.ArchivoAdjuntoService;
 import ar.gov.santafe.miydh.smgyd.services.EducacionService;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
@@ -11,6 +14,10 @@ import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
 import jakarta.annotation.security.RolesAllowed;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,8 +31,10 @@ import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.formlayout.FormLayout.ResponsiveStep;
+import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H5;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.Notification.Position;
 import com.vaadin.flow.component.notification.NotificationVariant;
@@ -34,9 +43,13 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.component.upload.Upload;
+import com.vaadin.flow.component.upload.receivers.MultiFileMemoryBuffer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLink;
+import com.vaadin.flow.server.StreamRegistration;
+import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
 
@@ -48,6 +61,8 @@ public class EducaciónView extends Composite<VerticalLayout> {
     private final FichaService fichaService;
     private final EducacionService educacionService;
     private final NomencladoraService nomencladoraService;
+    private final ArchivoAdjuntoService aas;
+
     private Span ventana;
     private Educacion educacionView;
 
@@ -64,14 +79,17 @@ public class EducaciónView extends Composite<VerticalLayout> {
 
     private ComboBox<Nomencladora> comboBoxNivelEstudio = new ComboBox<Nomencladora>("Nivel de estudio");
     private ComboBox<Nomencladora> comboBoxNivelMaxEstudio = new ComboBox<>("Maximo nivel de estudio");
-    
-  
-    public EducaciónView(FichaService fichaS, EducacionService educacionS, NomencladoraService nomecladoraS) {
+
+    private Upload upload;
+    private Grid<ArchivoAdjuntoDTO> gridAdjuntos;
+
+    public EducaciónView(FichaService fichaS, EducacionService educacionS, NomencladoraService nomecladoraS,
+            ArchivoAdjuntoService aaService) {
 
         fichaService = fichaS;
         educacionService = educacionS;
         nomencladoraService = nomecladoraS;
-
+        aas = aaService;
         try {
             fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
             // LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
@@ -103,18 +121,22 @@ public class EducaciónView extends Composite<VerticalLayout> {
         getContent().getStyle().set("flex-grow", "1");
 
         HorizontalLayout horiz1 = new HorizontalLayout();
-        H5 fichaH5 = new H5("Ficha: ");
+        H5 fichaH5 = new H5("Ficha número: ");
         TextField fichaTextField = new TextField();
-        fichaTextField.setEnabled(false);
+        // fichaTextField.setEnabled(false);
+        fichaTextField.setReadOnly(true);
         horiz1.add(fichaH5, fichaTextField);
         horiz1.setWidthFull();
         fichaTextField.setValue(String.valueOf(fichaId));
+        fichaTextField.getStyle().setBackgroundColor("#d2b4de");
+        fichaTextField.getStyle().setFontSize("18px");
         getContent().setFlexGrow(1.0, horiz1);
         horiz1.addClassName(Gap.MEDIUM);
         horiz1.setWidth("100%");
         horiz1.setHeight("min-content");
         horiz1.setAlignItems(Alignment.CENTER);
         horiz1.setJustifyContentMode(JustifyContentMode.END);
+
         getContent().add(horiz1);
 
         cursaActualmente.setLabel("Cursa actualmente?");
@@ -139,22 +161,75 @@ public class EducaciónView extends Composite<VerticalLayout> {
             }
         });
 
-         // poblar campos con los datos que hay en la base de datos
-         educacionView = educacionService.obtenerPorFicha(fichaId);
-         poblarComponentes();
+        // poblar campos con los datos que hay en la base de datos
+        educacionView = educacionService.obtenerPorFicha(fichaId);
+        inicializarGrid();
+        poblarComponentes();
 
         formLayout.add(comboBoxNivelEstudio, tallerCual, cursaActualmente, comboBoxNivelMaxEstudio, sabeDelEmpa,
                 obsEmpa, observaciones);
         getContent().add(formLayout);
-
-       
 
         // actualizar datos
         buttonPrimary.addClickListener(event -> {
             // Obtener los valores de los campos del formulario
             this.actualizarEducacion();
         });
-        getContent().add(formLayout, buttonPrimary);
+      
+        HorizontalLayout renglon8 = new HorizontalLayout();
+        renglon8.addClassName(Gap.MEDIUM);
+        renglon8.setWidth("100%");
+        renglon8.setJustifyContentMode(JustifyContentMode.END);
+        renglon8.add(buttonPrimary);
+        getContent().add(renglon8);
+
+            // archivos adjuntos
+        MultiFileMemoryBuffer archivo = new MultiFileMemoryBuffer();
+        upload = new Upload(archivo);
+        upload.setUploadButton(new Button("Subir Archivo"));
+        // upload.setWidthFull();
+        upload.setWidth("25%");
+        upload.setMaxFileSize(10 * 1024 * 1024);
+        upload.setAcceptedFileTypes(".pdf");
+
+        // js para que cambie el label del drop
+        upload.getElement().executeJs("setTimeout(() => {" +
+                "const upload = document.querySelector('vaadin-upload');" +
+                "if (upload) {" +
+                "   const dropArea = upload.shadowRoot.querySelector('[part=drop-label]');" +
+                "   if (dropArea) {" +
+                "       dropArea.textContent = 'Soltar Archivo';" +
+                "   }" +
+                "}" +
+                "}, 0);");
+
+        upload.addSucceededListener(event -> {
+            String fileName = event.getFileName();
+            InputStream inputStream = archivo.getInputStream(fileName);
+            String mimeType = event.getMIMEType();
+            Double tamanioMb = ((event.getContentLength() / 1024.0) / 1024.0);
+            String tamanio = Double.toString(tamanioMb).substring(0, 5) + " Mb";
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm - dd/MM/yyyy");
+            String uploadDateTime = LocalDateTime.now().format(formatter);
+
+            try {
+                byte[] fileData = inputStream.readAllBytes();
+                Long ownerId = educacionView.getId();
+
+                boolean success = aas.crearArchivo(ownerId, fileName, fileData, uploadDateTime, tamanio, mimeType);
+                if (success) {
+                    Notification.show("Archivo cargado con éxito");
+                    refreshGrid();
+                } else {
+                    Notification.show("Error al guardar el archivo");
+                }
+            } catch (Exception e) {
+                Notification.show("Error al procesar el archivo: " + e.getMessage());
+            }
+        });
+
+        getContent().add(upload);
+        getContent().add(gridAdjuntos);
     }
 
     private void poblarComponentes() {
@@ -184,7 +259,7 @@ public class EducaciónView extends Composite<VerticalLayout> {
         observaciones.setValue(educacionView.getObservaciones() != null ? educacionView.getObservaciones() : "");
         sabeDelEmpa.setValue(educacionView.getSabeDelEempa() != null ? educacionView.getSabeDelEempa() : false);
         obsEmpa.setValue(educacionView.getObservacionesEempa() != null ? educacionView.getObservacionesEempa() : "");
-
+        refreshGrid();
     }
 
     public void actualizarEducacion() {
@@ -211,5 +286,57 @@ public class EducaciónView extends Composite<VerticalLayout> {
             notification.open();
             return;
         }
+    }
+
+    private void inicializarGrid() {
+        gridAdjuntos = new Grid<ArchivoAdjuntoDTO>();
+        gridAdjuntos.removeAllColumns();
+        gridAdjuntos.addColumn(item -> item.getNombreArchivo()).setHeader("Archivo");
+        gridAdjuntos.addColumn(item -> item.getTamanioArchivo()).setHeader("Tamaño");
+        gridAdjuntos.addColumn(item -> item.getFechaHoraSubida()).setHeader("Fecha");
+        gridAdjuntos.addComponentColumn(item -> {
+            Button downloadButton = new Button("Descargar");
+            downloadButton.setIcon(VaadinIcon.DOWNLOAD.create());
+            downloadButton.addClickListener(e -> {
+                ArchivoAdjunto archivoDescarga = aas.obtenerArchivoPorId(item.getId());
+                if (archivoDescarga != null) {
+                    StreamResource streamResource = createStreamResource(archivoDescarga);
+                    // Register the resource and get its URL
+                    StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry()
+                            .registerResource(streamResource);
+                    String resourceUrl = registration.getResourceUri().toString();
+                    // Trigger the download by navigating to the resource URL
+                    UI.getCurrent().getPage().executeJs("window.open($0)", resourceUrl);
+                } else {
+                    // Handle file not found case
+                    Notification.show("File not found.");
+                }
+            });
+            Button removeArchivo = new Button("");
+            removeArchivo.setIcon(VaadinIcon.CLOSE_CIRCLE.create());
+            removeArchivo.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+            removeArchivo.addClickListener(c -> {
+                // ras.borrar(item);
+                aas.borrarArchivo(item.getId());
+                if (aas.borrarArchivo(item.getId())) {
+                    refreshGrid();
+                    Notification.show("Archivo borrado con éxito.");
+                } else {
+                    Notification.show("No se pudo borrar el archivo.");
+                }
+            });
+
+            // si no tiene permiso para editar solo poner el de ver.
+            HorizontalLayout buttonLayout = new HorizontalLayout(downloadButton, removeArchivo);
+            return buttonLayout;
+        }).setHeader("Acciones");
+    }
+    private void refreshGrid() {
+        List<ArchivoAdjuntoDTO> adjuntos = aas.obtenerPorArchivoOwner(this.educacionView.getId());
+        gridAdjuntos.setItems(adjuntos);
+    }
+
+    private StreamResource createStreamResource(ArchivoAdjunto archivo) {
+        return new StreamResource(archivo.getNombreArchivo(), () -> new ByteArrayInputStream(archivo.getData()));
     }
 }

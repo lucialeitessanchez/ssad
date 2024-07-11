@@ -66,6 +66,9 @@ public class Intervencion {
     @JoinColumn(name = "tipo_intervencion_nomencladora")
     private Nomencladora tipoIntervencionNomencladora;
 
+    public Intervencion(){
+
+    }
 
     public Integer getIntervencionId() {
         return intervencionId;

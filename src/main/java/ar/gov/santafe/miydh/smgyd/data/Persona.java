@@ -8,30 +8,27 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
+
 import java.time.LocalDate;
-import java.time.LocalDate;
-import java.util.Set;
 
 
 @Entity
-public class Persona {
-
+public class Persona{
     @Id
     @Column(nullable = false, updatable = false)
     @SequenceGenerator(
-            name = "primary_sequence",
-            sequenceName = "primary_sequence",
+            name = "atributos_sequence",
+            sequenceName = "atributos_sequence",
             allocationSize = 1,
-            initialValue = 10000
+            initialValue = 100
     )
     @GeneratedValue(
             strategy = GenerationType.SEQUENCE,
             generator = "primary_sequence"
     )
-    private Integer personaId;
-
+    private Long Id;
+    
     @Column
     private String apellido;
 
@@ -40,6 +37,9 @@ public class Persona {
 
     @Column(length = 45)
     private String cuil;
+
+    @Column(length = 60)
+    private String cbu;
 
     @Column(nullable = false, length = 8)
     private String nrodoc;
@@ -86,11 +86,17 @@ public class Persona {
     @Column(length = 45)
     private String telefono;
 
+    @Column(length = 20)
+    private String empresaTelf;
+
     @Column(length = 45)
     private String codAreaOtro;
 
     @Column(length = 45)
     private String telefonoOtro;
+
+    @Column(length = 20)
+    private String empresaTelfAlt;
 
     @Column(length = 45)
     private String mail;
@@ -130,15 +136,6 @@ public class Persona {
     public Persona(String aDNI) {
         this.nrodoc=aDNI;
     }
-
-    public Integer getPersonaId() {
-        return personaId;
-    }
-
-    public void setPersonaId(final Integer personaId) {
-        this.personaId = personaId;
-    }
-
     public String getApellido() {
         return apellido;
     }
@@ -373,6 +370,31 @@ public class Persona {
 
     public void setGeneroNomencladora(final Nomencladora generoNomencladora) {
         this.generoNomencladora = generoNomencladora;
+    }
+    
+    public String getEmpresaTelf() {
+        return empresaTelf;
+    }
+    public void setEmpresaTelf(String empresaTelf) {
+        this.empresaTelf = empresaTelf;
+    }
+    public String getEmpresaTelfAlt() {
+        return empresaTelfAlt;
+    }
+    public void setEmpresaTelfAlt(String empresaTelfAlt) {
+        this.empresaTelfAlt = empresaTelfAlt;
+    }
+    public Long getId() {
+        return Id;
+    }
+    public void setId(Long id) {
+        Id = id;
+    }
+    public String getCbu() {
+        return cbu;
+    }
+    public void setCbu(String cbu) {
+        this.cbu = cbu;
     }
 
 }

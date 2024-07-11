@@ -7,6 +7,8 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.vaadin.flow.component.notification.Notification;
+
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.data.FichaRepository;
 import ar.gov.santafe.miydh.smgyd.data.Persona;
@@ -27,27 +29,12 @@ public class FichaService {
     private SaludService saludS;
 
     public List<Ficha> buscarPorDNI(String value) {
-        List<Ficha> result=new ArrayList<Ficha>();
-        List<Ficha> fichas=fr.findAll();
-        for(Ficha f: fichas){
-            if(f.getPersonaPersona().getNrodoc().contains(value)){
-                result.add(f);
-            }
-        }
+        List<Ficha> result=fr.findByNroDocContaining(value);
         return result;
     }
 
     public List<Ficha> buscarPorApellido(String value) {
-        List<Ficha> result=new ArrayList<Ficha>();
-        List<Ficha> fichas=fr.findAll();
-        for(Ficha f: fichas){
-            if(f.getPersonaPersona().getApellido()!=null){
-                if(f.getPersonaPersona().getApellido().contains(value)){
-                    result.add(f);
-                }
-            }
-            
-        }
+        List<Ficha> result=fr.findByApellidoContaining(value);
         return result;
     }
 
@@ -60,19 +47,9 @@ public class FichaService {
         return result;
     }
 
-    
-
-    public void asociarFicha(Long idFicha){
-        //se debería llamar al servicio de equipo para que haga esta lógica
-        Boolean permitirEdicion=true;//cambiar por metodo que valide permisos
-        
-        
-    }
-
     public Boolean crearFicha(String aDni) {
         if(!buscarPorDNI(aDni).isEmpty()){
             return false;
-            
         }
 
         Persona personaFicha=personaS.obtenerCrearPersona(aDni);

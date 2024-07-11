@@ -2,7 +2,6 @@ package ar.gov.santafe.miydh.smgyd.data;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -10,28 +9,28 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.SequenceGenerator;
+
 import java.time.LocalDate;
 
 
 @Entity
-public class Beneficio {
-
+public class Beneficio{
 
     @Id
     @Column(nullable = false, updatable = false)
     @SequenceGenerator(
-            name = "primary_sequence",
-            sequenceName = "primary_sequence",
+            name = "atributos_sequence",
+            sequenceName = "atributos_sequence",
             allocationSize = 1,
-            initialValue = 10000
+            initialValue = 100
     )
     @GeneratedValue(
             strategy = GenerationType.SEQUENCE,
             generator = "primary_sequence"
     )
-    private Integer beneficioId;
+    private Long Id;
 
-    @Column(name = "beneficio_sino", columnDefinition = "ENUM('SI', 'NO', 'EN TRAMITE')")
+    @Column(name = "beneficio_sino", columnDefinition = "ENUM('En trámite','No otorgado','Otorgado','Suspendido')")
     private String beneficioSino;
 
 
@@ -69,15 +68,6 @@ public class Beneficio {
 
     public Beneficio(){
 
-    }
-
-    
-    public Integer getBeneficioId() {
-        return beneficioId;
-    }
-
-    public void setBeneficioId(final Integer beneficioId) {
-        this.beneficioId = beneficioId;
     }
 
     public String getBeneficioSino() {
@@ -150,6 +140,14 @@ public class Beneficio {
 
     public void setTipoBeneficioNomencladora(final Nomencladora tipoBeneficioNomencladora) {
         this.tipoBeneficioNomencladora = tipoBeneficioNomencladora;
+    }
+
+    public Long getId() {
+        return Id;
+    }
+
+    public void setId(Long id) {
+        Id = id;
     }
 
     
