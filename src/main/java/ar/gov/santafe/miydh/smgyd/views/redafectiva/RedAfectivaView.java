@@ -97,7 +97,7 @@ public class RedAfectivaView extends Composite<VerticalLayout> {
         h5.setWidth("max-content");
         TextField field = new TextField();
       //  field.setEnabled(false);
-        field.setReadOnly(true);
+        field.setReadOnly(true);  
         field.setValue(String.valueOf(fichaId));
         layoutRow.setWidthFull();
         layoutRow.setHeight("min-content");

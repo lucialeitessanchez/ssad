@@ -117,13 +117,12 @@ public class IntervenirView extends Composite<VerticalLayout> implements BeforeE
         }
         // componentes ficha numero
         HorizontalLayout layoutRow = new HorizontalLayout();
-        layoutRow.setWidth("100%");
         HorizontalLayout layoutRowReferencia = new HorizontalLayout();
-        layoutRowReferencia.setWidth("60%");
         
         H5 h5referencia = new H5();
         H5 h5 = new H5();
         h5referencia.setText("ACA QUIERO QUE SALGA LA REFERENCIA DE LA SITUACION");
+       
         layoutRowReferencia.setAlignSelf(FlexComponent.Alignment.START, h5referencia);
         layoutRowReferencia.setJustifyContentMode(JustifyContentMode.START);
 
