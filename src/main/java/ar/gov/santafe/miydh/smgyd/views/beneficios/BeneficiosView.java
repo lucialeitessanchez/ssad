@@ -399,7 +399,6 @@ public class BeneficiosView extends Composite<VerticalLayout> {
             // Guarda solo la fecha de baja
             aBeneficio.setFechaBaja(fechaBajaPicker.getValue() != null ? fechaBajaPicker.getValue() : LocalDate.now());
             aBeneficio.setBeneficioSino("Dado de baja");
-            System.out.print("Entra guardar");
             beneficioService.actualizarBeneficio(aBeneficio);//llama al servicio para que 
             // Actualizar la grid después de editar
             refreshGrid();
