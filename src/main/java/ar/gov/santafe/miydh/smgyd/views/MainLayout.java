@@ -15,6 +15,7 @@ import ar.gov.santafe.miydh.smgyd.views.situacion.SituacionView;
 import ar.gov.santafe.miydh.smgyd.views.trabajo.TrabajoView;
 import ar.gov.santafe.miydh.smgyd.views.vivienda.ViviendaView;
 import ar.gov.santafe.miydh.smgyd.views.derivar.DerivacionView;
+import ar.gov.santafe.miydh.smgyd.views.equipo.EquipoView;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.avatar.Avatar;
@@ -157,12 +158,13 @@ public class MainLayout extends AppLayout {
     }
 
     private Component[] createMenuItems() {
-        MenuItemInfo administracion = new MenuItemInfo("Administracion", LineAwesomeIcon.TOOLS_SOLID.create(), AdministracionView.class);
+      //  MenuItemInfo administracion = new MenuItemInfo("Administracion", LineAwesomeIcon.TOOLS_SOLID.create(),AdministracionView.class);
 
         MenuBar administracionMenu = new MenuBar();
-        MenuItem administracionItem = administracionMenu.addItem(administracion);
+        MenuItem administracionItem = administracionMenu.addItem("Administracion");
+      
         administracionItem.getSubMenu().addItem(new RouterLink("Nomencladora", AdministracionView.class));
-        administracionItem.getSubMenu().addItem(new RouterLink("Equipos", ViviendaView.class));
+        administracionItem.getSubMenu().addItem(new RouterLink("Equipos", EquipoView.class));
 
         return new Component[]{
                 new MenuItemInfo("Fichas", LineAwesomeIcon.FILE_ALT.create(), FichasView.class),
@@ -174,9 +176,9 @@ public class MainLayout extends AppLayout {
                 new MenuItemInfo("Trabajo", LineAwesomeIcon.BRUSH_SOLID.create(), TrabajoView.class),
                 new MenuItemInfo("Red Afectiva", LineAwesomeIcon.HAND_HOLDING_HEART_SOLID.create(), RedAfectivaView.class),
                 new MenuItemInfo("Situaciones", LineAwesomeIcon.EXCLAMATION_TRIANGLE_SOLID.create(), SituacionView.class),
-                administracionMenu,
                 new MenuItemInfo("Reportes", LineAwesomeIcon.FILE_PDF_SOLID.create(), ReportesView.class),
-                new MenuItemInfo("Derivacion", LineAwesomeIcon.SHARE_SOLID.create(), DerivacionView.class),
+                administracionMenu,                
+               // new MenuItemInfo("Derivacion", LineAwesomeIcon.SHARE_SOLID.create(), DerivacionView.class),
         };
     }
 }

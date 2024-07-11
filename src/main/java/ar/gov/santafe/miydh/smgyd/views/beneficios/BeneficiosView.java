@@ -41,6 +41,8 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.Notification.Position;
+import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
@@ -190,7 +192,8 @@ public class BeneficiosView extends Composite<VerticalLayout> {
                 .setHeader("Tipo Beneficio");
         grid.addColumn(Beneficio::getBeneficioSino).setHeader("Estado");
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        //String fInicioCobro = beneficio -> beneficio.getTipoBeneficioNomencladora().format(formatter);
+        // String fInicioCobro = beneficio ->
+        // beneficio.getTipoBeneficioNomencladora().format(formatter);
         grid.addColumn(beneficio -> beneficio.getFechaInicioCobro().format(formatter)).setHeader("Fecha inicio cobro");
 
         grid.addComponentColumn(item -> {
@@ -308,7 +311,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         Dialog dialog = new Dialog();
         dialog.setCloseOnOutsideClick(false);
         dialog.setCloseOnEsc(false);
-        //dialog.setWidth("800px");
+        // dialog.setWidth("800px");
         VerticalLayout dialogLayout = new VerticalLayout();
         dialogLayout.setPadding(true);
         dialogLayout.setSpacing(true);
@@ -396,7 +399,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         dialog.setCloseOnOutsideClick(false);
         dialog.setCloseOnEsc(false);
         dialog.setWidth("1000px");
-        //dialog.setHeight("500px");
+        // dialog.setHeight("500px");
 
         VerticalLayout dialogLayout = new VerticalLayout();
         dialogLayout.setPadding(true);
@@ -457,13 +460,13 @@ public class BeneficiosView extends Composite<VerticalLayout> {
 
         // Botón de cancelar
         Button cancelButton = new Button("Cerrar", event -> dialog.close());
-        dialogLayout.add(tipoBeneficioComboBox,upload,gridAdjuntos);
-        
+        dialogLayout.add(tipoBeneficioComboBox, upload, gridAdjuntos);
+
         // Agregar el botón a un diseño horizontal
         HorizontalLayout buttonLayout = new HorizontalLayout(cancelButton);
         buttonLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
         dialog.add(dialogLayout, buttonLayout);
-     
+
         refreshGridAdjuntos();
         dialog.open();
     }
@@ -472,7 +475,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         Dialog dialog = new Dialog();
         dialog.setCloseOnOutsideClick(false);
         dialog.setCloseOnEsc(false);
-        
+
         VerticalLayout dialogLayout = new VerticalLayout();
         dialogLayout.setPadding(true);
         dialogLayout.setSpacing(true);
@@ -489,9 +492,8 @@ public class BeneficiosView extends Composite<VerticalLayout> {
 
         DatePicker fechaInicioCobroPicker = new DatePicker("Fecha Inicio Cobro");
         fechaInicioCobroPicker.setValue(
-            aBeneficio.getFechaInicioCobro() != null ? aBeneficio.getFechaInicioCobro() : LocalDate.now());
+                aBeneficio.getFechaInicioCobro() != null ? aBeneficio.getFechaInicioCobro() : LocalDate.now());
 
-        
         TextField observaciones = new TextField("Observaciones");
         observaciones.setValue(aBeneficio.getObservaciones() != null ? aBeneficio.getObservaciones() : "");
 
@@ -522,7 +524,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         dialogLayout.add(tipoBeneficioComboBox, beneficioComboBox, fechaInicioCobroPicker, fechaBajaPicker,
                 observaciones);
         dialog.add(dialogLayout);
-        dialog.add(saveButton,cancelButton);
+        dialog.add(saveButton, cancelButton);
         dialog.open();
     }
 
@@ -559,9 +561,15 @@ public class BeneficiosView extends Composite<VerticalLayout> {
                 aas.borrarArchivo(item.getId());
                 if (aas.borrarArchivo(item.getId())) {
                     refreshGridAdjuntos();
-                    Notification.show("Archivo borrado con éxito.");
+                    Notification notification = new Notification("Archivo borrado con éxito.", 3000,
+                            Position.TOP_CENTER);
+                    notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
+                    notification.open();
                 } else {
-                    Notification.show("No se pudo borrar el archivo.");
+                    Notification notification = new Notification("No se pudo borrar el archivo.", 3000,
+                            Position.TOP_CENTER);
+                    notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
+                    notification.open();
                 }
             });
 

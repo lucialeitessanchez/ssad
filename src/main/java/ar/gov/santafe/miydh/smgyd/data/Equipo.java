@@ -10,24 +10,16 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.SequenceGenerator;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-
 
 @Entity
 public class Equipo {
 
     @Id
     @Column(nullable = false, updatable = false)
-    @SequenceGenerator(
-            name = "primary_sequence",
-            sequenceName = "primary_sequence",
-            allocationSize = 1,
-            initialValue = 10000
-    )
-    @GeneratedValue(
-            strategy = GenerationType.SEQUENCE,
-            generator = "primary_sequence"
-    )
+    @SequenceGenerator(name = "primary_sequence", sequenceName = "primary_sequence", allocationSize = 1, initialValue = 10000)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "primary_sequence")
     private Integer equipoId;
 
     @Column
@@ -41,7 +33,20 @@ public class Equipo {
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "localidad_id")
+    
     private Localidad localidad;
+
+    public Equipo(String nombreEquipo2, String mailEquipo2, Localidad equipoLocalidadComboBox) {
+
+        this.nombreEquipo = nombreEquipo2;
+        this.mailEquipo = mailEquipo2;
+        this.localidad = equipoLocalidadComboBox;
+
+    }
+
+    public Equipo() {
+
+    }
 
     public Integer getEquipoId() {
         return equipoId;
