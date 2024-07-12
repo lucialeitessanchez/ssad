@@ -1,7 +1,10 @@
 package ar.gov.santafe.miydh.smgyd.services;
 
+import ar.gov.santafe.miydh.smgyd.data.Equipo;
 import ar.gov.santafe.miydh.smgyd.data.User;
 import ar.gov.santafe.miydh.smgyd.data.UserRepository;
+
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -41,4 +44,7 @@ public class UserService {
         return (int) repository.count();
     }
 
+    public List<User> traerTodos() {
+        return repository.findAll();
+    }
 }

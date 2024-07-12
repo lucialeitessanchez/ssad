@@ -18,6 +18,8 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.Notification.Position;
+import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
@@ -34,11 +36,16 @@ import com.vaadin.flow.server.VaadinSession;
 import ar.gov.santafe.miydh.smgyd.data.Beneficio;
 import ar.gov.santafe.miydh.smgyd.data.Equipo;
 import ar.gov.santafe.miydh.smgyd.data.Localidad;
+import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
 import ar.gov.santafe.miydh.smgyd.data.RedAfectiva;
+//import ar.gov.santafe.miydh.smgyd.data.Usuario;
+import ar.gov.santafe.miydh.smgyd.data.User;
 import ar.gov.santafe.miydh.smgyd.services.EquipoService;
+import ar.gov.santafe.miydh.smgyd.services.IntegranteEquipoService;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.LocalidadService;
 import ar.gov.santafe.miydh.smgyd.services.RedAfectivaService;
+import ar.gov.santafe.miydh.smgyd.services.UserService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
 import jakarta.annotation.security.RolesAllowed;
@@ -51,9 +58,11 @@ public class EquipoView extends Composite<VerticalLayout> {
 
     private final FichaService fichaService;
     private final EquipoService equipoService;
+    private final IntegranteEquipoService integranteEquipoService;
     private final LocalidadService localidadService;
+    private final UserService userService;
     private List<Equipo> listEquipos;
-
+    private List<User> listUsers;
     // componentes
     private Span ventana;
     private Grid<Equipo> eGrid;
@@ -65,22 +74,31 @@ public class EquipoView extends Composite<VerticalLayout> {
     private Dialog newIntegranteEquipoDialog;
     private VerticalLayout dialogVerticalLayout;
 
-    TextField nombreEquipoTextField; // Nombre Equipo
-    EmailField mailEquipoTextField;
     private ComboBox<Localidad> equipoLocalidadComboBox;
+    private ComboBox<User> userComboBox;
+    TextField nombreEquipoTextField; // Nombre Equipo
+    TextField nombreIntegranteTextField; // Nombre Integrante
+    EmailField mailEquipoTextField;
+
     TextArea observacionesTextArea; //
 
     private Button agregarEquipoButton;
     private Button cancelarAgregarEquipoButton;
+    private Button agregarIntegranteButton;
+    private Button cancelButton;
 
     private Integer fichaId;
     private Boolean fichaEditable;
     // private Equipo equipoView;
 
-    public EquipoView(EquipoService equipoServiceS, FichaService fichaServiceS, LocalidadService localidadServiceS) {
+    public EquipoView(UserService userS, EquipoService equipoServiceS, IntegranteEquipoService integranteEquipoS,
+            FichaService fichaServiceS,
+            LocalidadService localidadServiceS) {
         equipoService = equipoServiceS;
+        integranteEquipoService = integranteEquipoS;
         fichaService = fichaServiceS;
         localidadService = localidadServiceS;
+        userService = userS;
         listEquipos = new ArrayList<Equipo>();
 
         try {
@@ -153,7 +171,7 @@ public class EquipoView extends Composite<VerticalLayout> {
 
         List<Localidad> listLocalidades;
         listLocalidades = localidadService.traerTodas();
-        equipoLocalidadComboBox = new ComboBox<Localidad>("Localidad real"); // es el de residencia
+        equipoLocalidadComboBox = new ComboBox<Localidad>("Localidad"); // es el de residencia
         equipoLocalidadComboBox.setItems(listLocalidades);
         equipoLocalidadComboBox.setItemLabelGenerator(Localidad::getLocalidad);
 
@@ -179,9 +197,14 @@ public class EquipoView extends Composite<VerticalLayout> {
         agregarEquipoButton.addClickListener(e -> {
             if (nombreEquipoTextField.getValue().isBlank() ||
                     mailEquipoTextField.getValue().isBlank()
-            // equipoLocalidadComboBox.getValue().isBlank())
+             //equipoLocalidadComboBox.getValue().isBlank())
             ) {
-                Notification.show("Por favor complete todos los campos");
+
+                Notification notification = new Notification("Por favor complete todos los campos", 3000,
+                        Position.TOP_CENTER);
+                notification.addThemeVariants(NotificationVariant.LUMO_ERROR); // Cambiar el color a verde
+                notification.open();
+
             } else {
                 equipoService.crearEquipo(nombreEquipoTextField.getValue(),
                         mailEquipoTextField.getValue(),
@@ -216,13 +239,10 @@ public class EquipoView extends Composite<VerticalLayout> {
         eGrid.addComponentColumn(item -> {
             Button buttonEdit = new Button(new Icon(VaadinIcon.EDIT));
             buttonEdit.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
-            if (item.getFechaBaja() != null) {
-                buttonEdit.setEnabled(false);
-            }
             buttonEdit.addClickListener(e -> {
                 showEditEQDialog(item);
-            });
 
+            });
             Button removeEquipo = new Button(new Icon(VaadinIcon.TRASH));
             // removeEquipo.setIcon(VaadinIcon.CLOSE_CIRCLE.create());
             removeEquipo.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_SMALL);
@@ -237,10 +257,15 @@ public class EquipoView extends Composite<VerticalLayout> {
             Button agregarIntButton = new Button(new Icon(VaadinIcon.PLUS));
             agregarIntButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
             agregarIntButton.getElement().setAttribute("title", "Agregar Integrante");// cartelito de ayuda
-
             agregarIntButton.addClickListener(e -> {
                 openAgregarIntegranteDialog(item);
             });
+            if (item.getFechaBaja() != null) {
+                buttonEdit.setEnabled(false);
+                removeEquipo.setEnabled(false);
+                agregarIntButton.setEnabled(false);
+            }
+
             // si no tiene permiso para editar solo poner el de ver.
             HorizontalLayout buttonLayout = new HorizontalLayout(buttonEdit, removeEquipo, agregarIntButton);
             return buttonLayout;
@@ -296,24 +321,59 @@ public class EquipoView extends Composite<VerticalLayout> {
         newIntegranteEquipoDialog.open();
         newIntegranteEquipoDialog.setCloseOnOutsideClick(false);
         newIntegranteEquipoDialog.setCloseOnEsc(false);
-        newIntegranteEquipoDialog.setWidth("1000px");
+        newIntegranteEquipoDialog.setWidth("700px");
 
         VerticalLayout dialogLayout = new VerticalLayout();
         dialogLayout.setPadding(true);
         dialogLayout.setSpacing(true);
 
-        nombreEquipoTextField=new TextField("Equipo");
-        nombreEquipoTextField.setValue(equipo.getNombreEquipo());
-        nombreEquipoTextField.setWidth("80%");
-        dialogLayout.add(nombreEquipoTextField);
+        List<Equipo> listEquipos;
+        listEquipos = equipoService.traerTodos();
+        ComboBox<Equipo> equiposComboBox = new ComboBox<>("Equipo");
+        equiposComboBox.setItems(listEquipos);
+        equiposComboBox.setItemLabelGenerator(Equipo::getNombreEquipo);
+        equiposComboBox.setValue(equipo);
+        equiposComboBox.setWidth("100%");
+        equiposComboBox.setEnabled(false);
 
+        nombreIntegranteTextField = new TextField("Apellido y Nombre integrante");
+        nombreIntegranteTextField.setWidth("100%");
+
+        List<User> listUsers;
+        listUsers = userService.traerTodos();
+        userComboBox = new ComboBox<User>("Asociar Usuario"); // usuario del sistema
+        userComboBox.setItems(listUsers);
+        userComboBox.setItemLabelGenerator(User::getName);
+
+        dialogLayout.add(equiposComboBox, nombreIntegranteTextField, userComboBox);
+
+        agregarIntegranteButton = new Button("Agregar");
+        agregarIntegranteButton.addClickListener(e -> {
+            if (nombreIntegranteTextField.getValue().isBlank()) {
+                Notification notification = new Notification("Por favor complete datos del integrante.", 3000,
+                        Position.TOP_CENTER);
+                notification.addThemeVariants(NotificationVariant.LUMO_ERROR); // Cambiar el color a verde
+                notification.open();
+
+            } else {
+
+                integranteEquipoService.crearIntegranteEquipo(nombreIntegranteTextField.getValue(),
+                        equiposComboBox.getValue(),
+                        userComboBox.getValue());
+
+                // this.actualizarGridEQ();
+                newIntegranteEquipoDialog.close();
+
+            }
+
+        });
         // Botón de cancelar
         Button cancelButton = new Button("Cerrar", event -> newIntegranteEquipoDialog.close());
-         // Agregar el botón a un diseño horizontal
-         HorizontalLayout buttonLayout = new HorizontalLayout(cancelButton);
-         buttonLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
+        // Agregar el botón a un diseño horizontal
+        HorizontalLayout buttonLayout = new HorizontalLayout(cancelButton, agregarIntegranteButton);
+        buttonLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
 
-         newIntegranteEquipoDialog.add(dialogLayout, buttonLayout);
+        newIntegranteEquipoDialog.add(dialogLayout, buttonLayout);
 
     }
 }

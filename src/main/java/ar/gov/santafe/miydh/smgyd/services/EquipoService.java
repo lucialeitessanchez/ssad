@@ -16,7 +16,7 @@ import com.vaadin.flow.component.notification.NotificationVariant;
 import ar.gov.santafe.miydh.smgyd.data.Equipo;
 import ar.gov.santafe.miydh.smgyd.data.EquipoRepository;
 import ar.gov.santafe.miydh.smgyd.data.Localidad;
-import ar.gov.santafe.miydh.smgyd.data.RedAfectiva;
+//import ar.gov.santafe.miydh.smgyd.data.RedAfectiva;
 
 @Service
 public class EquipoService {
@@ -35,8 +35,19 @@ public class EquipoService {
 
         Equipo guardado = Er.save(aGuardar);
         if (guardado.getEquipoId() > 0) {
+
+            Notification notification = new Notification("Se guardó el Equipo correctamente", 3000,
+                    Position.TOP_CENTER);
+            notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
+            notification.open();
             return true;
+
         } else {
+
+            Notification notification = new Notification("No se pudo guardar el Equipo - Verifique", 3000,
+                    Position.TOP_CENTER);
+            notification.addThemeVariants(NotificationVariant.LUMO_ERROR); // Cambiar el color a verde
+            notification.open();
             return false;
         }
 
