@@ -11,6 +11,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Set;
 
 @Entity
@@ -23,15 +24,15 @@ public class IntegranteEquipo {
     private Integer integranteEquipoId;
 
     @Column
-    private LocalDate fechaAlta;
+    private LocalDateTime fechaAlta;
 
     @Column
-    private LocalDate fechaBaja;
+    private LocalDateTime fechaBaja;
 
     @Column
     private String nombres;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "equipo_equipo_id")
     private Equipo equipoEquipo;
 
@@ -60,6 +61,8 @@ public class IntegranteEquipo {
         this.nombres = nombres;
         this.equipoEquipo = equipoEquipo;
         this.user = userId;
+        this.fechaAlta=LocalDateTime.now();
+
     }
 
     public Integer getIntegranteEquipoId() {
@@ -70,19 +73,19 @@ public class IntegranteEquipo {
         this.integranteEquipoId = integranteEquipoId;
     }
 
-    public LocalDate getFechaAlta() {
+    public LocalDateTime getFechaAlta() {
         return fechaAlta;
     }
 
-    public void setFechaAlta(final LocalDate fechaAlta) {
+    public void setFechaAlta(final LocalDateTime fechaAlta) {
         this.fechaAlta = fechaAlta;
     }
 
-    public LocalDate getFechaBaja() {
+    public LocalDateTime getFechaBaja() {
         return fechaBaja;
     }
 
-    public void setFechaBaja(final LocalDate fechaBaja) {
+    public void setFechaBaja(final LocalDateTime fechaBaja) {
         this.fechaBaja = fechaBaja;
     }
 
