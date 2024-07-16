@@ -3,6 +3,7 @@ package ar.gov.santafe.miydh.smgyd.services;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,6 +16,7 @@ import com.vaadin.flow.component.notification.NotificationVariant;
 
 import ar.gov.santafe.miydh.smgyd.data.Equipo;
 import ar.gov.santafe.miydh.smgyd.data.EquipoRepository;
+import ar.gov.santafe.miydh.smgyd.data.IntegranteEquipo;
 import ar.gov.santafe.miydh.smgyd.data.Localidad;
 //import ar.gov.santafe.miydh.smgyd.data.RedAfectiva;
 

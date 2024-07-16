@@ -3,6 +3,7 @@ package ar.gov.santafe.miydh.smgyd.services;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -81,5 +82,13 @@ public class IntegranteEquipoService {
             notification.open();
         };
 
+    }
+
+    public IntegranteEquipo obtenerPorUser(User loggedUser) {
+        return IEr.findOneByUser(loggedUser).get(0);
+    }
+
+    public List<IntegranteEquipo> obtenerPorEquipo(Equipo equipoEquipo) {
+        return IEr.findByEquipoEquipo(equipoEquipo);
     }
 }

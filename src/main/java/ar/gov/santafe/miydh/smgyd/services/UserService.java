@@ -47,4 +47,8 @@ public class UserService {
     public List<User> traerTodos() {
         return repository.findAll();
     }
+
+    public User buscarPorUsername(String username) {
+        return repository.findByUsername(username);
+    }
 }

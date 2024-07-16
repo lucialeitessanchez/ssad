@@ -243,7 +243,7 @@ public class SituacionView extends Composite<VerticalLayout> {
         comboIntegEquipo = new ComboBox<IntegranteEquipo>("Integrante equipo");
         comboIntegEquipo.setItems(listIntegrantes);
         comboIntegEquipo.setItemLabelGenerator(integranteEquipo -> {
-            User user = integranteEquipo.getUsuario();
+            User user = integranteEquipo.getUser();
             return user.getName();
         });
         
@@ -482,8 +482,7 @@ public class SituacionView extends Composite<VerticalLayout> {
         comboIntegEquipo = new ComboBox<IntegranteEquipo>("Integrante equipo");
         comboIntegEquipo.setItems(listIntegrantesInter);
         comboIntegEquipo.setItemLabelGenerator(integranteEquipo -> {
-            User user = integranteEquipo.getUsuario();
-            return user.getName();
+            return integranteEquipo.getNombres();
         });        
         comboEquipo = new ComboBox<Equipo>("Equipo");
         comboEquipo.setItems(listEquipos);
@@ -561,6 +560,7 @@ public class SituacionView extends Composite<VerticalLayout> {
 
         nuevaIntervencionButton.addClickListener(e->{
             IntegranteEquipo integranteEquipoValue=this.obtenerIntegranteEquipo();
+            comboIntegEquipo.setItems(integranteEquipoService.obtenerPorEquipo(integranteEquipoValue.getEquipoEquipo()));
 
             fechaIntervencionDatePicker.setReadOnly(false);
             fechaIntervencionDatePicker.clear();
@@ -678,7 +678,7 @@ public class SituacionView extends Composite<VerticalLayout> {
                     notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                     notification.open();
                 } else {
-                    if(intervencionService.crearIntervencion(LocalDate.now(),situacionView,"Derivado a: "+destinoExternoDerivacion.getValue(),motivoDerivacion.getValue(),situacionView.getEquipo(),situacionView.getIntegranteEquipo(),"Derivación")){
+                    if(intervencionService.crearIntervencion(LocalDate.now(),situacionView,"Derivada a: "+destinoExternoDerivacion.getValue(),motivoDerivacion.getValue(),situacionView.getEquipo(),situacionView.getIntegranteEquipo(),"Derivación")){
                         Notification notification = new Notification("La intervención se guardó correctamente", 3000,
                             Position.TOP_CENTER);
                     notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
@@ -713,7 +713,7 @@ public class SituacionView extends Composite<VerticalLayout> {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String username=auth.getName();
         User loggedUser= userService.buscarPorUsername(username);
-        return integranteEquipoService.obtenerPorUsuario(loggedUser);
+        return integranteEquipoService.obtenerPorUser(loggedUser);
     }
 
 }
