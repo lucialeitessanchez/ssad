@@ -82,8 +82,7 @@ public class EquipoService {
                     Position.TOP_CENTER);
             notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
             notification.open();
-        }
-        ;
+        };
 
     }
 }

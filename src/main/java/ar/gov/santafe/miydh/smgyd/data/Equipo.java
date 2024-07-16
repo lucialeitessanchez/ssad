@@ -41,7 +41,7 @@ public class Equipo {
         this.nombreEquipo = nombreEquipo2;
         this.mailEquipo = mailEquipo2;
         this.localidad = equipoLocalidadComboBox;
-
+       
     }
 
     public Equipo() {

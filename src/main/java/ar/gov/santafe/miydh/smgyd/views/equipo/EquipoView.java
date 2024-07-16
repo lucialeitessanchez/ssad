@@ -1,5 +1,6 @@
 package ar.gov.santafe.miydh.smgyd.views.equipo;
 
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +36,7 @@ import com.vaadin.flow.server.VaadinSession;
 
 import ar.gov.santafe.miydh.smgyd.data.Beneficio;
 import ar.gov.santafe.miydh.smgyd.data.Equipo;
+import ar.gov.santafe.miydh.smgyd.data.IntegranteEquipo;
 import ar.gov.santafe.miydh.smgyd.data.Localidad;
 import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
 import ar.gov.santafe.miydh.smgyd.data.RedAfectiva;
@@ -62,10 +64,12 @@ public class EquipoView extends Composite<VerticalLayout> {
     private final LocalidadService localidadService;
     private final UserService userService;
     private List<Equipo> listEquipos;
+    private List<IntegranteEquipo> listIntegrantesEQ;
     private List<User> listUsers;
     // componentes
     private Span ventana;
     private Grid<Equipo> eGrid;
+    private Grid<IntegranteEquipo> integrantesGrid;
 
     private HorizontalLayout tituloEquipoHorizontal;
     private H3 tituloEquipoH3;
@@ -99,57 +103,9 @@ public class EquipoView extends Composite<VerticalLayout> {
         fichaService = fichaServiceS;
         localidadService = localidadServiceS;
         userService = userS;
+
         listEquipos = new ArrayList<Equipo>();
-
-        try {
-            fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
-            // LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
-            fichaEditable = (boolean) VaadinSession.getCurrent().getAttribute("editable");
-            // buscar datos asociados a esta entidad mediante su servicio
-        } catch (Exception e) {
-            fichaId = 0;
-            fichaEditable = false;
-            ventana = new Span(); // aviso de si no tiene ficha
-            ventana.setVisible(false);
-            ConfirmDialog dialog = new ConfirmDialog(); // ventana de dialogo
-            dialog.setHeader("No existe una ficha asociada a la sesión");
-            dialog.setText(
-                    "Asegúrate de elegir una en la pestaña de ''Fichas''");
-            RouterLink link = new RouterLink("Ir a Fichas", FichasView.class); // se crea el link a fichas
-
-            dialog.setConfirmText("Ir a ficha");
-            dialog.addConfirmListener(event -> {
-                // setStatus("Saved");
-                UI.getCurrent().navigate(FichasView.class); // se agrega al boton "ir a ficha" el link creado
-            });
-            dialog.open(); // se agrega a la vista la ventana
-        }
-
-        getContent().setWidth("100%");
-        getContent().getStyle().set("flex-grow", "1");
-
-        HorizontalLayout layoutRow = new HorizontalLayout();
-        H5 h5 = new H5();
-        h5.setText("Ficha número:");
-        layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
-        h5.setWidth("max-content");
-        TextField field = new TextField();
-
-        field.setReadOnly(true);
-        field.setValue(String.valueOf(fichaId));
-        layoutRow.setWidthFull();
-        layoutRow.setHeight("min-content");
-        layoutRow.setAlignItems(Alignment.CENTER);
-        layoutRow.setJustifyContentMode(JustifyContentMode.END);
-        layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
-        h5.setWidth("max-content");
-        field.setLabel("");
-        field.setWidth("min-content");
-        // field.setHeight("30px");
-        field.getStyle().setBackgroundColor("#d2b4de");
-        field.getStyle().setFontSize("18px");
-        layoutRow.add(h5, field);
-        getContent().add(layoutRow);
+        listIntegrantesEQ = new ArrayList<IntegranteEquipo>();
 
         inicializarComponentes();
         getContent().add(tituloEquipoHorizontal, eGrid);
@@ -197,14 +153,12 @@ public class EquipoView extends Composite<VerticalLayout> {
         agregarEquipoButton.addClickListener(e -> {
             if (nombreEquipoTextField.getValue().isBlank() ||
                     mailEquipoTextField.getValue().isBlank()
-             //equipoLocalidadComboBox.getValue().isBlank())
+            // equipoLocalidadComboBox.getValue().isBlank())
             ) {
-
                 Notification notification = new Notification("Por favor complete todos los campos", 3000,
                         Position.TOP_CENTER);
                 notification.addThemeVariants(NotificationVariant.LUMO_ERROR); // Cambiar el color a verde
                 notification.open();
-
             } else {
                 equipoService.crearEquipo(nombreEquipoTextField.getValue(),
                         mailEquipoTextField.getValue(),
@@ -227,14 +181,6 @@ public class EquipoView extends Composite<VerticalLayout> {
         eGrid.addColumn(Equipo::getMailEquipo).setHeader("Mail Equipo").setWidth("20%");
         eGrid.addColumn(equipo -> equipo.getLocalidad().getLocalidad()).setHeader("Localidad");
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-
-        // if (Equipo::getFechaBaja != null ) {
-        // eGrid.addColumn(equipo ->
-        // equipo.getFechaBaja().format(formatter)).setHeader("Fecha Baja");
-        // }
-        // grid.addColumn(beneficio ->
-        // beneficio.getFechaInicioCobro().format(formatter)).setHeader("Fecha inicio
-        // cobro");
         eGrid.addColumn(equipo -> equipo.getFechaBaja()).setHeader("Fecha Baja");
         eGrid.addComponentColumn(item -> {
             Button buttonEdit = new Button(new Icon(VaadinIcon.EDIT));
@@ -244,7 +190,6 @@ public class EquipoView extends Composite<VerticalLayout> {
 
             });
             Button removeEquipo = new Button(new Icon(VaadinIcon.TRASH));
-            // removeEquipo.setIcon(VaadinIcon.CLOSE_CIRCLE.create());
             removeEquipo.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_SMALL);
             removeEquipo.getElement().setAttribute("title", "Baja de Equipo");// cartelito de ayuda
             if (item.getFechaBaja() != null) {
@@ -278,7 +223,6 @@ public class EquipoView extends Composite<VerticalLayout> {
         nombreEquipoTextField.setValue("");
         mailEquipoTextField.setValue("");
         // equipoLocalidadComboBox.setValue(null);
-
     }
 
     private void actualizarGridEQ() {
@@ -361,8 +305,8 @@ public class EquipoView extends Composite<VerticalLayout> {
                         equiposComboBox.getValue(),
                         userComboBox.getValue());
 
-                // this.actualizarGridEQ();
-                newIntegranteEquipoDialog.close();
+                this.actualizarGridIEQ(equipo);
+                // newIntegranteEquipoDialog.close();
 
             }
 
@@ -373,7 +317,39 @@ public class EquipoView extends Composite<VerticalLayout> {
         HorizontalLayout buttonLayout = new HorizontalLayout(cancelButton, agregarIntegranteButton);
         buttonLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
 
-        newIntegranteEquipoDialog.add(dialogLayout, buttonLayout);
+        List<IntegranteEquipo> listIntegrantesEQ;
+        listIntegrantesEQ = integranteEquipoService.traerPorEquipo(equipo);
+        
+        // integrantesGrid
+        integrantesGrid = new Grid<IntegranteEquipo>();
+        integrantesGrid.setAllRowsVisible(true);
+        integrantesGrid.removeAllColumns();
+        integrantesGrid.addColumn(item -> item.getNombres()).setHeader("Apellido y nombre").setWidth("25%");
+        integrantesGrid.addColumn(item -> item.getIntegranteEquipoIntegranteEquipoUsuarios().getName())
+                .setHeader("Usuario asociado").setWidth("20%");
+        integrantesGrid.addColumn(item -> item.getFechaBaja()).setHeader("Fecha Baja");
+        integrantesGrid.addComponentColumn(item -> {
 
+            Button removeIntegrante = new Button(new Icon(VaadinIcon.TRASH));
+            removeIntegrante.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_SMALL);
+            removeIntegrante.getElement().setAttribute("title", "Baja de Equipo");// cartelito de ayuda
+            if (item.getFechaBaja() != null) {
+                removeIntegrante.setEnabled(false);
+            }
+            removeIntegrante.addClickListener(c -> {
+                integranteEquipoService.borrar(item);
+                actualizarGridIEQ(equipo);
+            });
+            HorizontalLayout buttonComponentes = new HorizontalLayout(removeIntegrante);
+            return buttonComponentes;
+        }).setHeader("Acciones");
+        integrantesGrid.setItems(listIntegrantesEQ);
+
+        newIntegranteEquipoDialog.add(dialogLayout, buttonLayout, integrantesGrid);
+    }
+
+    private void actualizarGridIEQ(Equipo equipo) {
+        this.listIntegrantesEQ = integranteEquipoService.traerPorEquipo(equipo);
+        integrantesGrid.setItems(listIntegrantesEQ);
     }
 }
