@@ -141,12 +141,12 @@ public class IntegranteEquipo {
     }
     
 
-    public User getIntegranteEquipoIntegranteEquipoUsuarios() {
+    public User getUser() {
         return user;
     }
 
-    public void setIntegranteEquipoIntegranteEquipoUsuarios(User integranteEquipoIntegranteEquipoUsuarios) {
-        this.user = integranteEquipoIntegranteEquipoUsuarios;
+    public void setUser(User anUser) {
+        this.user = anUser;
     }
 
     

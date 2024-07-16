@@ -7,14 +7,15 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.util.Set;
 
 @Entity
 @Table(name = "application_user")
 public class User extends AbstractEntity {
-
     private String username;
     private String name;
     @JsonIgnore
@@ -25,6 +26,7 @@ public class User extends AbstractEntity {
     @Lob
     @Column(length = 1000000)
     private byte[] profilePicture;
+
 
     public String getUsername() {
         return username;
