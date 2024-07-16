@@ -458,7 +458,7 @@ public class ReportesView extends Composite<VerticalLayout> {
                                 // document.add(new Paragraph("Condicion:
                                 // "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getCondicionViviendaNomencladora().getDescripcion()));
                                 Phrase phrase1 = new Phrase();
-                                phrase1.add(new Chunk("  Condicion: ", boldiFont));
+                                phrase1.add(new Chunk("Condicion: ", boldiFont));
                                 phrase1.add(new Chunk(viviendaService.obtenerPorFicha(ficha.getFichaId())
                                         .getCondicionViviendaNomencladora().getDescripcion()));
                                 document.add(phrase1);

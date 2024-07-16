@@ -343,7 +343,8 @@ public class ViviendaView extends Composite<VerticalLayout> {
         } else {
             if (!comboBoxTipoVivienda.getValue().getDescripcion().equals("")) {
                 viviendaView.setTipoViviendaNomencladora(comboBoxTipoVivienda.getValue());
-            } else if (!comboBoxCondicionVivienda.getValue().getDescripcion().equals("")) {
+            }
+            if (!comboBoxCondicionVivienda.getValue().getDescripcion().equals("")) {
                 viviendaView.setCondicionViviendaNomencladora(comboBoxCondicionVivienda.getValue());
             }
             viviendaView.setCondicionBaO(comboBoxCondicionBaño.getValue());
