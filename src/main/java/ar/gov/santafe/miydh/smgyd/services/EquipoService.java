@@ -14,6 +14,7 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.Notification.Position;
 import com.vaadin.flow.component.notification.NotificationVariant;
 
+import ar.gov.santafe.miydh.smgyd.data.Beneficio;
 import ar.gov.santafe.miydh.smgyd.data.Equipo;
 import ar.gov.santafe.miydh.smgyd.data.EquipoRepository;
 import ar.gov.santafe.miydh.smgyd.data.IntegranteEquipo;
@@ -29,6 +30,10 @@ public class EquipoService {
     public Optional<Equipo> obtenerPorIdEquipo(long id) {
         Optional<Equipo> result = Er.findById(id);
         return result;
+    }
+
+     public void crearEquipo(Equipo equipo) {
+        Er.save(equipo);
     }
 
     public boolean crearEquipo(String nombreEquipo, String mailEquipo, Localidad equipoLocalidadComboBox) {

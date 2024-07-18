@@ -26,6 +26,10 @@ public class IntegranteEquipoService {
     @Autowired
     private IntegranteEquipoRepository IEr;
 
+    public void crearIntegranteEquipo(IntegranteEquipo integranteEquipo) {
+        IEr.save(integranteEquipo);
+    }
+
     public boolean crearIntegranteEquipo(String nombres, Equipo equipoComboBox, User userComboBox) {
         // Ficha aFicha = fs.obtenerPorId(ficha_id);
         IntegranteEquipo aGuardar = new IntegranteEquipo(nombres, equipoComboBox, userComboBox);
