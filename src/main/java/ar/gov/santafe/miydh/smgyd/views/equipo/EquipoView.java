@@ -304,6 +304,54 @@ public class EquipoView extends Composite<VerticalLayout> {
         dialogo.open();
     }
 
+    private void openViewDialog(Equipo equipo) {
+        Dialog dialog = new Dialog();
+        dialog.setCloseOnOutsideClick(false);
+        dialog.setCloseOnEsc(false);
+        dialog.setWidth("500px");
+
+        VerticalLayout dialogLayout = new VerticalLayout();
+        dialogLayout.setPadding(true);
+        dialogLayout.setSpacing(true);
+        dialogLayout.setWidthFull(); // Ajustar el layout al ancho completo
+
+        H3 titulo = new H3("Visualizar Equipo");
+
+        nombreEquipo = new TextField("Nombre del Equipo");
+        nombreEquipo.setValue(equipo.getNombreEquipo());
+        nombreEquipo.setReadOnly(true);
+        nombreEquipo.setWidthFull();
+        
+        mailEquipo = new TextField("Mail del Equipo");
+        mailEquipo.setValue(equipo.getMailEquipo());
+        mailEquipo.setReadOnly(true);
+        mailEquipo.setWidthFull();
+
+        List<Localidad> listLocalidades = localidadService.traerTodas();
+        comboBoxLocalidad = new ComboBox<>("Localidad del Equipo");
+        comboBoxLocalidad.setItems(listLocalidades);
+        comboBoxLocalidad.setItemLabelGenerator(Localidad::getLocalidad);
+        comboBoxLocalidad.setValue(equipo.getLocalidad());
+        comboBoxLocalidad.setReadOnly(true);
+        comboBoxLocalidad.setWidthFull();
+        
+        dialogLayout.add(titulo, nombreEquipo, mailEquipo, comboBoxLocalidad);
+
+        // Añadir la grilla de integrantes del equipo
+        Grid<IntegranteEquipo> integrantesGrid = new Grid<>(IntegranteEquipo.class, false);
+        integrantesGrid.addColumn(integrante -> integrante.getNombres()).setHeader("Integrantes del equipo");
+        integrantesGrid.setItems(integranteEquipoService.traerPorEquipo(equipo));
+        dialogLayout.add(integrantesGrid);
+
+        Button closeButton = new Button("Cerrar", event -> dialog.close());
+        closeButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+
+        dialogLayout.add(closeButton);
+
+        dialog.add(dialogLayout);
+        dialog.open();
+    }
+
     private void refrescarGrid() {
         listaEquipos = equipoService.traerTodos();
         if (listaEquipos.isEmpty()) {
@@ -342,7 +390,11 @@ public class EquipoView extends Composite<VerticalLayout> {
             addIntegranteButton.getElement().setAttribute("title", "Agregar Integrante");
             addIntegranteButton.addClickListener(e -> abrirDialogoAgregarIntegrante(item));
 
-            buttonsLayout.add(editButton,deleteButton, addIntegranteButton);
+            Button viewButton = new Button(new Icon(VaadinIcon.EYE));
+            viewButton.addClickListener(event -> openViewDialog(item));
+            viewButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+
+            buttonsLayout.add(editButton,deleteButton, addIntegranteButton,viewButton);
             if (item.getFechaBaja() != null) {
                 editButton.setEnabled(false);
                 deleteButton.setEnabled(false);
