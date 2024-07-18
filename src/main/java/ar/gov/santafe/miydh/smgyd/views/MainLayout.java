@@ -10,6 +10,8 @@ import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
 import ar.gov.santafe.miydh.smgyd.views.intervenir.IntervenirView;
 import ar.gov.santafe.miydh.smgyd.views.redafectiva.RedAfectivaView;
 import ar.gov.santafe.miydh.smgyd.views.reportes.ReportesView;
+import ar.gov.santafe.miydh.smgyd.views.reportes.ReporteSituacionView;
+
 import ar.gov.santafe.miydh.smgyd.views.salud.SaludView;
 import ar.gov.santafe.miydh.smgyd.views.situacion.SituacionView;
 import ar.gov.santafe.miydh.smgyd.views.trabajo.TrabajoView;
@@ -185,7 +187,7 @@ public class MainLayout extends AppLayout {
         MenuItem reporteItem = reporteMenu.addItem("Reportes");
 
         reporteItem.getSubMenu().addItem(new RouterLink("Reporte de Fichas", ReportesView.class));
-        reporteItem.getSubMenu().addItem(new RouterLink("Reporte de Situaciones", ReportesView.class));
+        reporteItem.getSubMenu().addItem(new RouterLink("Reporte de Situaciones", ReporteSituacionView.class));
 
         return new Component[] {
                 new MenuItemInfo("Fichas", LineAwesomeIcon.FILE_ALT.create(), FichasView.class),
