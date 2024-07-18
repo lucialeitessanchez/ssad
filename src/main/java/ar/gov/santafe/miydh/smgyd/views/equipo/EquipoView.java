@@ -391,6 +391,8 @@ public class EquipoView extends Composite<VerticalLayout> {
             addIntegranteButton.addClickListener(e -> abrirDialogoAgregarIntegrante(item));
 
             Button viewButton = new Button(new Icon(VaadinIcon.EYE));
+            viewButton.addThemeVariants(ButtonVariant.LUMO_SUCCESS, ButtonVariant.LUMO_SMALL);
+            addIntegranteButton.getElement().setAttribute("title", "Ver Equipo");
             viewButton.addClickListener(event -> openViewDialog(item));
             viewButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
 
