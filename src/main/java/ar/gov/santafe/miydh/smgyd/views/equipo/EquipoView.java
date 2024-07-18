@@ -23,7 +23,9 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.VaadinSession;
 
 import ar.gov.santafe.miydh.smgyd.data.Equipo;
+import ar.gov.santafe.miydh.smgyd.data.IntegranteEquipo;
 import ar.gov.santafe.miydh.smgyd.data.Localidad;
+import ar.gov.santafe.miydh.smgyd.data.User;
 import ar.gov.santafe.miydh.smgyd.services.EquipoService;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.IntegranteEquipoService;
@@ -51,6 +53,7 @@ public class EquipoView extends Composite<VerticalLayout> {
     private TextField mailEquipo;
     private ComboBox<Localidad> comboBoxLocalidad;
     private Equipo equipoView;
+    private ComboBox<User> userComboBox;
 
     public EquipoView(UserService userS, EquipoService equipoServiceS, IntegranteEquipoService integranteEquipoS,
                     FichaService fichaServiceS, LocalidadService localidadServiceS) {
@@ -84,6 +87,7 @@ public class EquipoView extends Composite<VerticalLayout> {
         Dialog dialogo = new Dialog();
         dialogo.setCloseOnOutsideClick(false);
         dialogo.setCloseOnEsc(false);
+        dialogo.setWidth("400px");
 
         VerticalLayout dialogLayout = new VerticalLayout();
         dialogLayout.setPadding(true);
@@ -91,15 +95,20 @@ public class EquipoView extends Composite<VerticalLayout> {
         
 
         H3 titulo = new H3("Equipo nuevo");
-
+        titulo.setWidthFull();
+        
         nombreEquipo = new TextField("Nombre del Equipo");
+        nombreEquipo.setWidthFull();
+        
         mailEquipo = new TextField("Mail del Equipo");
+        mailEquipo.setWidthFull(); 
 
         List<Localidad> listLocalidades = localidadService.traerTodas();
         comboBoxLocalidad = new ComboBox<>("Localidad del Equipo");
         comboBoxLocalidad.setItems(listLocalidades);
         comboBoxLocalidad.setItemLabelGenerator(Localidad::getLocalidad);
-
+        comboBoxLocalidad.setWidthFull();
+        
         dialogLayout.add(titulo, nombreEquipo, mailEquipo, comboBoxLocalidad);
 
         Button saveButton = new Button("Guardar", event -> {
@@ -128,6 +137,7 @@ public class EquipoView extends Composite<VerticalLayout> {
         Dialog dialog = new Dialog();
         dialog.setCloseOnOutsideClick(false);
         dialog.setCloseOnEsc(false);
+        dialog.setWidth("400px");
 
         VerticalLayout dialogLayout = new VerticalLayout();
         dialogLayout.setPadding(true);
@@ -135,18 +145,23 @@ public class EquipoView extends Composite<VerticalLayout> {
         dialogLayout.setWidthFull(); // Ajustar el layout al ancho completo
 
         H3 titulo = new H3("Editar Equipo");
-
+        titulo.setWidthFull();
+        
         nombreEquipo = new TextField("Nombre del Equipo");
         nombreEquipo.setValue(nEquipo.getNombreEquipo());
-
+        nombreEquipo.setWidthFull();
+        
         mailEquipo = new TextField("Mail del Equipo");
         mailEquipo.setValue(nEquipo.getMailEquipo());
+        mailEquipo.setWidthFull(); 
 
         List<Localidad> listLocalidades = localidadService.traerTodas();
         comboBoxLocalidad = new ComboBox<>("Localidad del Equipo");
         comboBoxLocalidad.setItems(listLocalidades);
         comboBoxLocalidad.setItemLabelGenerator(Localidad::getLocalidad);
         comboBoxLocalidad.setValue(nEquipo.getLocalidad());
+        comboBoxLocalidad.setWidthFull();
+        
         dialogLayout.add(titulo, nombreEquipo, mailEquipo, comboBoxLocalidad);
 
         Button saveButton = new Button("Guardar", event -> {
@@ -176,6 +191,7 @@ public class EquipoView extends Composite<VerticalLayout> {
         Dialog dialog = new Dialog();
         dialog.setCloseOnOutsideClick(false);
         dialog.setCloseOnEsc(false);
+        dialog.setWidth("500px");
 
         VerticalLayout dialogLayout = new VerticalLayout();
         dialogLayout.setPadding(true);
@@ -183,21 +199,25 @@ public class EquipoView extends Composite<VerticalLayout> {
         dialogLayout.setWidthFull(); // Ajustar el layout al ancho completo
 
         H3 titulo = new H3("Dar baja Equipo");
-
+        titulo.setWidthFull();
+        
         nombreEquipo = new TextField("Nombre del Equipo");
         nombreEquipo.setValue(nEquipo.getNombreEquipo());
         nombreEquipo.setEnabled(false); // los desabilito para que no puedan cambiar solo la fecha de baja
-
+        nombreEquipo.setWidthFull();
+        
         mailEquipo = new TextField("Mail del Equipo");
         mailEquipo.setValue(nEquipo.getMailEquipo());
         mailEquipo.setEnabled(false);
-
+        mailEquipo.setWidthFull();
+        
         List<Localidad> listLocalidades = localidadService.traerTodas();
         comboBoxLocalidad = new ComboBox<>("Localidad del Equipo");
         comboBoxLocalidad.setItems(listLocalidades);
         comboBoxLocalidad.setItemLabelGenerator(Localidad::getLocalidad);
         comboBoxLocalidad.setValue(nEquipo.getLocalidad());
         comboBoxLocalidad.setEnabled(false);
+        comboBoxLocalidad.setWidthFull();
         
         DatePicker fechaBajaPicker = new DatePicker("Fecha baja de Equipo");
         fechaBajaPicker.setValue(LocalDate.now());
@@ -209,6 +229,9 @@ public class EquipoView extends Composite<VerticalLayout> {
             equipoView.setNombreEquipo(nombreEquipo.getValue());
             equipoView.setMailEquipo(mailEquipo.getValue());
             equipoView.setLocalidadLocalidad(comboBoxLocalidad.getValue());
+            
+            LocalDate fechaBaja = fechaBajaPicker.getValue();
+            equipoView.setFechaBaja(fechaBaja != null ? fechaBaja.atStartOfDay() : null);
 
             equipoService.crearEquipo(equipoView);
             refrescarGrid();
@@ -225,6 +248,60 @@ public class EquipoView extends Composite<VerticalLayout> {
 
         dialog.add(dialogLayout);
         dialog.open();
+    }
+
+    private void abrirDialogoAgregarIntegrante(Equipo equipo) {
+        Dialog dialogo = new Dialog();
+        dialogo.setCloseOnOutsideClick(false);
+        dialogo.setCloseOnEsc(false);
+        dialogo.setWidth("500px");
+        IntegranteEquipo nuevoIntegrante = new IntegranteEquipo();
+
+        VerticalLayout dialogLayout = new VerticalLayout();
+        dialogLayout.setPadding(true);
+        dialogLayout.setSpacing(true);
+
+        H3 titulo = new H3("Agregar Integrante a "+equipo.getNombreEquipo());
+        titulo.setWidthFull();
+
+        TextField nombreIntegrante = new TextField("Nombre y Apellido del Integrante");
+        nombreIntegrante.setWidthFull();
+
+        DatePicker fechaAltaPicker = new DatePicker("Fecha Alta de Integrante");
+        fechaAltaPicker.setValue(LocalDate.now());
+
+        List<User> listUsers;
+        listUsers = userService.traerTodos();
+        userComboBox = new ComboBox<User>("Asociar Usuario"); // usuario del sistema
+        userComboBox.setItems(listUsers);
+        userComboBox.setItemLabelGenerator(User::getName);
+        userComboBox.setWidthFull();
+
+
+        Button saveButton = new Button("Guardar", event -> {
+            
+            nuevoIntegrante.setNombres(nombreIntegrante.getValue());
+            nuevoIntegrante.setEquipoEquipo(equipo);
+            nuevoIntegrante.setIntegranteEquipoIntegranteEquipoUsuarios(userComboBox.getValue());
+
+            LocalDate fechaAlta = fechaAltaPicker.getValue();
+            nuevoIntegrante.setFechaAlta(fechaAlta != null ? fechaAlta.atStartOfDay() : null); //se agrega esto porque la fecha es datetime
+
+            integranteEquipoService.crearIntegranteEquipo(nuevoIntegrante);
+            refrescarGrid();
+
+            dialogo.close();
+        });
+        saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+
+        Button cancelButton = new Button("Cancelar", event -> dialogo.close());
+
+        HorizontalLayout buttonsLayout = new HorizontalLayout(saveButton, cancelButton);
+
+        dialogLayout.add(titulo, nombreIntegrante,fechaAltaPicker, userComboBox,buttonsLayout);
+
+        dialogo.add(dialogLayout);
+        dialogo.open();
     }
 
     private void refrescarGrid() {
@@ -260,10 +337,16 @@ public class EquipoView extends Composite<VerticalLayout> {
             deleteButton.getElement().setAttribute("title", "Baja de Equipo");// cartelito de ayuda
             deleteButton.addClickListener(e -> openDeleteDialog(item)); // que le abra y le pida la fecha de baja
 
-            buttonsLayout.add(editButton,deleteButton);
+            Button addIntegranteButton = new Button(new Icon(VaadinIcon.USER));
+            addIntegranteButton.addThemeVariants(ButtonVariant.LUMO_SUCCESS, ButtonVariant.LUMO_SMALL);
+            addIntegranteButton.getElement().setAttribute("title", "Agregar Integrante");
+            addIntegranteButton.addClickListener(e -> abrirDialogoAgregarIntegrante(item));
+
+            buttonsLayout.add(editButton,deleteButton, addIntegranteButton);
             if (item.getFechaBaja() != null) {
                 editButton.setEnabled(false);
                 deleteButton.setEnabled(false);
+                addIntegranteButton.setEnabled(false);
             }
             return buttonsLayout;
         }).setHeader("Acciones");
