@@ -26,10 +26,27 @@ public class IntegranteEquipoService {
     @Autowired
     private IntegranteEquipoRepository IEr;
 
-    public void crearIntegranteEquipo(IntegranteEquipo integranteEquipo) {
-        IEr.save(integranteEquipo);
-    }
+    public boolean crearIntegranteEquipo(IntegranteEquipo integranteEquipo) {
+        IntegranteEquipo guardado= IEr.save(integranteEquipo);
+        if (guardado.getIntegranteEquipoId() > 0) {
 
+            Notification notification = new Notification("Se guardó correctamente el integrante", 3000,
+                    Position.TOP_CENTER);
+            notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
+            notification.open();
+            return true;
+
+        } else {
+            Notification notification = new Notification("No se pudo guardar el integrante", 3000,
+                    Position.TOP_CENTER);
+            notification.addThemeVariants(NotificationVariant.LUMO_ERROR); // Cambiar el color a verde
+            notification.open();
+
+            return false;
+        }
+
+    }
+/*
     public boolean crearIntegranteEquipo(String nombres, Equipo equipoComboBox, User userComboBox) {
         // Ficha aFicha = fs.obtenerPorId(ficha_id);
         IntegranteEquipo aGuardar = new IntegranteEquipo(nombres, equipoComboBox, userComboBox);
@@ -53,7 +70,7 @@ public class IntegranteEquipoService {
         }
 
     }
-
+*/
     public List<String> obtenerIntegrantes() {
         List<String> result = new ArrayList<String>();
         for (IntegranteEquipo ie : this.IEr.findAll()) {
