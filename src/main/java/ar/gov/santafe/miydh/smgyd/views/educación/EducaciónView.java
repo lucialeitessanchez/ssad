@@ -157,7 +157,7 @@ public class EducaciónView extends Composite<VerticalLayout> {
 
         formLayout.add(comboBoxNivelEstudio, tallerCual, cursaActualmente, comboBoxNivelMaxEstudio, sabeDelEmpa,
                 obsEmpa, observaciones);
-        getContent().add(formLayout);
+        getContent().add(formLayout,gridAdjuntos);
 
     
 
@@ -174,7 +174,7 @@ public class EducaciónView extends Composite<VerticalLayout> {
         gridAdjuntos.setItems(adjuntos);
     }
 
-     private StreamResource createStreamResource(ArchivoAdjunto archivo) {
+    private StreamResource createStreamResource(ArchivoAdjunto archivo) {
         return new StreamResource(archivo.getNombreArchivo(), () -> new ByteArrayInputStream(archivo.getData()));
     }
 
