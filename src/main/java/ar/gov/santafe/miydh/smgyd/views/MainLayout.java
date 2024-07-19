@@ -10,6 +10,8 @@ import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
 import ar.gov.santafe.miydh.smgyd.views.intervenir.IntervenirView;
 import ar.gov.santafe.miydh.smgyd.views.redafectiva.RedAfectivaView;
 import ar.gov.santafe.miydh.smgyd.views.reportes.ReportesView;
+import ar.gov.santafe.miydh.smgyd.views.reportes.ReporteSituacionView;
+
 import ar.gov.santafe.miydh.smgyd.views.salud.SaludView;
 import ar.gov.santafe.miydh.smgyd.views.situacion.SituacionView;
 import ar.gov.santafe.miydh.smgyd.views.trabajo.TrabajoView;
@@ -17,9 +19,12 @@ import ar.gov.santafe.miydh.smgyd.views.vivienda.ViviendaView;
 import ar.gov.santafe.miydh.smgyd.views.derivar.DerivacionView;
 import ar.gov.santafe.miydh.smgyd.views.equipo.EquipoView;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.avatar.Avatar;
+import com.vaadin.flow.component.contextmenu.HasMenuItems;
 import com.vaadin.flow.component.contextmenu.MenuItem;
+import com.vaadin.flow.component.contextmenu.SubMenu;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
@@ -28,7 +33,9 @@ import com.vaadin.flow.component.html.Nav;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.html.UnorderedList;
 import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.menubar.MenuBar;
+import com.vaadin.flow.component.menubar.MenuBarVariant;
 import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.auth.AccessAnnotationChecker;
 import com.vaadin.flow.theme.lumo.LumoUtility.AlignItems;
@@ -47,6 +54,8 @@ import com.vaadin.flow.theme.lumo.LumoUtility.Whitespace;
 import com.vaadin.flow.theme.lumo.LumoUtility.Width;
 import com.vaadin.flow.theme.lumo.LumoUtility.Overflow;
 import java.util.Optional;
+
+import javax.swing.border.LineBorder;
 
 import org.vaadin.lineawesome.LineAwesomeIcon;
 
@@ -158,15 +167,29 @@ public class MainLayout extends AppLayout {
     }
 
     private Component[] createMenuItems() {
-      //  MenuItemInfo administracion = new MenuItemInfo("Administracion", LineAwesomeIcon.TOOLS_SOLID.create(),AdministracionView.class);
+        // MenuItemInfo administracion = new MenuItemInfo("Administracion",
+        // LineAwesomeIcon.TOOLS_SOLID.create(),AdministracionView.class);
+
+        Icon icon = new Icon(VaadinIcon.CLIPBOARD_TEXT);
+        Icon icon2 = new Icon(VaadinIcon.COG);
 
         MenuBar administracionMenu = new MenuBar();
+        administracionMenu.addThemeVariants(MenuBarVariant.LUMO_ICON);
+
+        administracionMenu.setThemeName("tertiary-inline contrast");
         MenuItem administracionItem = administracionMenu.addItem("Administracion");
-      
+
         administracionItem.getSubMenu().addItem(new RouterLink("Nomencladora", AdministracionView.class));
         administracionItem.getSubMenu().addItem(new RouterLink("Equipos", EquipoView.class));
 
-        return new Component[]{
+        MenuBar reporteMenu = new MenuBar();
+        reporteMenu.setThemeName("tertiary-inline contrast");
+        MenuItem reporteItem = reporteMenu.addItem("Reportes");
+
+        reporteItem.getSubMenu().addItem(new RouterLink("Reporte de Fichas", ReportesView.class));
+        reporteItem.getSubMenu().addItem(new RouterLink("Reporte de Situaciones", ReporteSituacionView.class));
+
+        return new Component[] {
                 new MenuItemInfo("Fichas", LineAwesomeIcon.FILE_ALT.create(), FichasView.class),
                 new MenuItemInfo("Datos Personales", LineAwesomeIcon.USER.create(), DatosPersonalesView.class),
                 new MenuItemInfo("Salud", LineAwesomeIcon.HEARTBEAT_SOLID.create(), SaludView.class),
@@ -174,11 +197,19 @@ public class MainLayout extends AppLayout {
                 new MenuItemInfo("Beneficios", LineAwesomeIcon.PIGGY_BANK_SOLID.create(), BeneficiosView.class),
                 new MenuItemInfo("Educación", LineAwesomeIcon.SCHOOL_SOLID.create(), EducaciónView.class),
                 new MenuItemInfo("Trabajo", LineAwesomeIcon.BRUSH_SOLID.create(), TrabajoView.class),
-                new MenuItemInfo("Red Afectiva", LineAwesomeIcon.HAND_HOLDING_HEART_SOLID.create(), RedAfectivaView.class),
-                new MenuItemInfo("Situaciones", LineAwesomeIcon.EXCLAMATION_TRIANGLE_SOLID.create(), SituacionView.class),
-                new MenuItemInfo("Reportes", LineAwesomeIcon.FILE_PDF_SOLID.create(), ReportesView.class),
-                administracionMenu,                
-               // new MenuItemInfo("Derivacion", LineAwesomeIcon.SHARE_SOLID.create(), DerivacionView.class),
+                new MenuItemInfo("Red Afectiva", LineAwesomeIcon.HAND_HOLDING_HEART_SOLID.create(),
+                        RedAfectivaView.class),
+                new MenuItemInfo("Situaciones", LineAwesomeIcon.EXCLAMATION_TRIANGLE_SOLID.create(),
+                        SituacionView.class),
+                // new MenuItemInfo("Reportes", LineAwesomeIcon.FILE_PDF_SOLID.create(),
+                // ReportesView.class),
+                icon,
+                reporteMenu,
+                icon2,
+                administracionMenu,
+                // new MenuItemInfo("Derivacion", LineAwesomeIcon.SHARE_SOLID.create(),
+                // DerivacionView.class),
         };
     }
+
 }

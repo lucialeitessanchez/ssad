@@ -34,6 +34,7 @@ import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.H5;
 import com.vaadin.flow.component.html.Header;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -88,8 +89,9 @@ public class ReportesView extends Composite<VerticalLayout> {
         this.educacionService = educacionService;
         this.trabajoService = trabajoService;
         // Title
-        H1 title = new H1("Reportes de personas");
-        H3 subT = new H3("Selecciona las fichas que desea exportar");
+        H1 title = new H1("Reporte de Fichas");
+        H3 subT = new H3("Selecciona las fichas y la pestaña que desea exportar");
+        H5 tituloCombo = new H5("Pestañas");
         // Content
         VerticalLayout content = new VerticalLayout();
         getContent().add(title, subT);
@@ -100,6 +102,7 @@ public class ReportesView extends Composite<VerticalLayout> {
         if (fichasObtenidas.size() <= 0) {
             Notification.show("No se encontraron fichas.");
         } else {
+            
             // Lista de fichas con checkboxes
             for (Ficha ficha : fichasObtenidas) {
                 Integer fichaId = ficha.getFichaId();
@@ -112,7 +115,7 @@ public class ReportesView extends Composite<VerticalLayout> {
                 checkboxList.add(checkbox);
                 content.add(new HorizontalLayout(checkbox));
             }
-
+            //content.add(new HorizontalLayout(tituloCombo));
             // Botón para exportar a PDF
             exportButton = new Button("Exportar a PDF", e -> exportToPDF());
             exportButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
@@ -123,7 +126,7 @@ public class ReportesView extends Composite<VerticalLayout> {
             comboBoxOptions.setItems("Datos personales", "Salud", "Vivienda", "Beneficios", "Educación", "Trabajo");
             comboBoxOptions.addValueChangeListener(e -> selectedOption = e.getValue());
 
-            horiLa.add(comboBoxOptions, exportButton);
+            horiLa.add(tituloCombo,comboBoxOptions, exportButton);
         }
 
         // Add components to the view
@@ -458,7 +461,7 @@ public class ReportesView extends Composite<VerticalLayout> {
                                 // document.add(new Paragraph("Condicion:
                                 // "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getCondicionViviendaNomencladora().getDescripcion()));
                                 Phrase phrase1 = new Phrase();
-                                phrase1.add(new Chunk("  Condicion: ", boldiFont));
+                                phrase1.add(new Chunk("Condicion: ", boldiFont));
                                 phrase1.add(new Chunk(viviendaService.obtenerPorFicha(ficha.getFichaId())
                                         .getCondicionViviendaNomencladora().getDescripcion()));
                                 document.add(phrase1);
