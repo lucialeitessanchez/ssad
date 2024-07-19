@@ -44,6 +44,7 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -103,7 +104,7 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
         H1 title = new H1("Reporte de situaciones");
 
         H5 subT = new H5("Criterios de búsqueda");
-
+       
         // Content
         VerticalLayout contenedor = new VerticalLayout();
         HorizontalLayout r1 = new HorizontalLayout();
@@ -114,7 +115,7 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
         r1.setMargin(true);
         r2.setMargin(true);
 
-        //contenedor.getStyle().set("border", "1px solid #d5dbdb");
+        // contenedor.getStyle().set("border", "1px solid #d5dbdb");
 
         // r1.setJustifyContentMode(JustifyContentMode.CENTER);
         // r2.setJustifyContentMode(JustifyContentMode.CENTER);
@@ -139,8 +140,9 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
         // Add components to the view
 
         buttonPrimary.addClickListener(e -> {
-            if (nroFicha.getValue() != "" || fechaDesde.getValue()!=null && fechaHasta.getValue()!=null) {
+            if (nroFicha.getValue() != "" || fechaDesde.getValue() != null && fechaHasta.getValue() != null) {
                 Notification.show("buscar datos y mostrar resultado en la pantalla");
+
             } else {
                 Notification.show("debe ingresar al menos un paramétro de búsqueda");
 
