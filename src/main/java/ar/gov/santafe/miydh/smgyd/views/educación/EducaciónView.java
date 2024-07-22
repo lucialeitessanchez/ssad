@@ -114,7 +114,7 @@ public class EducaciónView extends Composite<VerticalLayout> {
         getContent().getStyle().set("flex-grow", "1");
 
         HorizontalLayout horiz1 = new HorizontalLayout();
-        H5 fichaH5 = new H5("Ficha: ");
+        H5 fichaH5 = new H5("Ficha número: ");
         TextField fichaTextField = new TextField();
         fichaTextField.getStyle().setBackgroundColor("#d2b4de"); //color
         fichaTextField.setReadOnly(true); //reborde

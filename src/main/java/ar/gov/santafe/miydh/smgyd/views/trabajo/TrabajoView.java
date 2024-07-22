@@ -112,33 +112,22 @@ public class TrabajoView extends Composite<VerticalLayout> {
         getContent().setWidth("100%");
         getContent().getStyle().set("flex-grow", "1");
 
-        HorizontalLayout layoutRow = new HorizontalLayout();
-        H5 h5 = new H5();
-        h5.setText("Ficha número:");
-        layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
-        h5.setWidth("max-content");
-        TextField field = new TextField();
-        getContent().setJustifyContentMode(JustifyContentMode.START);
-        getContent().setAlignItems(Alignment.END);
-        field.setEnabled(false);
-        field.setLabel("Ficha número");
-        field.setValue(String.valueOf(fichaId));
-        // CUANDO ANDE LA BASE DE DATOS TIENE QUE TOMARLA DE AHI HACER LOGICA DESPUES
-        layoutRow.setWidthFull();
-        getContent().setFlexGrow(1.0, layoutRow);
-        layoutRow.addClassName(Gap.MEDIUM);
-        layoutRow.setWidth("100%");
-        layoutRow.setHeight("min-content");
-        layoutRow.setAlignItems(Alignment.CENTER);
-        layoutRow.setJustifyContentMode(JustifyContentMode.END);
-        h5.setText("Ficha número:");
-        layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
-        h5.setWidth("max-content");
-        field.setLabel(".");
-        field.setWidth("min-content");
-        field.setHeight("30px");
-        layoutRow.add(h5, field);
-        getContent().add(layoutRow);
+        HorizontalLayout horiz1 = new HorizontalLayout();
+        H5 fichaH5 = new H5("Ficha número: ");
+        TextField fichaTextField = new TextField();
+        fichaTextField.getStyle().setBackgroundColor("#d2b4de"); //color
+        fichaTextField.setReadOnly(true); //reborde
+        horiz1.add(fichaH5, fichaTextField);
+        horiz1.setWidthFull();
+        fichaTextField.setValue(String.valueOf(fichaId));
+        getContent().setFlexGrow(1.0, horiz1);
+        horiz1.addClassName(Gap.MEDIUM);
+        horiz1.setWidth("100%");
+        horiz1.setHeight("min-content");
+        horiz1.setAlignItems(Alignment.CENTER);
+        horiz1.setJustifyContentMode(JustifyContentMode.END);
+        getContent().add(horiz1);
+
 
         buttonPrimary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
 
