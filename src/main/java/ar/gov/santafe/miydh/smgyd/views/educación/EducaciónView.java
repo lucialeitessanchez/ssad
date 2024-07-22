@@ -116,7 +116,8 @@ public class EducaciónView extends Composite<VerticalLayout> {
         HorizontalLayout horiz1 = new HorizontalLayout();
         H5 fichaH5 = new H5("Ficha: ");
         TextField fichaTextField = new TextField();
-        fichaTextField.setEnabled(false);
+        fichaTextField.getStyle().setBackgroundColor("#d2b4de"); //color
+        fichaTextField.setReadOnly(true); //reborde
         horiz1.add(fichaH5, fichaTextField);
         horiz1.setWidthFull();
         fichaTextField.setValue(String.valueOf(fichaId));
@@ -157,7 +158,7 @@ public class EducaciónView extends Composite<VerticalLayout> {
 
         formLayout.add(comboBoxNivelEstudio, tallerCual, cursaActualmente, comboBoxNivelMaxEstudio, sabeDelEmpa,
                 obsEmpa, observaciones);
-        getContent().add(formLayout,gridAdjuntos);
+        getContent().add(formLayout);
 
     
 
@@ -166,7 +167,7 @@ public class EducaciónView extends Composite<VerticalLayout> {
             // Obtener los valores de los campos del formulario
             this.actualizarEducacion();
         });
-        getContent().add(formLayout, buttonPrimary);
+        getContent().add(formLayout, buttonPrimary,gridAdjuntos);
     }
 
     private void refreshGrid() {
