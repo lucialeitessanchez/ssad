@@ -363,9 +363,11 @@ public class EquipoView extends Composite<VerticalLayout> {
             comboBoxEquipoOLD.setItemLabelGenerator(Equipo::getNombreEquipo);
             comboBoxEquipoOLD.setValue(item.getEquipoEquipo());
 
-            deleteIntegrante.addClickListener(e -> integranteEquipoService.borrar(item)); // que le abra y le pida la
-                                                                                          // fecha de baja
-            //refrescarIntegrantesGrid(item.getEquipoEquipo());
+            deleteIntegrante.addClickListener(e ->{ 
+                integranteEquipoService.borrar(item) ;
+                refrescarIntegrantesGrid(equipo);
+            }); // que le abra y le pida la
+                                              
 
             buttonsLayout.add(editIntegrante, deleteIntegrante);
             return buttonsLayout;
