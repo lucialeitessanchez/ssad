@@ -355,7 +355,6 @@ public class SituacionView extends Composite<VerticalLayout> {
         gridSituacion = new Grid<Situacion>(Situacion.class);
         gridSituacion.removeAllColumns();
         gridSituacion.addColumn(Situacion::getReferencia).setHeader("Referencia").setWidth("60%");
-       // gridSituacion.addColumn(Situacion::getFechaContacto).setHeader("Fecha").setWidth("25%");
         gridSituacion.addColumn(situacion->situacion.getFechaContacto().format(formatter)).setHeader("Fecha").setWidth("25%");
         gridSituacion.addItemClickListener(item->{
             situacionView = item.getItem();
@@ -590,10 +589,8 @@ public class SituacionView extends Composite<VerticalLayout> {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         intervencionesGrid.addColumn(intervencion->intervencion.getFechaIntervencion().format(formatter)).setHeader("Fecha")
                 .setWidth("18%");
-        intervencionesGrid.addColumn(Intervencion::getTipo).setHeader("Tipo")
-                .setWidth("20%");
         intervencionesGrid.addColumn(Intervencion::getAccionesASeguir).setHeader("Referencia")
-                .setWidth("62%");
+                .setWidth("82%");
         actualizarGridIntervenciones(intervencionesGrid);
         intervencionesGrid.asSingleSelect().addValueChangeListener(e ->{//o el select
             Intervencion seleccionada=e.getValue();
