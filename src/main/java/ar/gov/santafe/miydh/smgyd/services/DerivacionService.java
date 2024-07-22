@@ -8,12 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import ar.gov.santafe.miydh.smgyd.data.Equipo;
-import ar.gov.santafe.miydh.smgyd.data.Ficha;
-import ar.gov.santafe.miydh.smgyd.data.Institucion;
-import ar.gov.santafe.miydh.smgyd.data.IntegranteEquipo;
-import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
-import ar.gov.santafe.miydh.smgyd.data.Intervencion;
-//import ar.gov.santafe.miydh.smgyd.data.IntervencionRepository;
+import ar.gov.santafe.miydh.smgyd.data.Situacion;
 import ar.gov.santafe.miydh.smgyd.data.Derivacion;
 import ar.gov.santafe.miydh.smgyd.data.DerivacionRepository;
 
@@ -23,12 +18,11 @@ public class DerivacionService {
     @Autowired
     private DerivacionRepository dr;
 
-    public boolean crearDerivacion(Intervencion aIntervencion, LocalDate aFechaDerivacion, LocalDateTime aFechaAlta,
-            String aMotivo,
-            String aObservaciones, Equipo aEquipoIdOrigen, Equipo aEquipoIdDestino,
-            Institucion aInstitucionIdDestino) {
-        Derivacion aGuardar = new Derivacion(aIntervencion, aFechaDerivacion, aFechaAlta, aMotivo, aObservaciones,
-                aEquipoIdOrigen, aEquipoIdDestino, aInstitucionIdDestino);
+    public boolean crearDerivacion(LocalDate aFechaDerivacion, LocalDateTime aFechaAlta,
+            String aMotivo, Equipo aEquipoIdOrigen, Equipo aEquipoIdDestino,
+            String aInstitucionDestino,Situacion aSituacion) {
+        Derivacion aGuardar = new Derivacion(aFechaDerivacion, aFechaAlta, aMotivo,
+                aEquipoIdOrigen, aEquipoIdDestino, aInstitucionDestino,aSituacion);
         Derivacion guardada = dr.save(aGuardar);
         if (guardada.getDerivacionId() > 0) {
             return true;
@@ -54,8 +48,8 @@ public class DerivacionService {
      * }
      */
 
-    public List<Derivacion> obtenerDerivaciones(int intervencionId) {
-        return dr.findAllByIntervencionId(intervencionId);
+    public List<Derivacion> obtenerDerivaciones(Situacion aSituacion) {
+        return dr.findBySituacion(aSituacion);
     }
 
     public void actualizarDerivacion(Derivacion d) {

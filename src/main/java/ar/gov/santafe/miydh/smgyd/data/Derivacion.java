@@ -33,10 +33,8 @@ public class Derivacion {
     @Column
     private LocalDateTime fechaBaja;
 
-    @Column(length = 45)
-    private String observaciones;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "equipo_id_origen_id")
     private Equipo equipoIdOrigen;
 
@@ -45,30 +43,26 @@ public class Derivacion {
     private Equipo equipoIdDestino;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "institucion_destino_id")
-    private Institucion institucionIdDestino;
+    @JoinColumn(name = "situacion_id")
+    private Situacion situacion;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "intervencion_id")
-    private Intervencion intervencion;
+    @Column
+    private String institucionDestino;
 
     public Derivacion() {
 
     }
 
-    public Derivacion(
-            Intervencion aIntervencion, LocalDate aFechaDerivacion, LocalDateTime aFechaAlta,
-            String aMotivo,
-            String aObservaciones, Equipo aEquipoIdOrigen, Equipo aEquipoIdDestino,
-            Institucion aInstitucionIdDestino) {
-        this.intervencion = aIntervencion;
+    public Derivacion(LocalDate aFechaDerivacion, LocalDateTime aFechaAlta,
+            String aMotivo, Equipo aEquipoIdOrigen, Equipo aEquipoIdDestino,
+            String anInstitucionDestino,Situacion aSituacion) {
         this.fechaDerivacion = aFechaDerivacion;
         this.motivo = aMotivo;
-        this.observaciones = aObservaciones;
         this.equipoIdOrigen = aEquipoIdOrigen;
         this.equipoIdDestino = aEquipoIdDestino;
-        this.institucionIdDestino = aInstitucionIdDestino;
+        this.institucionDestino = anInstitucionDestino;
         this.fechaAlta = LocalDateTime.now();
+        this.situacion=aSituacion;
 
     }
 
@@ -112,14 +106,6 @@ public class Derivacion {
         this.fechaBaja = fechaBaja;
     }
 
-    public String getObservaciones() {
-        return observaciones;
-    }
-
-    public void setObservaciones(final String observaciones) {
-        this.observaciones = observaciones;
-    }
-
     public Equipo getEquipoIdOrigen() {
         return equipoIdOrigen;
     }
@@ -136,21 +122,20 @@ public class Derivacion {
         this.equipoIdDestino = equipoIdDestino;
     }
 
-    public Institucion getInstitucionIdDestino() {
-        return institucionIdDestino;
+    public String getInstitucionDestino() {
+        return institucionDestino;
     }
 
-    public void setInstitucionIdDestino(
-            final Institucion institucionIdDestino) {
-        this.institucionIdDestino = institucionIdDestino;
+    public void setInstitucionDestino(String institucionDestino) {
+        this.institucionDestino = institucionDestino;
     }
 
-    public Intervencion getIntervencion() {
-        return intervencion;
+    public Situacion getSituacion() {
+        return situacion;
     }
 
-    public void setIntervencion(final Intervencion intervencion) {
-        this.intervencion = intervencion;
+    public void setSituacion(Situacion situacion) {
+        this.situacion = situacion;
     }
 
 }

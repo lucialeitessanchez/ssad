@@ -46,15 +46,11 @@ public class Ficha {
     @OneToMany(mappedBy = "ficha")
     private Set<Salud> fichaSaluds;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "institucion_institucion_id")
-    private Institucion institucionInstitucion;
-
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "persona_id")
     private Persona persona;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "equipo_equipo_id")
     private Equipo equipoEquipo;
 
@@ -146,14 +142,6 @@ public class Ficha {
 
     public void setfichaSaluds(final Set<Salud> fichaSaluds) {
         this.fichaSaluds = fichaSaluds;
-    }
-
-    public Institucion getInstitucionInstitucion() {
-        return institucionInstitucion;
-    }
-
-    public void setInstitucionInstitucion(final Institucion institucionInstitucion) {
-        this.institucionInstitucion = institucionInstitucion;
     }
 
     public void setPersona(Persona aPersona){

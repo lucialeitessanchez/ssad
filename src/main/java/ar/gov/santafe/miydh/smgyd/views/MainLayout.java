@@ -16,7 +16,6 @@ import ar.gov.santafe.miydh.smgyd.views.salud.SaludView;
 import ar.gov.santafe.miydh.smgyd.views.situacion.SituacionView;
 import ar.gov.santafe.miydh.smgyd.views.trabajo.TrabajoView;
 import ar.gov.santafe.miydh.smgyd.views.vivienda.ViviendaView;
-import ar.gov.santafe.miydh.smgyd.views.derivar.DerivacionView;
 import ar.gov.santafe.miydh.smgyd.views.equipo.EquipoView;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Text;

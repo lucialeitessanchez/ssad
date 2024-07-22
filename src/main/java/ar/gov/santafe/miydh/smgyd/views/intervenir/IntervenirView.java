@@ -4,7 +4,6 @@ import ar.gov.santafe.miydh.smgyd.data.Beneficio;
 import ar.gov.santafe.miydh.smgyd.data.Derivacion;
 import ar.gov.santafe.miydh.smgyd.data.Equipo;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
-import ar.gov.santafe.miydh.smgyd.data.Institucion;
 import ar.gov.santafe.miydh.smgyd.data.IntegranteEquipo;
 import ar.gov.santafe.miydh.smgyd.data.Intervencion;
 import ar.gov.santafe.miydh.smgyd.data.Situacion;
@@ -81,7 +80,6 @@ public class IntervenirView extends Composite<VerticalLayout> implements BeforeE
     // DERIVACION
     private ComboBox<Equipo> equipoOrigenComboBox;
     private ComboBox<Equipo> equipoDestinoComboBox;
-    private ComboBox<Institucion> institucionDestinoComboBox;
 
     DatePicker fechaDerivacionDatePicker;
     TextField motivoTextField; // motivo de la derivacion
