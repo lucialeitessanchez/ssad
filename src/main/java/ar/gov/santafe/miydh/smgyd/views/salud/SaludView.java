@@ -145,21 +145,21 @@ public class SaludView extends Composite<VerticalLayout> {
         layoutRow.addClassName(Gap.MEDIUM);
         layoutRow.setWidth("100%");
     
-        layoutRow.setJustifyContentMode(JustifyContentMode.END);
-        h5.setText("Número de ficha:");
-        textField.setEnabled(false);
-        textField.setValue(String.valueOf(fichaId));
-        layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
-        h5.setWidth("max-content");
-        textField.setLabel("");
-        textField.setWidth("min-content");
-        layoutRow2.setWidthFull();
-        getContent().setFlexGrow(1.0, layoutRow2);
-        layoutRow2.addClassName(Gap.MEDIUM);
-        layoutRow2.setWidth("100%");
-        layoutRow2.getStyle().set("flex-grow", "1");
-        layoutRow2.setJustifyContentMode(JustifyContentMode.END);
-        layoutRow2.add(h5, textField);
+        HorizontalLayout horiz1 = new HorizontalLayout();
+        H5 fichaH5 = new H5("Ficha número: ");
+        TextField fichaTextField = new TextField();
+        fichaTextField.getStyle().setBackgroundColor("#d2b4de"); //color
+        fichaTextField.setReadOnly(true); //reborde
+        horiz1.add(fichaH5, fichaTextField);
+        horiz1.setWidthFull();
+        fichaTextField.setValue(String.valueOf(fichaId));
+        getContent().setFlexGrow(1.0, horiz1);
+        horiz1.addClassName(Gap.MEDIUM);
+        horiz1.setWidth("100%");
+        horiz1.setHeight("min-content");
+        horiz1.setAlignItems(Alignment.CENTER);
+        horiz1.setJustifyContentMode(JustifyContentMode.END);
+        getContent().add(horiz1);
         // radioButtom
         // ToggleButton obraSocialRB = new ToggleButton();
         obraSocialRB.setLabel("Obra Social");
