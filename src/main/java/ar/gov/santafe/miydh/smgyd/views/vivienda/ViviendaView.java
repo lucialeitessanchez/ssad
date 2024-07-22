@@ -53,6 +53,7 @@ import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.StreamRegistration;
 import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.server.VaadinSession;
+import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
 
 @PageTitle("Vivienda")
 @Route(value = "vivienda", layout = MainLayout.class)
@@ -120,29 +121,21 @@ public class ViviendaView extends Composite<VerticalLayout> {
         getContent().getStyle().set("flex-grow", "1");
 
         // Crear layout horizontal para mostrar el número de ficha
-        HorizontalLayout layoutRow = new HorizontalLayout();
-        H5 h5 = new H5();
-        h5.setText("Ficha número:");
-        layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
-        h5.setWidth("max-content");
-        TextField field = new TextField();
-        // field.setEnabled(false);
-        field.setReadOnly(true);
-        field.setValue(String.valueOf(fichaId));
-        layoutRow.setWidthFull();
-        layoutRow.setHeight("min-content");
-        layoutRow.setAlignItems(Alignment.CENTER);
-        layoutRow.setJustifyContentMode(JustifyContentMode.END);
-        layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
-        // h5.setWidth("max-content");
-        field.setLabel("");
-        field.setWidth("min-content");
-        field.getStyle().setBackgroundColor("#d2b4de");
-        field.getStyle().setFontSize("18px");
-
-        // field.setHeight("30px");
-        layoutRow.add(h5, field);
-        getContent().add(layoutRow);
+        HorizontalLayout horiz1 = new HorizontalLayout();
+        H5 fichaH5 = new H5("Ficha número: ");
+        TextField fichaTextField = new TextField();
+        fichaTextField.getStyle().setBackgroundColor("#d2b4de"); //color
+        fichaTextField.setReadOnly(true); //reborde
+        horiz1.add(fichaH5, fichaTextField);
+        horiz1.setWidthFull();
+        fichaTextField.setValue(String.valueOf(fichaId));
+        getContent().setFlexGrow(1.0, horiz1);
+        horiz1.addClassName(Gap.MEDIUM);
+        horiz1.setWidth("100%");
+        horiz1.setHeight("min-content");
+        horiz1.setAlignItems(Alignment.CENTER);
+        horiz1.setJustifyContentMode(JustifyContentMode.END);
+        getContent().add(horiz1);
 
         try {// ojo con esto........
             inicializarComponentes();
