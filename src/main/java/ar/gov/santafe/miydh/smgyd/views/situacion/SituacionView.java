@@ -106,7 +106,7 @@ public class SituacionView extends Composite<VerticalLayout> {
     Grid<Situacion> gridSituacion;
     H5 listDerivacionTittle;
     Grid<Derivacion> gridDerivaciones;
-
+    
     private Integer fichaId;
     private Boolean fichaEditable;
 
@@ -190,10 +190,10 @@ public class SituacionView extends Composite<VerticalLayout> {
         comboMotivo.setValue(situacionView.getMotivoContactoNomencladora());
         observacionesTextArea.setValue(situacionView.getObservaciones()!= null ? situacionView.getObservaciones(): "");
         descripcionSituacionTextArea.setValue(situacionView.getDescripcionSituacion()!= null ? situacionView.getDescripcionSituacion(): "");
-
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         situacionTittle.setText("Situación: \"" + situacionView.getReferencia() + "\" del día: "
-                + situacionView.getFechaContacto().toString());
-
+                //+ situacionView.getFechaContacto().toString());
+                + situacionView.getFechaContacto().format(formatter).toString());
     }
 
     private void inicializarComponentes() {
@@ -350,12 +350,13 @@ public class SituacionView extends Composite<VerticalLayout> {
         layoutRow7.add(actualizarButton);
         layoutRow7.setVisible(true);
         layoutColSituacion.add(rowCrearDerivar,intervencionDerivacHorizontalLayout,situacionTittle,referenciaTextField,rowFechaTipoContacto,rowEquipoIntegEquipo,comboMotivo,descripcionSituacionTextArea,observacionesTextArea,layoutButtonNuevaSituacion,layoutRow7);
-
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         listSituacionTittle = new H5("Histórico de situaciones");
         gridSituacion = new Grid<Situacion>(Situacion.class);
         gridSituacion.removeAllColumns();
         gridSituacion.addColumn(Situacion::getReferencia).setHeader("Referencia").setWidth("60%");
-        gridSituacion.addColumn(Situacion::getFechaContacto).setHeader("Fecha").setWidth("25%");
+       // gridSituacion.addColumn(Situacion::getFechaContacto).setHeader("Fecha").setWidth("25%");
+        gridSituacion.addColumn(situacion->situacion.getFechaContacto().format(formatter)).setHeader("Fecha").setWidth("25%");
         gridSituacion.addItemClickListener(item->{
             situacionView = item.getItem();
             intervencionDerivacHorizontalLayout.setVisible(true);
@@ -384,7 +385,8 @@ public class SituacionView extends Composite<VerticalLayout> {
         listDerivacionTittle=new H5("Derivaciones: Seleccione una situación");
         gridDerivaciones=new Grid<Derivacion>();
         gridDerivaciones.removeAllColumns();
-        gridDerivaciones.addColumn(Derivacion::getFechaAlta).setHeader("Fecha");
+        //gridDerivaciones.addColumn(Derivacion::getFechaAlta).setHeader("Fecha");
+        gridDerivaciones.addColumn(derivacion->derivacion.getFechaAlta().format(formatter)).setHeader("Fecha");
         gridDerivaciones.addColumn(Derivacion::getInstitucionDestino).setHeader("Derivada a");
         gridDerivaciones.addColumn(Derivacion::getMotivo).setHeader("Motivo");
         gridDerivaciones.setVisible(false);
