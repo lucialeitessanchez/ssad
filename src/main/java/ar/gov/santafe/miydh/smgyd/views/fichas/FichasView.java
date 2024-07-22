@@ -46,27 +46,16 @@ public class FichasView extends Composite<VerticalLayout> {
     public FichasView() {
         
         HorizontalLayout layoutRow = new HorizontalLayout();
-        layoutRow.setAlignItems(FlexComponent.Alignment.CENTER);
         H5 h5 = new H5();
         h5.setText("Ficha número:");
-        layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
-        h5.setWidth("max-content");
         idFichafield= new TextField();
-        //idFichafield.setEnabled(false);
-        idFichafield.setReadOnly(true);
-        idFichafield.setLabel("Ficha número");
-        //field.setValue(Integer.toString(fichaId));
+        idFichafield.setReadOnly(true); //recuadro
         layoutRow.setWidthFull();
         layoutRow.setHeight("min-content");
         layoutRow.setAlignItems(Alignment.CENTER);
         layoutRow.setJustifyContentMode(JustifyContentMode.END);
-        layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
-        h5.setWidth("max-content");
-        idFichafield.setLabel("");
-        idFichafield.setWidth("min-content");
-        idFichafield.getStyle().setBackgroundColor("#d2b4de");
-        idFichafield.getStyle().setFontSize("18px");
-        //idFichafield.setHeight("30px");
+        idFichafield.getStyle().setBackgroundColor("#d2b4de"); //color
+        layoutRow.setWidth("100%");
         layoutRow.add(h5, idFichafield);
 
         HorizontalLayout horiz1=new HorizontalLayout();
