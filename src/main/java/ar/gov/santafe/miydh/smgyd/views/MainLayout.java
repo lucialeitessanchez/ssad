@@ -170,7 +170,7 @@ public class MainLayout extends AppLayout {
         // LineAwesomeIcon.TOOLS_SOLID.create(),AdministracionView.class);
 
         Icon icon = new Icon(VaadinIcon.CLIPBOARD_TEXT);
-        Icon icon2 = new Icon(VaadinIcon.COG);
+        Icon icon2 = new Icon(VaadinIcon.TOOLS); 
 
         MenuBar administracionMenu = new MenuBar();
         administracionMenu.addThemeVariants(MenuBarVariant.LUMO_ICON);
