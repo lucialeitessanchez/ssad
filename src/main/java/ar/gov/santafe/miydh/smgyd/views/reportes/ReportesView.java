@@ -90,8 +90,8 @@ public class ReportesView extends Composite<VerticalLayout> {
         this.trabajoService = trabajoService;
         // Title
         H1 title = new H1("Reporte de Fichas");
-        H3 subT = new H3("Selecciona las fichas y la pestaña que desea exportar");
-        H5 tituloCombo = new H5("Pestañas");
+        H3 subT = new H3("Selecciona la/s ficha/s y una pestaña");
+        
         // Content
         VerticalLayout content = new VerticalLayout();
         getContent().add(title, subT);
@@ -115,7 +115,7 @@ public class ReportesView extends Composite<VerticalLayout> {
                 checkboxList.add(checkbox);
                 content.add(new HorizontalLayout(checkbox));
             }
-            //content.add(new HorizontalLayout(tituloCombo));
+
             // Botón para exportar a PDF
             exportButton = new Button("Exportar a PDF", e -> exportToPDF());
             exportButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
@@ -123,10 +123,12 @@ public class ReportesView extends Composite<VerticalLayout> {
 
             // ComboBox para seleccionar la opción de exportación
             comboBoxOptions = new ComboBox<>();
+            comboBoxOptions.setPlaceholder("Seleccione una pestaña");
+            comboBoxOptions.setWidth("230px"); // Opción 1: Ajustar el ancho del ComboBox
             comboBoxOptions.setItems("Datos personales", "Salud", "Vivienda", "Beneficios", "Educación", "Trabajo");
             comboBoxOptions.addValueChangeListener(e -> selectedOption = e.getValue());
 
-            horiLa.add(tituloCombo,comboBoxOptions, exportButton);
+            horiLa.add(comboBoxOptions, exportButton);
         }
 
         // Add components to the view
