@@ -182,31 +182,22 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
                 dialog.open(); //se agrega a la vista la ventana 
             }
         
-
-        HorizontalLayout layoutRow = new HorizontalLayout();
-        layoutRow.setAlignItems(FlexComponent.Alignment.CENTER);
-        H5 h5 = new H5();
-        h5.setText("Ficha número:");
-        layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
-        h5.setWidth("max-content");
-        TextField field = new TextField();
-        //field.setEnabled(false);
-        field.setReadOnly(true);
-        field.setLabel("Ficha número");
-        field.setValue(Integer.toString(fichaId));
-        layoutRow.setWidthFull();
-        layoutRow.setHeight("min-content");
-        layoutRow.setAlignItems(Alignment.CENTER);
-        layoutRow.setJustifyContentMode(JustifyContentMode.END);
-        layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
-        h5.setWidth("max-content");
-        field.setLabel("");
-        field.setWidth("min-content");
-        field.getStyle().setBackgroundColor("#d2b4de");
-        field.getStyle().setFontSize("18px");
-      //  field.setHeight("30px");
-        layoutRow.add(h5, field);
-        getContent().add(layoutRow);
+        //ficha numero
+        HorizontalLayout horiz1 = new HorizontalLayout();
+        H5 fichaH5 = new H5("Ficha número: ");
+        TextField fichaTextField = new TextField();
+        fichaTextField.getStyle().setBackgroundColor("#d2b4de"); //color
+        fichaTextField.setReadOnly(true); //reborde
+        horiz1.add(fichaH5, fichaTextField);
+        horiz1.setWidthFull();
+        fichaTextField.setValue(String.valueOf(fichaId));
+        getContent().setFlexGrow(1.0, horiz1);
+        horiz1.addClassName(Gap.MEDIUM);
+        horiz1.setWidth("100%");
+        horiz1.setHeight("min-content");
+        horiz1.setAlignItems(Alignment.CENTER);
+        horiz1.setJustifyContentMode(JustifyContentMode.END);
+        getContent().add(horiz1);
 
         //formulario
         FormLayout formLayout = new FormLayout();
