@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -15,6 +16,7 @@ import com.vaadin.flow.component.notification.Notification.Position;
 import com.vaadin.flow.component.notification.NotificationVariant;
 
 import ar.gov.santafe.miydh.smgyd.data.Equipo;
+import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.data.IntegranteEquipo;
 import ar.gov.santafe.miydh.smgyd.data.IntegranteEquipoRepository;
 import ar.gov.santafe.miydh.smgyd.data.Localidad;
@@ -111,5 +113,10 @@ public class IntegranteEquipoService {
 
     public List<IntegranteEquipo> obtenerPorEquipo(Equipo equipoEquipo) {
         return IEr.findByEquipoEquipo(equipoEquipo);
+    }
+
+     public IntegranteEquipo obtenerPorId(Integer integranteId) {
+        Optional<IntegranteEquipo> result = IEr.findById(Long.valueOf(integranteId));
+        return result.get();
     }
 }

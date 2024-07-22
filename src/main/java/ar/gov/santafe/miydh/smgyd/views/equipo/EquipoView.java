@@ -15,6 +15,8 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.Notification.Position;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -46,13 +48,19 @@ public class EquipoView extends Composite<VerticalLayout> {
     private final LocalidadService localidadService;
     private final UserService userService;
 
+    private Dialog dialogVisualizacion;
+    private Dialog dialogIntegranteEdit;
     private List<Equipo> listaEquipos;
     private Grid<Equipo> grid;
+    private List<IntegranteEquipo> listaIntegrantes;
+    private Grid<IntegranteEquipo> integrantesGrid;
     private Button equipoNuevoB;
     private Div hint;
     private TextField nombreEquipo;
     private TextField mailEquipo;
     private ComboBox<Localidad> comboBoxLocalidad;
+    private ComboBox<Equipo> comboBoxEquipo;
+    private ComboBox<Equipo> comboBoxEquipoOLD;
     private Equipo equipoView;
     private ComboBox<User> userComboBox;
 
@@ -68,6 +76,7 @@ public class EquipoView extends Composite<VerticalLayout> {
     }
 
     private void inicializarComponentes() {
+
         equipoNuevoB = new Button("Agregar nuevo Equipo");
         hint = new Div();
         hint.setText("No se han agregado Equipo");
@@ -294,22 +303,22 @@ public class EquipoView extends Composite<VerticalLayout> {
         saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
 
         Button cancelButton = new Button("Cancelar", event -> dialogo.close());
-                 
+
         HorizontalLayout buttonsLayout = new HorizontalLayout(saveButton, cancelButton);
         buttonsLayout.setWidth("100%");
         buttonsLayout.setJustifyContentMode(JustifyContentMode.END);
-       
+
         dialogLayout.add(titulo, nombreIntegrante, fechaAltaPicker, userComboBox, buttonsLayout);
 
         dialogo.add(dialogLayout);
         dialogo.open();
     }
 
-    private void openViewDialog(Equipo equipo) {
-        Dialog dialog = new Dialog();
-        dialog.setCloseOnOutsideClick(false);
-        dialog.setCloseOnEsc(false);
-        dialog.setWidth("700px");
+    private void openViewDialog(Equipo equipo) { // visualizar integrantes
+        dialogVisualizacion = new Dialog();
+        dialogVisualizacion.setCloseOnOutsideClick(false);
+        dialogVisualizacion.setCloseOnEsc(false);
+        dialogVisualizacion.setWidth("700px");
 
         VerticalLayout dialogLayout = new VerticalLayout();
         dialogLayout.setPadding(true);
@@ -323,23 +332,12 @@ public class EquipoView extends Composite<VerticalLayout> {
         nombreEquipo.setReadOnly(true);
         nombreEquipo.setWidthFull();
 
-        mailEquipo = new TextField("Mail del Equipo");
-        mailEquipo.setValue(equipo.getMailEquipo());
-        mailEquipo.setReadOnly(true);
-        mailEquipo.setWidthFull();
-
-        List<Localidad> listLocalidades = localidadService.traerTodas();
-        comboBoxLocalidad = new ComboBox<>("Localidad del Equipo");
-        comboBoxLocalidad.setItems(listLocalidades);
-        comboBoxLocalidad.setItemLabelGenerator(Localidad::getLocalidad);
-        comboBoxLocalidad.setValue(equipo.getLocalidad());
-        comboBoxLocalidad.setReadOnly(true);
-        comboBoxLocalidad.setWidthFull();
-
-        dialogLayout.add(titulo, nombreEquipo, mailEquipo, comboBoxLocalidad);
+        dialogLayout.add(titulo, nombreEquipo);
 
         // Añadir la grilla de integrantes del equipo
-        Grid<IntegranteEquipo> integrantesGrid = new Grid<>(IntegranteEquipo.class, false);
+        // Grid<IntegranteEquipo> integrantesGrid = new Grid<>(IntegranteEquipo.class,
+        // false);
+        integrantesGrid = new Grid<>(IntegranteEquipo.class, false);
         integrantesGrid.addColumn(integrante -> integrante.getNombres()).setHeader("Integrantes");
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         integrantesGrid.addColumn(
@@ -348,29 +346,56 @@ public class EquipoView extends Composite<VerticalLayout> {
 
         integrantesGrid.addComponentColumn(item -> {
             HorizontalLayout buttonsLayout = new HorizontalLayout();
+            Button editIntegrante = new Button(new Icon(VaadinIcon.PENCIL));
+            editIntegrante.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_SMALL);
+            editIntegrante.getElement().setAttribute("title", "Editar integrante");
+            editIntegrante.addClickListener(e -> dialogEditarIntegrante(item));
+
             Button deleteIntegrante = new Button(new Icon(VaadinIcon.TRASH));
             deleteIntegrante.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_SMALL);
             deleteIntegrante.getElement().setAttribute("title", "Dar Baja integrante");
-            buttonsLayout.add(deleteIntegrante);
+
+            // guardo el equipo ante de borrar el integrante para poder actualizar la grilla
+            listaEquipos = equipoService.traerTodos();
+            comboBoxEquipoOLD = new ComboBox<>("Equipo");
+            
+            comboBoxEquipoOLD.setItems(listaEquipos);
+            comboBoxEquipoOLD.setItemLabelGenerator(Equipo::getNombreEquipo);
+            comboBoxEquipoOLD.setValue(item.getEquipoEquipo());
+
+            deleteIntegrante.addClickListener(e ->{ 
+                integranteEquipoService.borrar(item) ;
+                refrescarIntegrantesGrid(equipo);
+            }); // que le abra y le pida la
+                                              
+
+            buttonsLayout.add(editIntegrante, deleteIntegrante);
             return buttonsLayout;
         }).setHeader("Acciones");
 
         integrantesGrid.setItems(integranteEquipoService.traerPorEquipo(equipo));
         integrantesGrid.setHeight("230px");
-         integrantesGrid.setWidth("650px");
+        integrantesGrid.setWidth("650px");
         dialogLayout.add(integrantesGrid);
 
         HorizontalLayout renglon8 = new HorizontalLayout();
-        Button closeButton = new Button("Cerrar", event -> dialog.close());
-        closeButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        Button closeButton = new Button("Cerrar", event -> dialogVisualizacion.close());
+        closeButton.addThemeVariants(ButtonVariant.LUMO_SMALL);
+
+        // Button actualizarGridButton = new Button("act", event ->
+        // refrescarIntegrantesGrid(equipo));
+        // Button actualizarGridButton = new Button(new Icon(VaadinIcon.ARROWS_CROSS),
+        // event -> refrescarIntegrantesGrid(equipo));
+        // actualizarGridButton.addThemeVariants(ButtonVariant.LUMO_SMALL);
+
         renglon8.setWidth("100%");
         renglon8.setJustifyContentMode(JustifyContentMode.END);
         renglon8.add(closeButton);
 
         dialogLayout.add(renglon8);
 
-        dialog.add(dialogLayout);
-        dialog.open();
+        dialogVisualizacion.add(dialogLayout);
+        dialogVisualizacion.open();
     }
 
     private void refrescarGrid() {
@@ -422,10 +447,82 @@ public class EquipoView extends Composite<VerticalLayout> {
                 editButton.setEnabled(false);
                 deleteButton.setEnabled(false);
                 addIntegranteButton.setEnabled(false);
+                viewButton.setEnabled(false);
             }
             return buttonsLayout;
         }).setHeader("Acciones");
 
         refrescarGrid();
+    }
+
+    private void dialogEditarIntegrante(IntegranteEquipo integrante) {
+        dialogIntegranteEdit = new Dialog();
+        dialogIntegranteEdit.setCloseOnOutsideClick(false);
+        dialogIntegranteEdit.setCloseOnEsc(false);
+        dialogIntegranteEdit.setWidth("400px");
+
+        VerticalLayout dialogLayout = new VerticalLayout();
+        dialogLayout.setPadding(true);
+        dialogLayout.setSpacing(true);
+        dialogLayout.setWidthFull(); // Ajustar el layout al ancho completo
+
+        H3 titulo = new H3("Editar Integrante Equipo");
+        titulo.setWidthFull();
+
+        listaEquipos = equipoService.traerTodos();
+        comboBoxEquipo = new ComboBox<>("Equipo");
+        comboBoxEquipo.setItems(listaEquipos);
+        comboBoxEquipo.setItemLabelGenerator(Equipo::getNombreEquipo);
+        comboBoxEquipo.setValue(integrante.getEquipoEquipo());
+        comboBoxEquipo.setWidthFull();
+
+        comboBoxEquipoOLD = new ComboBox<>("Equipo");
+        comboBoxEquipoOLD.setItems(listaEquipos);
+        comboBoxEquipoOLD.setItemLabelGenerator(Equipo::getNombreEquipo);
+        comboBoxEquipoOLD.setValue(integrante.getEquipoEquipo());
+
+        TextField nombreIntegrante = new TextField("Nombre y Apellido del Integrante");
+        nombreIntegrante.setWidthFull();
+        nombreIntegrante.setValue(integrante.getNombres());
+        dialogLayout.add(titulo, comboBoxEquipo, nombreIntegrante);
+
+        Button saveButton = new Button("Guardar", event -> {
+
+            integrante.setNombres(nombreIntegrante.getValue());
+            integrante.setEquipoEquipo(comboBoxEquipo.getValue());
+
+            integranteEquipoService.crearIntegranteEquipo(integrante);
+            refrescarIntegrantesGrid(comboBoxEquipoOLD.getValue());
+            dialogIntegranteEdit.close();
+
+        });
+        saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+
+        Button cancelButton = new Button("Cancelar", event -> dialogIntegranteEdit.close());
+
+        HorizontalLayout buttonsLayout = new HorizontalLayout(saveButton, cancelButton); // Layout para botones
+        buttonsLayout.setWidth("100%");
+        buttonsLayout.setJustifyContentMode(JustifyContentMode.END);
+        dialogLayout.add(buttonsLayout);
+
+        dialogIntegranteEdit.add(dialogLayout);
+        dialogIntegranteEdit.open();
+    }
+
+    private void refrescarIntegrantesGrid(Equipo oldEquipo) {
+        // integrantesGrid = new Grid<>(IntegranteEquipo.class, false);
+        listaIntegrantes = integranteEquipoService.traerPorEquipo(oldEquipo);
+
+        if (listaIntegrantes.isEmpty()) {
+            integrantesGrid.setVisible(false);
+            hint.setVisible(true);
+        } else {
+            // integrantesGrid.setVisible(true);
+            // hint.setVisible(false);
+            integrantesGrid.setItems(listaIntegrantes);
+        }
+
+        // integrantesGrid.setItems(integranteEquipoService.traerPorEquipo(equipo));
+
     }
 }
