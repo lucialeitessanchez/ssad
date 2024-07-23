@@ -14,6 +14,9 @@ import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
 import jakarta.annotation.security.RolesAllowed;
 
 import java.io.ByteArrayInputStream;
+import java.io.InputStream;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
 import com.vaadin.componentfactory.ToggleButton;
@@ -39,6 +42,8 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.component.upload.Upload;
+import com.vaadin.flow.component.upload.receivers.MultiFileMemoryBuffer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLink;
@@ -64,19 +69,17 @@ public class TrabajoView extends Composite<VerticalLayout> {
     private Span ventana;
     private Trabajo trabajoView;
     private final ArchivoAdjuntoService aas;
+    
 
     // componentes
-    // private ToggleButton trabajoFormal = new ToggleButton();
-    // private TextField observacionEEMPA = new TextField("Observacion EEMPA");
     private TextField observaciones = new TextField("Observaciones");
-    // private ToggleButton pensionNoContributiva = new ToggleButton();
-    // private ToggleButton eempaSino = new ToggleButton();
     private Button buttonPrimary = new Button("Primary");
     private Integer fichaId;
     private Boolean fichaEditable;
     private ComboBox<Nomencladora> comboBoxTipoIngreso = new ComboBox<Nomencladora>("Tipo Ingreso");
     private ComboBox<String> comboBoxCupoLaboral = new ComboBox<String>("Cupo Laboral");
     private TextField queCooperativa = new TextField("Nombre Cooperativa");
+    private final Upload upload;
     private Grid<ArchivoAdjuntoDTO> gridAdjuntos;
 
     @Autowired
@@ -131,33 +134,68 @@ public class TrabajoView extends Composite<VerticalLayout> {
 
         buttonPrimary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
 
-        // trabajoFormal.setLabel("Trabajo formal?");
-        // pensionNoContributiva.setLabel("Pension no contributiva?");
-        // eempaSino.setLabel("Sabe del EEMPA?");
 
         buttonPrimary.setText("Actualizar Datos");
+
+        // Aquí agregamos el componente de carga de archivos
+        MultiFileMemoryBuffer archivo = new MultiFileMemoryBuffer();
+        upload = new Upload(archivo);
+        upload.setUploadButton(new Button("Subir Archivo"));
+        upload.setWidthFull();
+        upload.setMaxFileSize(10 * 1024 * 1024);
+        upload.setAcceptedFileTypes(".pdf");
+        upload.getElement().executeJs("setTimeout(() => {" +
+                "const upload = document.querySelector('vaadin-upload');" +
+                "if (upload) {" +
+                "   const dropArea = upload.shadowRoot.querySelector('[part=drop-label]');" +
+                "   if (dropArea) {" +
+                "       dropArea.textContent = 'Soltar Archivo';" +
+                "   }" +
+                "}" +
+                "}, 0);");
+        upload.addSucceededListener(event -> {
+            String fileName = event.getFileName();
+            InputStream inputStream = archivo.getInputStream(fileName);
+            String mimeType = event.getMIMEType();
+            Double tamanioMb = ((event.getContentLength() / 1024.0) / 1024.0);
+            String tamanio = Double.toString(tamanioMb).substring(0, 5) + " Mb";
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm - dd/MM/yyyy");
+            String uploadDateTime = LocalDateTime.now().format(formatter);
+
+            try {
+                byte[] fileData = inputStream.readAllBytes();
+                Long ownerId = trabajoView.getId();
+
+                boolean success = aas.crearArchivo(ownerId, fileName, fileData, uploadDateTime, tamanio, mimeType);
+                if (success) {
+                    Notification.show("Archivo cargado con éxito");
+                    refreshGrid();
+                } else {
+                    Notification.show("Error al guardar el archivo");
+                }
+            } catch (Exception e) {
+                Notification.show("Error al procesar el archivo: " + e.getMessage());
+            }
+        });
 
         FormLayout formLayout = new FormLayout();
         formLayout.setResponsiveSteps(
                 new ResponsiveStep("0", 1),
                 new ResponsiveStep("500px", 2));
-        // formLayout.setColspan(username, 2);
         queCooperativa.setEnabled(false);
         comboBoxTipoIngreso.addValueChangeListener(event -> {
             Nomencladora tipoIngresoSeleccionado = event.getValue();
 
             if (tipoIngresoSeleccionado != null
                     && "COOPERATIVAS".equals(tipoIngresoSeleccionado.getDescripcion())) {
-                // formLayout.add(comboBoxTipoIngreso,queCooperativa, comboBoxCupoLaboral,
-                // observaciones );
                 queCooperativa.setEnabled(true);
             } else {
-                // formLayout.add(comboBoxTipoIngreso,comboBoxCupoLaboral,observaciones );
                 queCooperativa.setEnabled(false);
             }
 
         });
-        formLayout.add(comboBoxTipoIngreso, queCooperativa, comboBoxCupoLaboral, observaciones);
+        
+        formLayout.add(comboBoxTipoIngreso, queCooperativa, comboBoxCupoLaboral, observaciones,upload);
         // poblar campos con los datos que hay en la base de datos
         trabajoView = trabajoService.obtenerPorFicha(fichaId);
         poblarComponentes();
@@ -171,7 +209,7 @@ public class TrabajoView extends Composite<VerticalLayout> {
 
     }
 
-     private void refreshGrid() {
+    private void refreshGrid() {
         List<ArchivoAdjuntoDTO> adjuntos = aas.obtenerPorArchivoOwner(this.trabajoView.getId());
         gridAdjuntos.setItems(adjuntos);
     }
@@ -234,30 +272,13 @@ public class TrabajoView extends Composite<VerticalLayout> {
         comboBoxTipoIngreso.setItemLabelGenerator(Nomencladora::getDescripcion);
         comboBoxTipoIngreso.setValue(trabajoView.getTipoIngresoNomencladora());// pone el valor de la db, si no lo tenía
 
-        // String tipoIngresoInicial =
-        // (trabajoView.getTipoIngresoNomencladora().getDescripcion()!= null ?
-        // trabajoView.getTipoIngresoNomencladora().getDescripcion():"");
 
         // si es una cooperativa el trabajo, deberia mostrar el nombre de esa
         // cooperativa
         queCooperativa.setValue(trabajoView.getCualCooperativa() != null ? trabajoView.getCualCooperativa() : "");
-        /*
-         * if ("COOPERATIVAS".equals(tipoIngresoInicial)) {
-         * queCooperativa.setEnabled(true);
-         * queCooperativa.setValue(trabajoView.getCualCooperativa());
-         * }
-         */
         comboBoxCupoLaboral.setValue(trabajoView.getCupoLaboral());
 
         // si esta vacio lo pone como falso a los SI-NO
-        // pensionNoContributiva.setValue(trabajoView.getPensionNoContributiva()!= null
-        // ? trabajoView.getPensionNoContributiva() : false);
-        // eempaSino.setValue(trabajoView.getSabeDelEempa() != null ?
-        // trabajoView.getSabeDelEempa() : false);
-
-        // si son nulos los lleno con nada para que no se rompa la vista
-        // observacionEEMPA.setValue(trabajoView.getObservacionesEempa() != null ?
-        // trabajoView.getObservacionesEempa():"");
         observaciones.setValue(trabajoView.getObservaciones() != null ? trabajoView.getObservaciones() : "");
 
     }
@@ -279,14 +300,9 @@ public class TrabajoView extends Composite<VerticalLayout> {
         } else {
 
             trabajoView.setTipoIngresoNomencladora(comboBoxTipoIngreso.getValue());
-            // trabajoView.setTrabajoFormal(trabajoFormal.getValue());
             trabajoView.setCualCooperativa(queCooperativa.getValue());
             trabajoView.setCupoLaboral(comboBoxCupoLaboral.getValue());
-            // trabajoView.setPensionNoContributiva(pensionNoContributiva.getValue());
-            // trabajoView.setSabeDelEempa(eempaSino.getValue());
-            // trabajoView.setObservacionesEempa(observacionEEMPA.getValue());
             trabajoView.setObservaciones(observaciones.getValue());
-
             trabajoService.actualizarTrabajo(this.trabajoView);
 
             // Mostrar notificación de que se guardaron los datos correctamente
