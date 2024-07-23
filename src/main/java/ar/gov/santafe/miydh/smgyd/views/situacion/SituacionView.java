@@ -370,7 +370,7 @@ public class SituacionView extends Composite<VerticalLayout> {
         layoutRow7.setVisible(true);
         layoutColSituacion.add(rowCrearDerivar,intervencionDerivacHorizontalLayout,situacionTittle,referenciaTextField,rowFechaTipoContacto,rowEquipoIntegEquipo,comboMotivo,descripcionSituacionTextArea,observacionesTextArea,layoutButtonNuevaSituacion,layoutRow7);
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        listSituacionTittle = new H5("Historial de intervenciones");
+        listSituacionTittle = new H5("Lista de situaciones");
         gridSituacion = new Grid<Situacion>(Situacion.class);
         gridSituacion.removeAllColumns();
         gridSituacion.addColumn(Situacion::getReferencia).setHeader("Acciones a seguir").setWidth("60%");
@@ -509,11 +509,13 @@ public class SituacionView extends Composite<VerticalLayout> {
             this.ventanaIntervencion();
         });
         verAgregarAdjuntoButton.addClickListener(e->{
+
             this.ventanaAdjuntos();
         });
 
         layoutColListado = new VerticalLayout();
-        layoutColListado.add(listSituacionTittle, gridSituacion,verticalDerivaciones);
+        VerticalLayout verticalSituaciones=new VerticalLayout(listSituacionTittle, gridSituacion);
+        layoutColListado.add(verticalSituaciones,verticalDerivaciones);
         layoutColListado.setWidth("58VW");
 
         actualizarGridSituaciones();
