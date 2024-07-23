@@ -20,6 +20,7 @@ import ar.gov.santafe.miydh.smgyd.data.EquipoRepository;
 import ar.gov.santafe.miydh.smgyd.data.IntegranteEquipo;
 import ar.gov.santafe.miydh.smgyd.data.Localidad;
 //import ar.gov.santafe.miydh.smgyd.data.RedAfectiva;
+import ar.gov.santafe.miydh.smgyd.data.Situacion;
 
 @Service
 public class EquipoService {
@@ -74,6 +75,10 @@ public class EquipoService {
 
     public void actualizarEQ(Equipo EQ) {
         Er.saveAndFlush(EQ);
+    }
+
+    public Boolean tieneSituacion(Situacion aSituacion,Equipo anEquipo){
+        return aSituacion.getEquipo().getEquipoId()==anEquipo.getEquipoId();
     }
 
     public void borrar(Equipo item) {
