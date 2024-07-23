@@ -201,13 +201,13 @@ public class EducaciónView extends Composite<VerticalLayout> {
 
          // poblar campos con los datos que hay en la base de datos
         educacionView = educacionService.obtenerPorFicha(fichaId);
-        poblarComponentes();
         inicializarGrid(); //datos adjuntos
-
+        refreshGrid(); //grilla datos ajuntos
+        poblarComponentes();
+        
         formLayout.add(comboBoxNivelEstudio, tallerCual, cursaActualmente, comboBoxNivelMaxEstudio, sabeDelEmpa,
                 obsEmpa, observaciones,upload);
         getContent().add(formLayout);
-    
 
         // actualizar datos
         buttonPrimary.addClickListener(event -> {

@@ -194,12 +194,14 @@ public class TrabajoView extends Composite<VerticalLayout> {
             }
 
         });
-        
+
         formLayout.add(comboBoxTipoIngreso, queCooperativa, comboBoxCupoLaboral, observaciones,upload);
         // poblar campos con los datos que hay en la base de datos
         trabajoView = trabajoService.obtenerPorFicha(fichaId);
-        poblarComponentes();
+        
         inicializarGrid(); //datos adjuntos
+        refreshGrid();
+        poblarComponentes();
         buttonPrimary.addClickListener(event -> {
             // Obtener los valores de los campos del formulario
             this.actualizarTrabajo();
