@@ -1,5 +1,7 @@
 package ar.gov.santafe.miydh.smgyd.views.situacion;
 
+import ar.gov.santafe.miydh.smgyd.data.ArchivoAdjunto;
+import ar.gov.santafe.miydh.smgyd.data.ArchivoAdjuntoDTO;
 import ar.gov.santafe.miydh.smgyd.data.Derivacion;
 import ar.gov.santafe.miydh.smgyd.data.Equipo;
 import ar.gov.santafe.miydh.smgyd.data.IntegranteEquipo;
@@ -12,6 +14,7 @@ import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
 import ar.gov.santafe.miydh.smgyd.services.SituacionService;
 import ar.gov.santafe.miydh.smgyd.services.UserService;
+import ar.gov.santafe.miydh.smgyd.services.ArchivoAdjuntoService;
 import ar.gov.santafe.miydh.smgyd.services.DerivacionService;
 import ar.gov.santafe.miydh.smgyd.services.EquipoService;
 import ar.gov.santafe.miydh.smgyd.services.IntegranteEquipoService;
@@ -20,6 +23,8 @@ import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
 import jakarta.annotation.security.RolesAllowed;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -55,10 +60,14 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.server.StreamRegistration;
+import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.component.upload.Upload;
+import com.vaadin.flow.component.upload.receivers.MultiFileMemoryBuffer;
 import com.vaadin.flow.data.value.ValueChangeMode;
 
 @PageTitle("Situacion")
@@ -76,6 +85,7 @@ public class SituacionView extends Composite<VerticalLayout> {
     private final UserService userService;
     private final IntegranteEquipoService integranteEquipoService;
     private final DerivacionService derivacionService;
+    private final ArchivoAdjuntoService aas;
 
     private List<Situacion> situacionesList;
     private List<IntegranteEquipo> listIntegrantes;
@@ -98,7 +108,7 @@ public class SituacionView extends Composite<VerticalLayout> {
     Button nuevaSituacion, cancelarNuevaSituacion;
     H5 situacionTittle;
     HorizontalLayout intervencionDerivacHorizontalLayout;
-    Button intervencionButton,crearButton, actualizarButton;
+    Button intervencionButton,crearButton, actualizarButton, verAgregarAdjuntoButton;
 
     // componentes listSituacion
     
@@ -110,7 +120,7 @@ public class SituacionView extends Composite<VerticalLayout> {
     private Integer fichaId;
     private Boolean fichaEditable;
 
-    public SituacionView(UserService userS,DerivacionService dService, IntervencionService intervencionS, FichaService fichaS, NomencladoraService nomecladoraS,SituacionService situacionS,EquipoService equipoS,IntegranteEquipoService integranteES) {
+    public SituacionView(ArchivoAdjuntoService aaS,UserService userS,DerivacionService dService, IntervencionService intervencionS, FichaService fichaS, NomencladoraService nomecladoraS,SituacionService situacionS,EquipoService equipoS,IntegranteEquipoService integranteES) {
 
         userService=userS;
         intervencionService=intervencionS;
@@ -121,6 +131,7 @@ public class SituacionView extends Composite<VerticalLayout> {
         equipoService=equipoS;
         derivacionService=dService;
         integranteEquipoService=integranteES;
+        aas=aaS;
 
         try {
             fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
@@ -226,7 +237,12 @@ public class SituacionView extends Composite<VerticalLayout> {
                 Position.TOP_CENTER);
                 notification.addThemeVariants(NotificationVariant.LUMO_ERROR); 
                 notification.open();
-            } else {
+            } else if(!verificaTieneSituacionEquipo(situacionView)){
+                Notification notification = new Notification("El equipo al que pertenece no posee esta situación", 4000,
+                Position.TOP_CENTER);
+                notification.addThemeVariants(NotificationVariant.LUMO_ERROR); 
+                notification.open();
+            }else {
                 try{
                     situacionService.actualizarSituacion(situacionView);
                 } catch (Exception l){
@@ -248,7 +264,10 @@ public class SituacionView extends Composite<VerticalLayout> {
         intervencionButton=new Button("Ver anteriores o crear intervenciones");
         intervencionButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         intervencionButton.setIcon(VaadinIcon.CLOCK.create());
-        intervencionDerivacHorizontalLayout=new HorizontalLayout(intervencionButton);
+        verAgregarAdjuntoButton=new Button("Ver o agregar archivos adjuntos");
+        verAgregarAdjuntoButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        verAgregarAdjuntoButton.setIcon(VaadinIcon.FILE_SEARCH.create());
+        intervencionDerivacHorizontalLayout=new HorizontalLayout(intervencionButton,verAgregarAdjuntoButton);
         intervencionDerivacHorizontalLayout.setVisible(false);
 
         
@@ -306,7 +325,7 @@ public class SituacionView extends Composite<VerticalLayout> {
         observacionesTextArea.setWidthFull();
         
 
-        intervencionDerivacHorizontalLayout = new HorizontalLayout(intervencionButton);
+        intervencionDerivacHorizontalLayout = new HorizontalLayout(intervencionButton,verAgregarAdjuntoButton);
         intervencionDerivacHorizontalLayout.setVisible(false);
         referenciaTextField.setVisible(false);
         fechaContactoDatePicker.setVisible(false);
@@ -351,10 +370,10 @@ public class SituacionView extends Composite<VerticalLayout> {
         layoutRow7.setVisible(true);
         layoutColSituacion.add(rowCrearDerivar,intervencionDerivacHorizontalLayout,situacionTittle,referenciaTextField,rowFechaTipoContacto,rowEquipoIntegEquipo,comboMotivo,descripcionSituacionTextArea,observacionesTextArea,layoutButtonNuevaSituacion,layoutRow7);
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        listSituacionTittle = new H5("Histórico de situaciones");
+        listSituacionTittle = new H5("Lista de situaciones");
         gridSituacion = new Grid<Situacion>(Situacion.class);
         gridSituacion.removeAllColumns();
-        gridSituacion.addColumn(Situacion::getReferencia).setHeader("Referencia").setWidth("60%");
+        gridSituacion.addColumn(Situacion::getReferencia).setHeader("Acciones a seguir").setWidth("60%");
         gridSituacion.addColumn(situacion->situacion.getFechaContacto().format(formatter)).setHeader("Fecha").setWidth("25%");
         gridSituacion.addItemClickListener(item->{
             situacionView = item.getItem();
@@ -412,8 +431,9 @@ public class SituacionView extends Composite<VerticalLayout> {
             comboEquipo.setReadOnly(true);
             comboEquipo.setValue(equipoLoggedUser);
             comboIntegEquipo.setVisible(true);
-            comboIntegEquipo.setReadOnly(false);
             comboIntegEquipo.setItems(integranteEquipoService.obtenerPorEquipo(equipoLoggedUser));
+            comboIntegEquipo.setValue(this.obtenerIntegranteEquipo());
+            comboIntegEquipo.setReadOnly(false);
             comboMotivo.setVisible(true);
             descripcionSituacionTextArea.setValue("");
             observacionesTextArea.setValue("");
@@ -488,12 +508,126 @@ public class SituacionView extends Composite<VerticalLayout> {
             // Construye la URL de la página de intervención
             this.ventanaIntervencion();
         });
+        verAgregarAdjuntoButton.addClickListener(e->{
+
+            this.ventanaAdjuntos();
+        });
 
         layoutColListado = new VerticalLayout();
-        layoutColListado.add(listSituacionTittle, gridSituacion,verticalDerivaciones);
+        VerticalLayout verticalSituaciones=new VerticalLayout(listSituacionTittle, gridSituacion);
+        layoutColListado.add(verticalSituaciones,verticalDerivaciones);
         layoutColListado.setWidth("58VW");
 
         actualizarGridSituaciones();
+    }
+
+    private void ventanaAdjuntos() {
+        Dialog d = new Dialog("Archivos de la situación: " + situacionView.getReferencia());
+        d.setWidth("70%");
+        MultiFileMemoryBuffer archivo = new MultiFileMemoryBuffer();
+        Upload upload = new Upload(archivo);
+        upload.setUploadButton(new Button("Subir Archivo"));
+        upload.setWidthFull();
+        upload.setMaxFileSize(10 * 1024 * 1024);
+        upload.setAcceptedFileTypes(".pdf");
+        // js para que cambie el label del drop
+        upload.getElement().executeJs("setTimeout(() => {" +
+                "const upload = document.querySelector('vaadin-upload');" +
+                "if (upload) {" +
+                "   const dropArea = upload.shadowRoot.querySelector('[part=drop-label]');" +
+                "   if (dropArea) {" +
+                "       dropArea.textContent = 'Soltar Archivo';" +
+                "   }" +
+                "}" +
+                "}, 0);");
+                // grid init
+            Grid<ArchivoAdjuntoDTO> gridAdjuntos = new Grid<ArchivoAdjuntoDTO>();
+            gridAdjuntos.removeAllColumns();
+            gridAdjuntos.addColumn(item -> item.getNombreArchivo()).setHeader("Archivo");
+            gridAdjuntos.addColumn(item -> item.getTamanioArchivo()).setHeader("Tamaño");
+            gridAdjuntos.addColumn(item -> item.getFechaHoraSubida()).setHeader("Fecha");
+            gridAdjuntos.addComponentColumn(item -> {
+                Button downloadButton = new Button("Descargar");
+                downloadButton.setIcon(VaadinIcon.DOWNLOAD.create());
+                downloadButton.addClickListener(e -> {
+                    ArchivoAdjunto archivoDescarga = aas.obtenerArchivoPorId(item.getId());
+                    if (archivoDescarga != null) {
+                        StreamResource streamResource = createStreamResource(archivoDescarga);
+                        // Register the resource and get its URL
+                        StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(streamResource);
+                        String resourceUrl = registration.getResourceUri().toString();
+                        // Trigger the download by navigating to the resource URL
+                        UI.getCurrent().getPage().executeJs("window.open($0)", resourceUrl);
+                    } else {
+                        // Handle file not found case
+                        Notification.show("File not found.");
+                    }
+                });
+                Button removeArchivo = new Button("");
+                removeArchivo.setIcon(VaadinIcon.CLOSE_CIRCLE.create());
+                removeArchivo.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+                removeArchivo.addClickListener(c -> {
+                    // ras.borrar(item);
+                    aas.borrarArchivo(item.getId());
+                    if (aas.borrarArchivo(item.getId())) {
+                        gridAdjuntos.setItems(aas.obtenerPorArchivoOwner(Long.valueOf(this.situacionView.getSituacionId())));
+                        Notification.show("Archivo borrado con éxito.");
+                    } else {
+                        Notification.show("No se pudo borrar el archivo.");
+                    }
+
+                });
+
+                // si no tiene permiso para editar solo poner el de ver.
+                HorizontalLayout buttonLayout = new HorizontalLayout(downloadButton, removeArchivo);
+                return buttonLayout;
+            }).setHeader("Acciones");
+            // fin grid init
+            //poblar grid
+            gridAdjuntos.setItems(aas.obtenerPorArchivoOwner(Long.valueOf(this.situacionView.getSituacionId())));
+        upload.addSucceededListener(event -> {
+            String fileName = event.getFileName();
+            InputStream inputStream = archivo.getInputStream(fileName);
+            String mimeType = event.getMIMEType();
+            Double tamanioMb = ((event.getContentLength() / 1024.0) / 1024.0);
+            String tamanio = Double.toString(tamanioMb).substring(0, 5) + " Mb";
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm - dd/MM/yyyy");
+            String uploadDateTime = LocalDateTime.now().format(formatter);
+
+            
+            try {
+                byte[] fileData = inputStream.readAllBytes();
+                Long ownerId = Long.valueOf(situacionView.getSituacionId());
+                boolean success = aas.crearArchivo(ownerId, fileName, fileData, uploadDateTime, tamanio, mimeType);
+                if (success) {
+                    Notification.show("Archivo cargado con éxito");
+                    gridAdjuntos.setItems(aas.obtenerPorArchivoOwner(Long.valueOf(this.situacionView.getSituacionId())));
+                } else {
+                    Notification.show("Error al guardar el archivo");
+                }
+            } catch (Exception e) {
+                Notification.show("Error al procesar el archivo: " + e.getMessage());
+            }
+
+        });
+            
+
+            
+        
+        
+        VerticalLayout bodyDialogVertical=new VerticalLayout(upload,gridAdjuntos);
+        d.add(bodyDialogVertical);
+        Button cerrarButton=new Button("Salir");
+        cerrarButton.addClickListener(e->{
+            d.close();
+        });
+        d.getFooter().add(cerrarButton);
+        d.open();
+
+    }
+
+    private StreamResource createStreamResource(ArchivoAdjunto archivo) {
+        return new StreamResource(archivo.getNombreArchivo(), () -> new ByteArrayInputStream(archivo.getData()));
     }
 
     private void mostrarDetallesDerivacion(Derivacion item) {
@@ -677,7 +811,12 @@ public class SituacionView extends Composite<VerticalLayout> {
             }
             equipoUsr=comboEquipo.getValue();
             integranteEquipoUsr=comboIntegEquipo.getValue();
-            if (flag){
+            if(!verificaTieneSituacionEquipo(situacionView)){
+                Notification notification = new Notification("El equipo al que pertenece no posee esta situación", 4000,
+                Position.TOP_CENTER);
+                notification.addThemeVariants(NotificationVariant.LUMO_ERROR); 
+                notification.open();
+            }else if (flag){
                 if(intervencionService.crearIntervencion(fechaIntervencion,situacionView,accionesAseguir,observaciones,equipoUsr,integranteEquipoUsr,"Intervención")){
                     Notification notification = new Notification("La intervención se guardó correctamente", 3000,
                         Position.TOP_CENTER);
@@ -732,62 +871,76 @@ public class SituacionView extends Composite<VerticalLayout> {
         });
 
         aceptaDerivar.addClickListener(e->{
-            
-            if(comboTipoDerivacion.getValue().equals("A organismo externo")){
-                //valido todos los campos que son de organismo externo
-                if(destinoExternoDerivacion.getValue()==null||destinoExternoDerivacion.getValue().length()<1){
+
+            if (comboTipoDerivacion.getValue().equals("A organismo externo")) {
+                // valido todos los campos que son de organismo externo
+                if (destinoExternoDerivacion.getValue() == null || destinoExternoDerivacion.getValue().length() < 1) {
                     Notification notification = new Notification("Error. Complete el organismo de destino", 2500,
-                    Position.TOP_CENTER);
+                            Position.TOP_CENTER);
                     notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                     notification.open();
-                }else if(motivoDerivacion.getValue()==null||motivoDerivacion.getValue().length()<1){
+                } else if (motivoDerivacion.getValue() == null || motivoDerivacion.getValue().length() < 1) {
                     Notification notification = new Notification("Error. Complete el motivo de derivación", 2500,
-                    Position.TOP_CENTER);
+                            Position.TOP_CENTER);
                     notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                     notification.open();
+                } else if (!verificaTieneSituacionEquipo(situacionView)) {
+                    Notification notification = new Notification("El equipo al que pertenece no posee esta situación",
+                            4000,
+                            Position.TOP_CENTER);
+                    notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
+                    notification.open();
+                } else if (derivacionService.crearDerivacion(LocalDate.now(), LocalDateTime.now(),
+                        motivoDerivacion.getValue(), situacionView.getEquipo(), situacionView.getEquipo(),
+                        destinoExternoDerivacion.getValue(), situacionView)) {
+                    Notification notification = new Notification("La derivación se guardó correctamente", 3000,
+                            Position.TOP_CENTER);
+                    notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
+                    notification.open();
+                    dialogDerivacion.close();
                 } else {
-                    if(derivacionService.crearDerivacion(LocalDate.now(), LocalDateTime.now(),motivoDerivacion.getValue(), situacionView.getEquipo(), situacionView.getEquipo(),destinoExternoDerivacion.getValue(),situacionView)){
-                        Notification notification = new Notification("La derivación se guardó correctamente", 3000,
+                    Notification notification = new Notification(
+                            "Error interno. Ref: 'Crear Derivación externa'. Comuníquese con su sectorial de informática.",
+                            2500,
                             Position.TOP_CENTER);
-                    notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
+                    notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                     notification.open();
-                    dialogDerivacion.close();
-                    }else {
-                        Notification notification = new Notification("Error interno. Ref: 'Crear Derivación externa'. Comuníquese con su sectorial de informática.", 2500,
-                            Position.TOP_CENTER);
-                        notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
-                        notification.open();
-                    }
-
                 }
-            } else {//es entre equipos pendiente hasta tener equipos                
-                if(equiposComboDerivacion.getValue().equals(situacionView.getEquipo())){
+            } else {// es entre equipos pendiente hasta tener equipos
+                if (equiposComboDerivacion.getValue().equals(situacionView.getEquipo())) {
                     Notification notification = new Notification("Error. La situación ya está en este equipo", 2500,
-                    Position.TOP_CENTER);
+                            Position.TOP_CENTER);
                     notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                     notification.open();
-                }else if(motivoDerivacion.getValue()==null||motivoDerivacion.getValue().length()<1){
+                } else if (motivoDerivacion.getValue() == null || motivoDerivacion.getValue().length() < 1) {
                     Notification notification = new Notification("Error. Complete el motivo de derivación", 2500,
-                    Position.TOP_CENTER);
+                            Position.TOP_CENTER);
                     notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                     notification.open();
-                }else{
-                    if(derivacionService.crearDerivacion(LocalDate.now(), LocalDateTime.now(),motivoDerivacion.getValue(), situacionView.getEquipo(),equiposComboDerivacion.getValue(),equiposComboDerivacion.getValue().getNombreEquipo(),situacionView)){
-                        situacionView.setEquipo(equiposComboDerivacion.getValue());
-                        situacionService.actualizarSituacion(situacionView);
-                        Notification notification = new Notification("La derivación se guardó correctamente", 3000,
+                } else if (!verificaTieneSituacionEquipo(situacionView)) {
+                    Notification notification = new Notification("El equipo al que pertenece no posee esta situación",
+                            4000,
+                            Position.TOP_CENTER);
+                    notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
+                    notification.open();
+                } else if (derivacionService.crearDerivacion(LocalDate.now(), LocalDateTime.now(),
+                        motivoDerivacion.getValue(), situacionView.getEquipo(), equiposComboDerivacion.getValue(),
+                        equiposComboDerivacion.getValue().getNombreEquipo(), situacionView)) {
+                    situacionView.setEquipo(equiposComboDerivacion.getValue());
+                    situacionService.actualizarSituacion(situacionView);
+                    Notification notification = new Notification("La derivación se guardó correctamente", 3000,
                             Position.TOP_CENTER);
                     notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
                     notification.open();
                     dialogDerivacion.close();
-                    }else {
-                        Notification notification = new Notification("Error interno. Ref: 'Crear Derivación interna'. Comuníquese con su sectorial de informática.", 2500,
+                } else {
+                    Notification notification = new Notification(
+                            "Error interno. Ref: 'Crear Derivación interna'. Comuníquese con su sectorial de informática.",
+                            2500,
                             Position.TOP_CENTER);
-                        notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
-                        notification.open();
-                    }
+                    notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
+                    notification.open();
                 }
-
             }
         });
         cancelaDerivar.addClickListener(e->{
@@ -809,5 +962,7 @@ public class SituacionView extends Composite<VerticalLayout> {
         User loggedUser= userService.buscarPorUsername(username);
         return integranteEquipoService.obtenerPorUser(loggedUser);
     }
-
+    private Boolean verificaTieneSituacionEquipo(Situacion aSituacion){
+        return equipoService.tieneSituacion(aSituacion, this.obtenerIntegranteEquipo().getEquipoEquipo());
+    }
 }
