@@ -35,6 +35,9 @@ import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.menubar.MenuBar;
 import com.vaadin.flow.component.menubar.MenuBarVariant;
+import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
+import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.auth.AccessAnnotationChecker;
 import com.vaadin.flow.theme.lumo.LumoUtility.AlignItems;
@@ -166,11 +169,11 @@ public class MainLayout extends AppLayout {
     }
 
     private Component[] createMenuItems() {
-        // MenuItemInfo administracion = new MenuItemInfo("Administracion",
-        // LineAwesomeIcon.TOOLS_SOLID.create(),AdministracionView.class);
 
         Icon icon = new Icon(VaadinIcon.CLIPBOARD_TEXT);
-        Icon icon2 = new Icon(VaadinIcon.TOOLS); 
+        icon.setSize("16px");  // Ajustar el tamaño del icono
+        Icon icon2 = new Icon(VaadinIcon.TOOLS);
+        icon2.setSize("16px");  // Ajustar el tamaño del icono
 
         MenuBar administracionMenu = new MenuBar();
         administracionMenu.addThemeVariants(MenuBarVariant.LUMO_ICON);
@@ -188,6 +191,15 @@ public class MainLayout extends AppLayout {
         reporteItem.getSubMenu().addItem(new RouterLink("Reporte de Fichas", ReportesView.class));
         reporteItem.getSubMenu().addItem(new RouterLink("Reporte de Situaciones", ReporteSituacionView.class));
 
+        HorizontalLayout menuLayout = new HorizontalLayout();
+    
+        menuLayout.addClassName(Gap.MEDIUM);
+        menuLayout.setWidth("100%");
+        menuLayout.setHeight("min-content");
+        menuLayout.setAlignItems(Alignment.CENTER);
+        //menuLayout.setJustifyContentMode(JustifyContentMode.END);
+
+        menuLayout.add(icon,reporteMenu,icon2,administracionMenu);
         return new Component[] {
                 new MenuItemInfo("Fichas", LineAwesomeIcon.FILE_ALT.create(), FichasView.class),
                 new MenuItemInfo("Datos Personales", LineAwesomeIcon.USER.create(), DatosPersonalesView.class),
@@ -200,14 +212,10 @@ public class MainLayout extends AppLayout {
                         RedAfectivaView.class),
                 new MenuItemInfo("Situaciones", LineAwesomeIcon.EXCLAMATION_TRIANGLE_SOLID.create(),
                         SituacionView.class),
-                // new MenuItemInfo("Reportes", LineAwesomeIcon.FILE_PDF_SOLID.create(),
-                // ReportesView.class),
                 icon,
                 reporteMenu,
                 icon2,
                 administracionMenu,
-                // new MenuItemInfo("Derivacion", LineAwesomeIcon.SHARE_SOLID.create(),
-                // DerivacionView.class),
         };
     }
 

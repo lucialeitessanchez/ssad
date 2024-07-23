@@ -36,6 +36,8 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.component.upload.Upload;
+import com.vaadin.flow.component.upload.receivers.MultiFileMemoryBuffer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLink;
@@ -45,6 +47,9 @@ import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
 
 import java.io.ByteArrayInputStream;
+import java.io.InputStream;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -86,6 +91,7 @@ public class SaludView extends Composite<VerticalLayout> {
     private ToggleButton tratamientoConsumoRB = new ToggleButton();
     private TextField obsConsumo = new TextField();
     private TextField observaciones = new TextField();
+    private Upload upload;
     private Grid<ArchivoAdjuntoDTO> gridAdjuntos;
 
     public SaludView(FichaService fichaS, SaludService saludS, NomencladoraService nomecladoraS, ArchivoAdjuntoService aaService) {
@@ -247,7 +253,7 @@ public class SaludView extends Composite<VerticalLayout> {
         // TextField observaciones = new TextField();
         observaciones.setLabel("Observaciones");
         observaciones.setWidth("840px");
-
+        
         buttonPrimary.setText("Actualizar Datos");
         buttonPrimary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
 
@@ -255,16 +261,57 @@ public class SaludView extends Composite<VerticalLayout> {
         HorizontalLayout buttonLayout = new HorizontalLayout(buttonPrimary);
         buttonLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
 
+        // Aquí agregamos el componente de carga de archivos
+        MultiFileMemoryBuffer archivo = new MultiFileMemoryBuffer();
+        upload = new Upload(archivo);
+        upload.setUploadButton(new Button("Subir Archivo"));
+        upload.setWidthFull();
+        upload.setMaxFileSize(10 * 1024 * 1024);
+        upload.setAcceptedFileTypes(".pdf");
+        upload.getElement().executeJs("setTimeout(() => {" +
+                "const upload = document.querySelector('vaadin-upload');" +
+                "if (upload) {" +
+                "   const dropArea = upload.shadowRoot.querySelector('[part=drop-label]');" +
+                "   if (dropArea) {" +
+                "       dropArea.textContent = 'Soltar Archivo';" +
+                "   }" +
+                "}" +
+                "}, 0);");
+        upload.addSucceededListener(event -> {
+            String fileName = event.getFileName();
+            InputStream inputStream = archivo.getInputStream(fileName);
+            String mimeType = event.getMIMEType();
+            Double tamanioMb = ((event.getContentLength() / 1024.0) / 1024.0);
+            String tamanio = Double.toString(tamanioMb).substring(0, 5) + " Mb";
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm - dd/MM/yyyy");
+            String uploadDateTime = LocalDateTime.now().format(formatter);
+
+            try {
+                byte[] fileData = inputStream.readAllBytes();
+                Long ownerId = saludView.getId();
+
+                boolean success = aas.crearArchivo(ownerId, fileName, fileData, uploadDateTime, tamanio, mimeType);
+                if (success) {
+                    Notification.show("Archivo cargado con éxito");
+                    refreshGrid();
+                } else {
+                    Notification.show("Error al guardar el archivo");
+                }
+            } catch (Exception e) {
+                Notification.show("Error al procesar el archivo: " + e.getMessage());
+            }
+        });
+
         // Agregar los componentes al formulario
         formLayout.add(obraSocialRB, causaAsistencia, profesionalReferencia, controlMRB, comboBoxTratamientoRB,
                 controlMRB, otrosTRB, tratCual,
                 medicoCabecera, discapacitadoRB, discapacidadCual, cudRB, nroCud,
                 obsDiscapacidad, saludMentalRB, profesionalSaludMental, consumoRB, tratamientoConsumoRB, obsConsumo,
-                observaciones);
+                observaciones, upload);
 
         // Agregar el diseño horizontal con el botón al formulario
         formLayout.add(buttonLayout);
-
+        
         // poblar campos con los datos que hay en la base de datos
         saludView = saludService.obtenerPorFicha(fichaId);
         poblarComponentes();
@@ -375,7 +422,9 @@ public class SaludView extends Composite<VerticalLayout> {
                 .setValue(saludView.getConsumoTratamiento() != null ? saludView.getConsumoTratamiento() : false);
         obsConsumo.setValue(saludView.getObsConsumo() != null ? saludView.getObsConsumo() : "");
         observaciones.setValue(saludView.getObservaciones() != null ? saludView.getObservaciones() : "");
-
+        
+        
+        
     }
 
     private void setComboBoxSampleData(ComboBox comboBox) {
