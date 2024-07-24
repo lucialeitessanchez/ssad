@@ -30,7 +30,7 @@ public class Beneficio{
     )
     private Long Id;
 
-    @Column(name = "beneficio_sino", columnDefinition = "ENUM('En trámite','No otorgado','Otorgado','Suspendido')")
+    @Column(name = "beneficio_sino", columnDefinition = "ENUM('En trámite','No otorgado','Otorgado','Suspendido','Dado de baja')")
     private String beneficioSino;
 
 

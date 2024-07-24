@@ -197,7 +197,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
             editButton.getElement().setAttribute("title", "Editar beneficio");// cartelito de ayuda
             editButton.addClickListener(e -> openEditDialog(item));
 
-            Button adjuntarButton = new Button(new Icon(VaadinIcon.PLUS));
+            Button adjuntarButton = new Button(new Icon(VaadinIcon.PAPERCLIP));
             adjuntarButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
             adjuntarButton.getElement().setAttribute("title", "Adjuntar Archivo");// cartelito de ayuda
             adjuntarButton.addClickListener(e -> openAdjuntarDialog(item));

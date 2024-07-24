@@ -895,6 +895,7 @@ public class SituacionView extends Composite<VerticalLayout> {
                         destinoExternoDerivacion.getValue(), situacionView)) {
                     Notification notification = new Notification("La derivación se guardó correctamente", 3000,
                             Position.TOP_CENTER);
+                    this.actualizarGridDerivacion();
                     notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
                     notification.open();
                     dialogDerivacion.close();
@@ -930,6 +931,7 @@ public class SituacionView extends Composite<VerticalLayout> {
                     situacionService.actualizarSituacion(situacionView);
                     Notification notification = new Notification("La derivación se guardó correctamente", 3000,
                             Position.TOP_CENTER);
+                    this.actualizarGridDerivacion();
                     notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
                     notification.open();
                     dialogDerivacion.close();
