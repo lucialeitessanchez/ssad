@@ -1,5 +1,6 @@
 package ar.gov.santafe.miydh.smgyd.views;
 
+import ar.gov.santafe.miydh.smgyd.data.Salud;
 import ar.gov.santafe.miydh.smgyd.data.User;
 import ar.gov.santafe.miydh.smgyd.security.AuthenticatedUser;
 import ar.gov.santafe.miydh.smgyd.views.administracion.AdministracionView;
@@ -19,6 +20,7 @@ import ar.gov.santafe.miydh.smgyd.views.vivienda.ViviendaView;
 import ar.gov.santafe.miydh.smgyd.views.equipo.EquipoView;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Text;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.contextmenu.HasMenuItems;
@@ -88,6 +90,7 @@ public class MainLayout extends AppLayout {
                 add(icon);
             }
             add(text);
+            
         }
 
         public Class<? extends Component> getView() {
@@ -164,8 +167,34 @@ public class MainLayout extends AppLayout {
             }
         }
 
-        header.add(layout, nav);
+        //header.add(layout, nav);
+        MenuBar menuBar = new MenuBar();
+            menuBar.addThemeVariants(MenuBarVariant.LUMO_ICON);
+            // Creación del ítem "Ficha" y agregar un click listener para navegación
+            MenuItem fichaItem = createIconItem(menuBar, VaadinIcon.FILE, "Ficha", null);
+            fichaItem.addClickListener(e -> {
+                // Navega a la vista "FichaView"
+                UI.getCurrent().navigate(FichasView.class);
+            });
+            MenuItem datosPItem = createIconItem(menuBar, VaadinIcon.USER, "Datos Personales", null);
+            datosPItem.addClickListener(e -> {
+                // Navega a la vista "FichaView"
+                UI.getCurrent().navigate(DatosPersonalesView.class);
+            });
+            MenuItem saludItem = createIconItem(menuBar, VaadinIcon.HEART, "Salud", null);
+            saludItem.addClickListener(e -> {
+                // Navega a la vista "FichaView"
+                UI.getCurrent().navigate(SaludView.class);
+            });
+            MenuItem share = createIconItem(menuBar, VaadinIcon.SHARE, "Share",
+                    null);
+            SubMenu shareSubMenu = share.getSubMenu();
+            createIconItem(shareSubMenu, VaadinIcon.SHARE, "By Email", null, true);
+            createIconItem(shareSubMenu, VaadinIcon.LINK, "Get link", null, true);
+            
+            header.add(layout,menuBar);
         return header;
+
     }
 
     private Component[] createMenuItems() {
@@ -217,6 +246,34 @@ public class MainLayout extends AppLayout {
                 icon2,
                 administracionMenu,
         };
+    }
+    private MenuItem createIconItem(HasMenuItems menu, VaadinIcon iconName,
+            String label, String ariaLabel) {
+        return createIconItem(menu, iconName, label, ariaLabel, false);
+    }
+
+    private MenuItem createIconItem(HasMenuItems menu, VaadinIcon iconName,
+            String label, String ariaLabel, boolean isChild) {
+        Icon icon = new Icon(iconName);
+
+        if (isChild) {
+            icon.getStyle().set("width", "var(--lumo-icon-size-s)");
+            icon.getStyle().set("height", "var(--lumo-icon-size-s)");
+            icon.getStyle().set("marginRight", "var(--lumo-space-s)");
+        }
+
+        MenuItem item = menu.addItem(icon, e -> {
+        });
+
+        if (ariaLabel != null) {
+            item.setAriaLabel(ariaLabel);
+        }
+
+        if (label != null) {
+            item.add(new Text(label));
+        }
+
+        return item;
     }
 
 }
