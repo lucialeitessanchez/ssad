@@ -177,38 +177,38 @@ public class TrabajoView extends Composite<VerticalLayout> {
                 Notification.show("Error al procesar el archivo: " + e.getMessage());
             }
         });
+        if(fichaId!=0){
+            FormLayout formLayout = new FormLayout();
+            formLayout.setResponsiveSteps(
+                    new ResponsiveStep("0", 1),
+                    new ResponsiveStep("500px", 2));
+            queCooperativa.setEnabled(false);
+            comboBoxTipoIngreso.addValueChangeListener(event -> {
+                Nomencladora tipoIngresoSeleccionado = event.getValue();
 
-        FormLayout formLayout = new FormLayout();
-        formLayout.setResponsiveSteps(
-                new ResponsiveStep("0", 1),
-                new ResponsiveStep("500px", 2));
-        queCooperativa.setEnabled(false);
-        comboBoxTipoIngreso.addValueChangeListener(event -> {
-            Nomencladora tipoIngresoSeleccionado = event.getValue();
+                if (tipoIngresoSeleccionado != null
+                        && "COOPERATIVAS".equals(tipoIngresoSeleccionado.getDescripcion())) {
+                    queCooperativa.setEnabled(true);
+                } else {
+                    queCooperativa.setEnabled(false);
+                }
 
-            if (tipoIngresoSeleccionado != null
-                    && "COOPERATIVAS".equals(tipoIngresoSeleccionado.getDescripcion())) {
-                queCooperativa.setEnabled(true);
-            } else {
-                queCooperativa.setEnabled(false);
-            }
+            });
 
-        });
+            formLayout.add(comboBoxTipoIngreso, queCooperativa, comboBoxCupoLaboral, observaciones,upload);
+            // poblar campos con los datos que hay en la base de datos
+            trabajoView = trabajoService.obtenerPorFicha(fichaId);
+            
+            inicializarGrid(); //datos adjuntos
+            refreshGrid();
+            poblarComponentes();
+            buttonPrimary.addClickListener(event -> {
+                // Obtener los valores de los campos del formulario
+                this.actualizarTrabajo();
+            });
 
-        formLayout.add(comboBoxTipoIngreso, queCooperativa, comboBoxCupoLaboral, observaciones,upload);
-        // poblar campos con los datos que hay en la base de datos
-        trabajoView = trabajoService.obtenerPorFicha(fichaId);
-        
-        inicializarGrid(); //datos adjuntos
-        refreshGrid();
-        poblarComponentes();
-        buttonPrimary.addClickListener(event -> {
-            // Obtener los valores de los campos del formulario
-            this.actualizarTrabajo();
-        });
-
-        getContent().add(formLayout, buttonPrimary, gridAdjuntos);
-
+            getContent().add(formLayout, buttonPrimary, gridAdjuntos);
+        }
     }
 
     private void refreshGrid() {

@@ -199,22 +199,24 @@ public class EducaciónView extends Composite<VerticalLayout> {
             }
         });
 
-         // poblar campos con los datos que hay en la base de datos
-        educacionView = educacionService.obtenerPorFicha(fichaId);
-        inicializarGrid(); //datos adjuntos
-        refreshGrid(); //grilla datos ajuntos
-        poblarComponentes();
-        
-        formLayout.add(comboBoxNivelEstudio, tallerCual, cursaActualmente, comboBoxNivelMaxEstudio, sabeDelEmpa,
-                obsEmpa, observaciones,upload);
-        getContent().add(formLayout);
+        if(fichaId!=0){
+            // poblar campos con los datos que hay en la base de datos
+            educacionView = educacionService.obtenerPorFicha(fichaId);
+            inicializarGrid(); //datos adjuntos
+            refreshGrid(); //grilla datos ajuntos
+            poblarComponentes();
+            
+            formLayout.add(comboBoxNivelEstudio, tallerCual, cursaActualmente, comboBoxNivelMaxEstudio, sabeDelEmpa,
+                    obsEmpa, observaciones,upload);
+            getContent().add(formLayout);
 
-        // actualizar datos
-        buttonPrimary.addClickListener(event -> {
-            // Obtener los valores de los campos del formulario
-            this.actualizarEducacion();
-        });
-        getContent().add(formLayout, buttonPrimary,gridAdjuntos);
+            // actualizar datos
+            buttonPrimary.addClickListener(event -> {
+                // Obtener los valores de los campos del formulario
+                this.actualizarEducacion();
+            });
+            getContent().add(formLayout, buttonPrimary,gridAdjuntos);
+        }
     }
 
     private void refreshGrid() {
