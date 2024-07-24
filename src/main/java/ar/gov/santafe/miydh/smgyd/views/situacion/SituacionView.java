@@ -712,7 +712,7 @@ public class SituacionView extends Composite<VerticalLayout> {
         VerticalLayout izquierdaVertical=new VerticalLayout(fechaIntervencionDatePicker,rowEquipo,accionaseguirTextArea,observacionesTextArea);
         //fin parte izquierda
         //parte derecha
-        H4 tituloGrid = new H4("Historial de la situación");
+        H4 tituloGrid = new H4("Historial de de intervenciones");
         Button refreshGridIntervencion=new Button();
         refreshGridIntervencion.setIcon(VaadinIcon.REFRESH.create());
         
