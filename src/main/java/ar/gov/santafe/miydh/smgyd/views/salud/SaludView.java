@@ -301,31 +301,29 @@ public class SaludView extends Composite<VerticalLayout> {
                 Notification.show("Error al procesar el archivo: " + e.getMessage());
             }
         });
+        if(fichaId!=0){
+            // Agregar los componentes al formulario
+            formLayout.add(obraSocialRB, causaAsistencia, profesionalReferencia, controlMRB, comboBoxTratamientoRB,
+                    controlMRB, otrosTRB, tratCual,
+                    medicoCabecera, discapacitadoRB, discapacidadCual, cudRB, nroCud,
+                    obsDiscapacidad, saludMentalRB, profesionalSaludMental, consumoRB, tratamientoConsumoRB, obsConsumo,
+                    observaciones, upload);
+            // Agregar el diseño horizontal con el botón al formulario
+            formLayout.add(buttonLayout);
+            // poblar campos con los datos que hay en la base de datos
+            saludView = saludService.obtenerPorFicha(fichaId);
+            inicializarGrid(); //datos adjuntos
+            refreshGrid(); //grilla datos ajuntos
+            poblarComponentes();
+            
+            buttonPrimary.addClickListener(event -> {
+                // Obtener los valores de los campos del formulario
+                this.actualizarSalud();
+            });
 
-        // Agregar los componentes al formulario
-        formLayout.add(obraSocialRB, causaAsistencia, profesionalReferencia, controlMRB, comboBoxTratamientoRB,
-                controlMRB, otrosTRB, tratCual,
-                medicoCabecera, discapacitadoRB, discapacidadCual, cudRB, nroCud,
-                obsDiscapacidad, saludMentalRB, profesionalSaludMental, consumoRB, tratamientoConsumoRB, obsConsumo,
-                observaciones, upload);
-
-        // Agregar el diseño horizontal con el botón al formulario
-        formLayout.add(buttonLayout);
-        
-        // poblar campos con los datos que hay en la base de datos
-        saludView = saludService.obtenerPorFicha(fichaId);
-        
-        inicializarGrid(); //datos adjuntos
-        refreshGrid(); //grilla datos ajuntos
-        poblarComponentes();
-        
-        buttonPrimary.addClickListener(event -> {
-            // Obtener los valores de los campos del formulario
-            this.actualizarSalud();
-        });
-
-        // Agregar el formulario al contenido
-        getContent().add(formLayout,gridAdjuntos);
+            // Agregar el formulario al contenido
+            getContent().add(formLayout,gridAdjuntos);
+        }
 
     }
 
