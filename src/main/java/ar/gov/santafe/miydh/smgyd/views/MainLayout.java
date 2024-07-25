@@ -67,30 +67,26 @@ import org.vaadin.lineawesome.LineAwesomeIcon;
  * The main view is a top-level placeholder for other views.
  */
 public class MainLayout extends AppLayout {
+    private MenuItem selectedMenuItem = null; // Para llevar el control del ítem seleccionado
 
     /**
      * A simple navigation item component, based on RouterLink element.
      */
     public static class MenuItemInfo extends RouterLink {
-
         private final Class<? extends Component> view;
 
         public MenuItemInfo(String menuTitle, Component icon, Class<? extends Component> view) {
             this.view = view;
             setRoute(view);
-            // Use Lumo classnames for various styling
-            addClassNames(Display.FLEX, Gap.XSMALL, Height.MEDIUM, AlignItems.CENTER, Padding.Horizontal.SMALL,
-                    TextColor.BODY);
+            addClassNames(Display.FLEX, Gap.XSMALL, Height.MEDIUM, AlignItems.CENTER, Padding.Horizontal.SMALL, TextColor.BODY);
 
             Span text = new Span(menuTitle);
-            // Use Lumo classnames for various styling
             text.addClassNames(FontWeight.MEDIUM, FontSize.MEDIUM, Whitespace.NOWRAP);
 
             if (icon != null) {
                 add(icon);
             }
             add(text);
-            
         }
 
         public Class<? extends Component> getView() {
@@ -107,6 +103,18 @@ public class MainLayout extends AppLayout {
 
         addToNavbar(createHeaderContent());
         setDrawerOpened(false);
+    }
+
+    private void applyStyles(MenuItem menuItem, String color) {
+        menuItem.getElement().getStyle().set("color", color);
+
+        menuItem.addClickListener(e -> {
+            menuItem.getElement().getStyle().set("box-shadow", "0 4px 8px rgba(0, 0, 0, 0.3)");
+
+            UI.getCurrent().getPage().executeJs(
+                "setTimeout(() => { this.style.boxShadow = 'none'; }, 200);"
+            );
+        });
     }
 
     private Component createHeaderContent() {
@@ -156,124 +164,106 @@ public class MainLayout extends AppLayout {
         list.addClassNames(Display.FLEX, Gap.SMALL, ListStyleType.NONE, Margin.NONE, Padding.NONE);
         nav.add(list);
 
-        for (Component menuItem : createMenuItems()) {
-            if (menuItem instanceof MenuItemInfo) {
-                MenuItemInfo menuItemInfo = (MenuItemInfo) menuItem;
-                if (accessChecker.hasAccess(menuItemInfo.getView())) {
-                    list.add(menuItemInfo);
-                }
-            } else {
-                list.add(menuItem);
-            }
-        }
-
-        //header.add(layout, nav);
         MenuBar menuBar = new MenuBar();
-            menuBar.addThemeVariants(MenuBarVariant.LUMO_ICON);
-            // Creación del ítem "Ficha" y agregar un click listener para navegación
-            MenuItem fichaItem = createIconItem(menuBar, VaadinIcon.FILE, "Ficha", null);
-            fichaItem.addClickListener(e -> {
-                // Navega a la vista "FichaView"
-                UI.getCurrent().navigate(FichasView.class);
-            });
-            MenuItem datosPItem = createIconItem(menuBar, VaadinIcon.USER, "Datos Personales", null);
-            datosPItem.addClickListener(e -> {
-                // Navega a la vista "FichaView"
-                UI.getCurrent().navigate(DatosPersonalesView.class);
-            });
-            MenuItem saludItem = createIconItem(menuBar, VaadinIcon.HEART, "Salud", null);
-            saludItem.addClickListener(e -> {
-                // Navega a la vista "FichaView"
-                UI.getCurrent().navigate(SaludView.class);
-            });
-            MenuItem share = createIconItem(menuBar, VaadinIcon.SHARE, "Share",
-                    null);
-            SubMenu shareSubMenu = share.getSubMenu();
-            createIconItem(shareSubMenu, VaadinIcon.SHARE, "By Email", null, true);
-            createIconItem(shareSubMenu, VaadinIcon.LINK, "Get link", null, true);
-            
-            header.add(layout,menuBar);
-        return header;
+        menuBar.addThemeVariants(MenuBarVariant.LUMO_ICON);
 
-    }
+        // Agregar ítems al menú y aplicar estilo
+        createAndAddMenuItem(menuBar, VaadinIcon.FILE_TEXT, "Ficha", FichasView.class);
+        createAndAddMenuItem(menuBar, VaadinIcon.USER, "Datos Personales", DatosPersonalesView.class);
+        createAndAddMenuItem(menuBar, VaadinIcon.CLIPBOARD_PULSE, "Salud", SaludView.class);
+        createAndAddMenuItem(menuBar, VaadinIcon.HOME, "Vivienda", ViviendaView.class);
+        createAndAddMenuItem(menuBar, VaadinIcon.PIGGY_BANK, "Beneficios", BeneficiosView.class);
+        createAndAddMenuItem(menuBar, VaadinIcon.OPEN_BOOK, "Educación", EducaciónView.class);
+        createAndAddMenuItem(menuBar, VaadinIcon.PAINT_ROLL, "Trabajo", TrabajoView.class);
+        createAndAddMenuItem(menuBar, VaadinIcon.USER_HEART, "Red Afectiva", RedAfectivaView.class);
+        createAndAddMenuItem(menuBar, VaadinIcon.WARNING, "Situaciones", SituacionView.class);
 
-    private Component[] createMenuItems() {
-
-        Icon icon = new Icon(VaadinIcon.CLIPBOARD_TEXT);
-        icon.setSize("16px");  // Ajustar el tamaño del icono
-        Icon icon2 = new Icon(VaadinIcon.TOOLS);
-        icon2.setSize("16px");  // Ajustar el tamaño del icono
-
-        MenuBar administracionMenu = new MenuBar();
-        administracionMenu.addThemeVariants(MenuBarVariant.LUMO_ICON);
-
-        administracionMenu.setThemeName("tertiary-inline contrast");
-        MenuItem administracionItem = administracionMenu.addItem("Administracion");
-
-        administracionItem.getSubMenu().addItem(new RouterLink("Nomencladora", AdministracionView.class));
-        administracionItem.getSubMenu().addItem(new RouterLink("Equipos", EquipoView.class));
-
-        MenuBar reporteMenu = new MenuBar();
-        reporteMenu.setThemeName("tertiary-inline contrast");
-        MenuItem reporteItem = reporteMenu.addItem("Reportes");
-
-        reporteItem.getSubMenu().addItem(new RouterLink("Reporte de Fichas", ReportesView.class));
-        reporteItem.getSubMenu().addItem(new RouterLink("Reporte de Situaciones", ReporteSituacionView.class));
-
-        HorizontalLayout menuLayout = new HorizontalLayout();
-    
-        menuLayout.addClassName(Gap.MEDIUM);
-        menuLayout.setWidth("100%");
-        menuLayout.setHeight("min-content");
-        menuLayout.setAlignItems(Alignment.CENTER);
-        //menuLayout.setJustifyContentMode(JustifyContentMode.END);
-
-        menuLayout.add(icon,reporteMenu,icon2,administracionMenu);
-        return new Component[] {
-                new MenuItemInfo("Fichas", LineAwesomeIcon.FILE_ALT.create(), FichasView.class),
-                new MenuItemInfo("Datos Personales", LineAwesomeIcon.USER.create(), DatosPersonalesView.class),
-                new MenuItemInfo("Salud", LineAwesomeIcon.HEARTBEAT_SOLID.create(), SaludView.class),
-                new MenuItemInfo("Vivienda", LineAwesomeIcon.HOME_SOLID.create(), ViviendaView.class),
-                new MenuItemInfo("Beneficios", LineAwesomeIcon.PIGGY_BANK_SOLID.create(), BeneficiosView.class),
-                new MenuItemInfo("Educación", LineAwesomeIcon.SCHOOL_SOLID.create(), EducaciónView.class),
-                new MenuItemInfo("Trabajo", LineAwesomeIcon.BRUSH_SOLID.create(), TrabajoView.class),
-                new MenuItemInfo("Red Afectiva", LineAwesomeIcon.HAND_HOLDING_HEART_SOLID.create(),
-                        RedAfectivaView.class),
-                new MenuItemInfo("Situaciones", LineAwesomeIcon.EXCLAMATION_TRIANGLE_SOLID.create(),
-                        SituacionView.class),
-                icon,
-                reporteMenu,
-                icon2,
-                administracionMenu,
-        };
-    }
-    private MenuItem createIconItem(HasMenuItems menu, VaadinIcon iconName,
-            String label, String ariaLabel) {
-        return createIconItem(menu, iconName, label, ariaLabel, false);
-    }
-
-    private MenuItem createIconItem(HasMenuItems menu, VaadinIcon iconName,
-            String label, String ariaLabel, boolean isChild) {
-        Icon icon = new Icon(iconName);
-
-        if (isChild) {
-            icon.getStyle().set("width", "var(--lumo-icon-size-s)");
-            icon.getStyle().set("height", "var(--lumo-icon-size-s)");
-            icon.getStyle().set("marginRight", "var(--lumo-space-s)");
-        }
-
-        MenuItem item = menu.addItem(icon, e -> {
+        MenuItem reportes = createIconItem(menuBar, VaadinIcon.USER_CARD, "Reportes", null);
+        reportes.getElement().getStyle().set("color", "#3d0057");  // Cambia el color del texto
+        
+        SubMenu reporteSubMenu = reportes.getSubMenu();
+        reporteSubMenu.addItem(new RouterLink("Reporte de Fichas", ReportesView.class));
+        reporteSubMenu.addItem(new RouterLink("Reporte de Situaciones", ReporteSituacionView.class));
+        reporteSubMenu.getItems().forEach(item -> {
+            item.getElement().getStyle().set("color", "#3d0057");  // Cambia el color del texto en los subelementos
         });
 
+        MenuItem administracion = createIconItem(menuBar, VaadinIcon.TOOLS, "Administración", null);
+        administracion.getElement().getStyle().set("color", "#3d0057");  // Cambia el color del texto
+
+        SubMenu administracionSubMenu = administracion.getSubMenu();
+        administracionSubMenu.addItem(new RouterLink("Nomencladora", AdministracionView.class));
+        administracionSubMenu.addItem(new RouterLink("Equipos", EquipoView.class));
+        administracionSubMenu.getItems().forEach(item -> {
+            item.getElement().getStyle().set("color", "#3d0057");  // Cambia el color del texto en los subelementos
+        });
+
+        header.add(layout, menuBar);
+        return header;
+    }
+
+    private void updateMenuSelection(String viewName) {
+        if (selectedMenuItem != null) {
+            selectedMenuItem.getElement().getStyle().remove("background-color");
+            selectedMenuItem.getElement().getStyle().set("color", "#3d0057");  // Cambia el color del texto a gris oscuro para no seleccionado
+        }
+
+        if (viewName.equals("reportes")) {
+            selectedMenuItem = getMenuItemById("reportes");
+        } else if (viewName.equals("administracion")) {
+            selectedMenuItem = getMenuItemById("administracion");
+        }
+
+        if (selectedMenuItem != null) {
+            selectedMenuItem.getElement().getStyle().set("background-color", "#3d0057");  // Cambia el color de fondo
+            selectedMenuItem.getElement().getStyle().set("color", "white");  // Cambia el color del texto a blanco para seleccionado
+        }
+    }
+
+    private MenuItem getMenuItemById(String id) {
+        // Implementa este método para obtener el MenuItem por su id
+        return null;
+    }
+
+    private void createAndAddSubMenuItem(SubMenu subMenu, String label, Class<? extends Component> view) {
+        MenuItem item = createIconItem(subMenu, null, label, null);
+        if (item != null) {
+            item.addClickListener(e -> {
+                if (selectedMenuItem != null) {
+                    selectedMenuItem.getElement().getStyle().remove("box-shadow");
+                }
+                item.getElement().getStyle().set("box-shadow", "0 4px 8px rgba(0, 0, 0, 0.3)");
+                selectedMenuItem = item;
+                UI.getCurrent().navigate(view);
+            });
+            applyStyles(item, "#3d0057"); // Color violeta
+        }
+    }
+
+    private void createAndAddMenuItem(MenuBar menuBar, VaadinIcon iconName, String label, Class<? extends Component> view) {
+        MenuItem item = createIconItem(menuBar, iconName, label, null);
+        if (item != null) {
+            item.addClickListener(e -> {
+                if (selectedMenuItem != null) {
+                    selectedMenuItem.getElement().getStyle().remove("box-shadow");
+                }
+                item.getElement().getStyle().set("box-shadow", "0 4px 8px rgba(0, 0, 0, 0.3)");
+                selectedMenuItem = item;
+                UI.getCurrent().navigate(view);
+            });
+            applyStyles(item, "#3d0057"); // Color violeta
+        }
+    }
+
+    private MenuItem createIconItem(HasMenuItems menu, VaadinIcon iconName, String label, String ariaLabel) {
+        Icon icon = new Icon(iconName);
+        MenuItem item = menu.addItem(icon, (e) -> {});
         if (ariaLabel != null) {
             item.setAriaLabel(ariaLabel);
         }
-
         if (label != null) {
             item.add(new Text(label));
         }
-
         return item;
     }
-
 }
