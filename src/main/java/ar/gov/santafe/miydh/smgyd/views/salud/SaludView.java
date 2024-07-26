@@ -4,12 +4,9 @@ import ar.gov.santafe.miydh.smgyd.data.ArchivoAdjunto;
 import ar.gov.santafe.miydh.smgyd.data.ArchivoAdjuntoDTO;
 import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
 import ar.gov.santafe.miydh.smgyd.data.Salud;
-import ar.gov.santafe.miydh.smgyd.data.Trabajo;
 import ar.gov.santafe.miydh.smgyd.services.ArchivoAdjuntoService;
-import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
 import ar.gov.santafe.miydh.smgyd.services.SaludService;
-import ar.gov.santafe.miydh.smgyd.services.TrabajoService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
 import jakarta.annotation.security.RolesAllowed;
@@ -34,13 +31,11 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.component.upload.receivers.MultiFileMemoryBuffer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.StreamRegistration;
 import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.server.VaadinSession;
@@ -50,7 +45,6 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
 
 @PageTitle("Salud")
@@ -58,7 +52,7 @@ import java.util.List;
 @RolesAllowed("USER")
 public class SaludView extends Composite<VerticalLayout> {
 
-    private final FichaService fichaService;
+    // private final FichaService fichaService;
     private final SaludService saludService;
     private final NomencladoraService nomencladoraService;
     private final ArchivoAdjuntoService aas;
@@ -94,8 +88,9 @@ public class SaludView extends Composite<VerticalLayout> {
     private Upload upload;
     private Grid<ArchivoAdjuntoDTO> gridAdjuntos;
 
-    public SaludView(FichaService fichaS, SaludService saludS, NomencladoraService nomecladoraS, ArchivoAdjuntoService aaService) {
-        fichaService = fichaS;
+    public SaludView(/* FichaService fichaS, */SaludService saludS, NomencladoraService nomecladoraS,
+            ArchivoAdjuntoService aaService) {
+        // fichaService = fichaS;
         saludService = saludS;
         nomencladoraService = nomecladoraS;
         aas = aaService;
@@ -107,7 +102,7 @@ public class SaludView extends Composite<VerticalLayout> {
             // buscar datos asociados a esta entidad mediante su servicio
             // poblar campos con los datos que hay en la base de datos
             saludView = saludService.obtenerPorFicha(fichaId);
-            
+
             // this.poblarComponentes();
 
         } catch (Exception e) {
@@ -119,7 +114,8 @@ public class SaludView extends Composite<VerticalLayout> {
             dialog.setHeader("No existe una ficha asociada a la sesión");
             dialog.setText(
                     "Asegúrate de elegir una en la pestaña de ''Fichas''");
-            RouterLink link = new RouterLink("Ir a Fichas", FichasView.class); // se crea el link a fichas
+            // RouterLink link = new RouterLink("Ir a Fichas", FichasView.class); // se crea
+            // el link a fichas
 
             dialog.setConfirmText("Ir a ficha");
             dialog.addConfirmListener(event -> {
@@ -129,15 +125,12 @@ public class SaludView extends Composite<VerticalLayout> {
             dialog.open(); // se agrega a la vista la ventana
         }
         // this.poblarComponentes();
-        
 
         getContent().setWidth("100%");
         getContent().getStyle().set("flex-grow", "1");
 
         HorizontalLayout layoutRow = new HorizontalLayout();
         FormLayout formLayout = new FormLayout();
-        H5 h5 = new H5();
-        TextField textField = new TextField();
         HorizontalLayout layoutRow2 = new HorizontalLayout();
 
         // TextField cual = new TextField();
@@ -150,12 +143,12 @@ public class SaludView extends Composite<VerticalLayout> {
         getContent().setFlexGrow(1.0, layoutRow);
         layoutRow.addClassName(Gap.MEDIUM);
         layoutRow.setWidth("100%");
-    
+
         HorizontalLayout horiz1 = new HorizontalLayout();
         H5 fichaH5 = new H5("Ficha número: ");
         TextField fichaTextField = new TextField();
-        fichaTextField.getStyle().setBackgroundColor("#d2b4de"); //color
-        fichaTextField.setReadOnly(true); //reborde
+        fichaTextField.getStyle().setBackgroundColor("#d2b4de"); // color
+        fichaTextField.setReadOnly(true); // reborde
         horiz1.add(fichaH5, fichaTextField);
         horiz1.setWidthFull();
         fichaTextField.setValue(String.valueOf(fichaId));
@@ -253,7 +246,7 @@ public class SaludView extends Composite<VerticalLayout> {
         // TextField observaciones = new TextField();
         observaciones.setLabel("Observaciones");
         observaciones.setWidth("840px");
-        
+
         buttonPrimary.setText("Actualizar Datos");
         buttonPrimary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
 
@@ -301,7 +294,7 @@ public class SaludView extends Composite<VerticalLayout> {
                 Notification.show("Error al procesar el archivo: " + e.getMessage());
             }
         });
-        if(fichaId!=0){
+        if (fichaId != 0) {
             // Agregar los componentes al formulario
             formLayout.add(obraSocialRB, causaAsistencia, profesionalReferencia, controlMRB, comboBoxTratamientoRB,
                     controlMRB, otrosTRB, tratCual,
@@ -312,17 +305,17 @@ public class SaludView extends Composite<VerticalLayout> {
             formLayout.add(buttonLayout);
             // poblar campos con los datos que hay en la base de datos
             saludView = saludService.obtenerPorFicha(fichaId);
-            inicializarGrid(); //datos adjuntos
-            refreshGrid(); //grilla datos ajuntos
+            inicializarGrid(); // datos adjuntos
+            refreshGrid(); // grilla datos ajuntos
             poblarComponentes();
-            
+
             buttonPrimary.addClickListener(event -> {
                 // Obtener los valores de los campos del formulario
                 this.actualizarSalud();
             });
 
             // Agregar el formulario al contenido
-            getContent().add(formLayout,gridAdjuntos);
+            getContent().add(formLayout, gridAdjuntos);
         }
 
     }
@@ -335,7 +328,7 @@ public class SaludView extends Composite<VerticalLayout> {
         gridAdjuntos.setItems(adjuntos);
     }
 
-     private StreamResource createStreamResource(ArchivoAdjunto archivo) {
+    private StreamResource createStreamResource(ArchivoAdjunto archivo) {
         return new StreamResource(archivo.getNombreArchivo(), () -> new ByteArrayInputStream(archivo.getData()));
     }
 
@@ -423,19 +416,7 @@ public class SaludView extends Composite<VerticalLayout> {
                 .setValue(saludView.getConsumoTratamiento() != null ? saludView.getConsumoTratamiento() : false);
         obsConsumo.setValue(saludView.getObsConsumo() != null ? saludView.getObsConsumo() : "");
         observaciones.setValue(saludView.getObservaciones() != null ? saludView.getObservaciones() : "");
-        
-        
-        
-    }
 
-    private void setComboBoxSampleData(ComboBox comboBox) {
-        List<SampleItem> sampleItems = new ArrayList<>();
-        sampleItems.add(new SampleItem("1", "Vaginoplastía", null));
-        sampleItems.add(new SampleItem("2", "Faloplastía", null));
-        sampleItems.add(new SampleItem("3", "Toracoplastía masculinizante", Boolean.TRUE));
-        // sampleItems.add(new SampleItem("fourth", "Fourth", null));
-        comboBox.setItems(sampleItems);
-        comboBox.setItemLabelGenerator(item -> ((SampleItem) item).label());
     }
 
     public void actualizarSalud() {

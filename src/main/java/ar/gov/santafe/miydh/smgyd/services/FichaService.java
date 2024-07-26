@@ -7,8 +7,6 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.vaadin.flow.component.notification.Notification;
-
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.data.FichaRepository;
 import ar.gov.santafe.miydh.smgyd.data.Persona;
@@ -29,42 +27,42 @@ public class FichaService {
     private SaludService saludS;
 
     public List<Ficha> buscarPorDNI(String value) {
-        List<Ficha> result=fr.findByNroDocContaining(value);
+        List<Ficha> result = fr.findByNroDocContaining(value);
         return result;
     }
 
     public List<Ficha> buscarPorApellido(String value) {
-        List<Ficha> result=fr.findByApellidoContaining(value);
+        List<Ficha> result = fr.findByApellidoContaining(value);
         return result;
     }
 
     public List<Ficha> buscarPorId(int idFicha) {
         List<Ficha> result = new ArrayList<Ficha>();
-        Optional<Ficha> optFicha=fr.findById(Long.valueOf(idFicha));
-        if(optFicha.isPresent()){
+        Optional<Ficha> optFicha = fr.findById(Long.valueOf(idFicha));
+        if (optFicha.isPresent()) {
             result.add(optFicha.get());
         }
         return result;
     }
 
     public Boolean crearFicha(String aDni) {
-        if(!buscarPorDNI(aDni).isEmpty()){
+        if (!buscarPorDNI(aDni).isEmpty()) {
             return false;
         }
 
-        Persona personaFicha=personaS.obtenerCrearPersona(aDni);
+        Persona personaFicha = personaS.obtenerCrearPersona(aDni);
 
-        Ficha fichaAGuardar= new Ficha();
+        Ficha fichaAGuardar = new Ficha();
         fichaAGuardar.setPersona(personaFicha);
-        Ficha fichaGuardada=fr.save(fichaAGuardar);
-        if(fichaGuardada.getFichaId()>0){
-            educacionS.crearEducacion(fichaGuardada,personaFicha);
+        Ficha fichaGuardada = fr.save(fichaAGuardar);
+        if (fichaGuardada.getFichaId() > 0) {
+            educacionS.crearEducacion(fichaGuardada, personaFicha);
             saludS.crearSalud(fichaGuardada);
-            trabajoS.crearTrabajo(fichaGuardada,personaFicha); //trabajo necesita persona
-            viviendaS.crearVivienda(fichaGuardada,personaFicha); //vivienda necesita persona
+            trabajoS.crearTrabajo(fichaGuardada, personaFicha); // trabajo necesita persona
+            viviendaS.crearVivienda(fichaGuardada, personaFicha); // vivienda necesita persona
 
             return true;
-        }else {
+        } else {
             return false;
         }
 
@@ -74,6 +72,5 @@ public class FichaService {
         Optional<Ficha> result = fr.findById(Long.valueOf(fichaId));
         return result.get();
     }
-    
-   
+
 }

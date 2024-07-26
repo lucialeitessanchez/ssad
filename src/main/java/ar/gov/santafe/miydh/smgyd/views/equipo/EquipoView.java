@@ -15,22 +15,18 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.notification.Notification.Position;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.server.VaadinSession;
 
 import ar.gov.santafe.miydh.smgyd.data.Equipo;
 import ar.gov.santafe.miydh.smgyd.data.IntegranteEquipo;
 import ar.gov.santafe.miydh.smgyd.data.Localidad;
 import ar.gov.santafe.miydh.smgyd.data.User;
 import ar.gov.santafe.miydh.smgyd.services.EquipoService;
-import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.IntegranteEquipoService;
 import ar.gov.santafe.miydh.smgyd.services.LocalidadService;
 import ar.gov.santafe.miydh.smgyd.services.UserService;
@@ -44,7 +40,7 @@ public class EquipoView extends Composite<VerticalLayout> {
 
     private final EquipoService equipoService;
     private final IntegranteEquipoService integranteEquipoService;
-    private final FichaService fichaService;
+    // private final FichaService fichaService;
     private final LocalidadService localidadService;
     private final UserService userService;
 
@@ -65,10 +61,10 @@ public class EquipoView extends Composite<VerticalLayout> {
     private ComboBox<User> userComboBox;
 
     public EquipoView(UserService userS, EquipoService equipoServiceS, IntegranteEquipoService integranteEquipoS,
-            FichaService fichaServiceS, LocalidadService localidadServiceS) {
+            /* FichaService fichaServiceS, */LocalidadService localidadServiceS) {
         this.equipoService = equipoServiceS;
         this.integranteEquipoService = integranteEquipoS;
-        this.fichaService = fichaServiceS;
+        // this.fichaService = fichaServiceS;
         this.localidadService = localidadServiceS;
         this.userService = userS;
 
@@ -358,16 +354,15 @@ public class EquipoView extends Composite<VerticalLayout> {
             // guardo el equipo ante de borrar el integrante para poder actualizar la grilla
             listaEquipos = equipoService.traerTodos();
             comboBoxEquipoOLD = new ComboBox<>("Equipo");
-            
+
             comboBoxEquipoOLD.setItems(listaEquipos);
             comboBoxEquipoOLD.setItemLabelGenerator(Equipo::getNombreEquipo);
             comboBoxEquipoOLD.setValue(item.getEquipoEquipo());
 
-            deleteIntegrante.addClickListener(e ->{ 
-                integranteEquipoService.borrar(item) ;
+            deleteIntegrante.addClickListener(e -> {
+                integranteEquipoService.borrar(item);
                 refrescarIntegrantesGrid(equipo);
             }); // que le abra y le pida la
-                                              
 
             buttonsLayout.add(editIntegrante, deleteIntegrante);
             return buttonsLayout;

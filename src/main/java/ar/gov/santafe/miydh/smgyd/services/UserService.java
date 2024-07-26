@@ -1,6 +1,5 @@
 package ar.gov.santafe.miydh.smgyd.services;
 
-import ar.gov.santafe.miydh.smgyd.data.Equipo;
 import ar.gov.santafe.miydh.smgyd.data.User;
 import ar.gov.santafe.miydh.smgyd.data.UserRepository;
 

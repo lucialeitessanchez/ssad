@@ -1,9 +1,7 @@
 package ar.gov.santafe.miydh.smgyd.services;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,12 +12,9 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.Notification.Position;
 import com.vaadin.flow.component.notification.NotificationVariant;
 
-import ar.gov.santafe.miydh.smgyd.data.Beneficio;
 import ar.gov.santafe.miydh.smgyd.data.Equipo;
 import ar.gov.santafe.miydh.smgyd.data.EquipoRepository;
-import ar.gov.santafe.miydh.smgyd.data.IntegranteEquipo;
 import ar.gov.santafe.miydh.smgyd.data.Localidad;
-//import ar.gov.santafe.miydh.smgyd.data.RedAfectiva;
 import ar.gov.santafe.miydh.smgyd.data.Situacion;
 
 @Service
@@ -33,7 +28,7 @@ public class EquipoService {
         return result;
     }
 
-     public void crearEquipo(Equipo equipo) {
+    public void crearEquipo(Equipo equipo) {
         Er.save(equipo);
     }
 
@@ -77,8 +72,8 @@ public class EquipoService {
         Er.saveAndFlush(EQ);
     }
 
-    public Boolean tieneSituacion(Situacion aSituacion,Equipo anEquipo){
-        return aSituacion.getEquipo().getEquipoId().intValue()==anEquipo.getEquipoId().intValue();
+    public Boolean tieneSituacion(Situacion aSituacion, Equipo anEquipo) {
+        return aSituacion.getEquipo().getEquipoId().intValue() == anEquipo.getEquipoId().intValue();
     }
 
     public void borrar(Equipo item) {
@@ -94,7 +89,8 @@ public class EquipoService {
                     Position.TOP_CENTER);
             notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
             notification.open();
-        };
+        }
+        ;
 
     }
 }

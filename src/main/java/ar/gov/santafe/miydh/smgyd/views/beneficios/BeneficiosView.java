@@ -10,7 +10,6 @@ import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
-import jakarta.annotation.PostConstruct;
 import jakarta.annotation.security.RolesAllowed;
 
 import java.io.ByteArrayInputStream;
@@ -18,11 +17,7 @@ import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.format.annotation.DateTimeFormat;
 
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.UI;
@@ -32,8 +27,6 @@ import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.dialog.Dialog;
-import com.vaadin.flow.component.formlayout.FormLayout;
-import com.vaadin.flow.component.formlayout.FormLayout.ResponsiveStep;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H5;
@@ -54,7 +47,6 @@ import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.component.upload.receivers.MultiFileMemoryBuffer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.StreamRegistration;
 import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.server.VaadinSession;
@@ -71,7 +63,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
     private final ArchivoAdjuntoService aas;
 
     private Integer fichaId;
-    private Boolean fichaEditable;
+    // private Boolean fichaEditable;
 
     private Beneficio beneficiosView;
 
@@ -99,17 +91,17 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         aas = aaService;
         try {
             fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
-            fichaEditable = (boolean) VaadinSession.getCurrent().getAttribute("editable");
+            // fichaEditable = (boolean)
+            // VaadinSession.getCurrent().getAttribute("editable");
 
         } catch (Exception e) {
             fichaId = 0;
-            fichaEditable = false;
+            // fichaEditable = false;
             ventana = new Span();
             ventana.setVisible(false);
             ConfirmDialog dialog = new ConfirmDialog();
             dialog.setHeader("No existe una ficha asociada a la sesión");
             dialog.setText("Asegúrate de elegir una en la pestaña de ''Fichas''");
-            RouterLink link = new RouterLink("Ir a Fichas", FichasView.class);
             dialog.setConfirmText("Ir a ficha");
             dialog.addConfirmListener(event -> UI.getCurrent().navigate(FichasView.class));
             dialog.open();
@@ -121,8 +113,8 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         HorizontalLayout horiz1 = new HorizontalLayout();
         H5 fichaH5 = new H5("Ficha número: ");
         TextField fichaTextField = new TextField();
-        fichaTextField.getStyle().setBackgroundColor("#d2b4de"); //color
-        fichaTextField.setReadOnly(true); //reborde
+        fichaTextField.getStyle().setBackgroundColor("#d2b4de"); // color
+        fichaTextField.setReadOnly(true); // reborde
         horiz1.add(fichaH5, fichaTextField);
         horiz1.setWidthFull();
         fichaTextField.setValue(String.valueOf(fichaId));
@@ -133,7 +125,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         horiz1.setAlignItems(Alignment.CENTER);
         horiz1.setJustifyContentMode(JustifyContentMode.END);
         getContent().add(horiz1);
-        
+
         inicializarComponentes();
 
     }
@@ -502,7 +494,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
             // Guarda solo la fecha de baja
             aBeneficio.setFechaBaja(fechaBajaPicker.getValue() != null ? fechaBajaPicker.getValue() : LocalDate.now());
             aBeneficio.setBeneficioSino("Dado de baja");
-            beneficioService.actualizarBeneficio(aBeneficio);//llama al servicio para que 
+            beneficioService.actualizarBeneficio(aBeneficio);// llama al servicio para que
             // Actualizar la grid después de editar
             refreshGrid();
 

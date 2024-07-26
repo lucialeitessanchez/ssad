@@ -17,8 +17,6 @@ public class TrabajoService {
 
     @Autowired
     private TrabajoRepository tr;
-    @Autowired
-    private NomencladoraService ns;
 
     
     public boolean crearTrabajo(Ficha aFicha, Persona personaFicha){

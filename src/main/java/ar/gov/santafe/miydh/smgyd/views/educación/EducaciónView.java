@@ -4,12 +4,9 @@ import ar.gov.santafe.miydh.smgyd.data.ArchivoAdjunto;
 import ar.gov.santafe.miydh.smgyd.data.ArchivoAdjuntoDTO;
 import ar.gov.santafe.miydh.smgyd.data.Educacion;
 import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
-import ar.gov.santafe.miydh.smgyd.data.Trabajo;
 import ar.gov.santafe.miydh.smgyd.services.ArchivoAdjuntoService;
 import ar.gov.santafe.miydh.smgyd.services.EducacionService;
-import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
-import ar.gov.santafe.miydh.smgyd.services.TrabajoService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
 import jakarta.annotation.security.RolesAllowed;
@@ -19,8 +16,6 @@ import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
 
 import com.vaadin.componentfactory.ToggleButton;
 import com.vaadin.flow.component.Composite;
@@ -47,7 +42,6 @@ import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.component.upload.receivers.MultiFileMemoryBuffer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.StreamRegistration;
 import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.server.VaadinSession;
@@ -58,7 +52,7 @@ import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
 @RolesAllowed("USER")
 public class EducaciónView extends Composite<VerticalLayout> {
 
-    private final FichaService fichaService;
+    // private final FichaService fichaService;
     private final EducacionService educacionService;
     private final NomencladoraService nomencladoraService;
     private Span ventana;
@@ -81,10 +75,10 @@ public class EducaciónView extends Composite<VerticalLayout> {
     private ComboBox<Nomencladora> comboBoxNivelMaxEstudio = new ComboBox<>("Maximo nivel de estudio");
     private Grid<ArchivoAdjuntoDTO> gridAdjuntos;
 
-  
-    public EducaciónView(FichaService fichaS, EducacionService educacionS, NomencladoraService nomecladoraS, ArchivoAdjuntoService aaService) {
+    public EducaciónView(/* FichaService fichaS, */EducacionService educacionS, NomencladoraService nomecladoraS,
+            ArchivoAdjuntoService aaService) {
 
-        fichaService = fichaS;
+        // fichaService = fichaS;
         educacionService = educacionS;
         nomencladoraService = nomecladoraS;
         aas = aaService;
@@ -106,7 +100,6 @@ public class EducaciónView extends Composite<VerticalLayout> {
             dialog.setHeader("No existe una ficha asociada a la sesión");
             dialog.setText(
                     "Asegúrate de elegir una en la pestaña de ''Fichas''");
-            RouterLink link = new RouterLink("Ir a Fichas", FichasView.class); // se crea el link a fichas
 
             dialog.setConfirmText("Ir a ficha");
             dialog.addConfirmListener(event -> {
@@ -122,8 +115,8 @@ public class EducaciónView extends Composite<VerticalLayout> {
         HorizontalLayout horiz1 = new HorizontalLayout();
         H5 fichaH5 = new H5("Ficha número: ");
         TextField fichaTextField = new TextField();
-        fichaTextField.getStyle().setBackgroundColor("#d2b4de"); //color
-        fichaTextField.setReadOnly(true); //reborde
+        fichaTextField.getStyle().setBackgroundColor("#d2b4de"); // color
+        fichaTextField.setReadOnly(true); // reborde
         horiz1.add(fichaH5, fichaTextField);
         horiz1.setWidthFull();
         fichaTextField.setValue(String.valueOf(fichaId));
@@ -140,7 +133,6 @@ public class EducaciónView extends Composite<VerticalLayout> {
         sabeDelEmpa.setLabel("Sabe del EEMPA");
         buttonPrimary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         buttonPrimary.setText("Actualizar Datos");
-
 
         FormLayout formLayout = new FormLayout();
         formLayout.setResponsiveSteps(
@@ -199,15 +191,15 @@ public class EducaciónView extends Composite<VerticalLayout> {
             }
         });
 
-        if(fichaId!=0){
+        if (fichaId != 0) {
             // poblar campos con los datos que hay en la base de datos
             educacionView = educacionService.obtenerPorFicha(fichaId);
-            inicializarGrid(); //datos adjuntos
-            refreshGrid(); //grilla datos ajuntos
+            inicializarGrid(); // datos adjuntos
+            refreshGrid(); // grilla datos ajuntos
             poblarComponentes();
-            
+
             formLayout.add(comboBoxNivelEstudio, tallerCual, cursaActualmente, comboBoxNivelMaxEstudio, sabeDelEmpa,
-                    obsEmpa, observaciones,upload);
+                    obsEmpa, observaciones, upload);
             getContent().add(formLayout);
 
             // actualizar datos
@@ -215,7 +207,7 @@ public class EducaciónView extends Composite<VerticalLayout> {
                 // Obtener los valores de los campos del formulario
                 this.actualizarEducacion();
             });
-            getContent().add(formLayout, buttonPrimary,gridAdjuntos);
+            getContent().add(formLayout, buttonPrimary, gridAdjuntos);
         }
     }
 

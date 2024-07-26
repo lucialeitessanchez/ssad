@@ -40,12 +40,12 @@ public class AdministracionView extends Composite<VerticalLayout> {
     private NomencladoraService nomencladoraService; // inyeccion de dependencia
     private VerticalLayout accordionLayout = new VerticalLayout();
     private boolean accordionVisible = false;
-    
+
     private H3 tituloH3;
 
     public AdministracionView() {
         tituloH3 = new H3("Administrar ");
-   
+
         getContent().add(tituloH3);
 
         getContent().getStyle().set("padding-left", "5em");

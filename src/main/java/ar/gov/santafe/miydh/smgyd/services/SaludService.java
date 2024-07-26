@@ -16,8 +16,6 @@ public class SaludService {
 
     @Autowired
     private SaludRepository sr;
-    @Autowired
-    private NomencladoraService ns;
 
     public Optional<Salud> obtenerPorIdSalud(long id){
         Optional<Salud> result =sr.findById(id);

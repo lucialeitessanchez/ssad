@@ -6,7 +6,6 @@ import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
 import ar.gov.santafe.miydh.smgyd.data.TipoNomecladora;
 import ar.gov.santafe.miydh.smgyd.data.Vivienda;
 import ar.gov.santafe.miydh.smgyd.services.ArchivoAdjuntoService;
-import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
 import ar.gov.santafe.miydh.smgyd.services.ViviendaService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
@@ -18,9 +17,6 @@ import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.util.MimeType;
 
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.UI;
@@ -38,7 +34,6 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.Notification.Position;
 import com.vaadin.flow.component.notification.NotificationVariant;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -49,7 +44,6 @@ import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.component.upload.receivers.MultiFileMemoryBuffer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.StreamRegistration;
 import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.server.VaadinSession;
@@ -61,7 +55,7 @@ import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
 
 public class ViviendaView extends Composite<VerticalLayout> {
     private final NomencladoraService nomencladoraService; // inyeccion de dependencia
-    private final FichaService fichaService;
+    // private final FichaService fichaService;
     private final ViviendaService viviendaService;
     private final ArchivoAdjuntoService aas;
     private Span ventana;
@@ -82,13 +76,12 @@ public class ViviendaView extends Composite<VerticalLayout> {
 
     // atributos de sesión
     private Integer fichaId;
-    private Boolean fichaEditable;
+    // private Boolean fichaEditable;
 
-    @Autowired
-    public ViviendaView(NomencladoraService nomencladoraS, FichaService fichaS, ViviendaService viviendaS,
+    public ViviendaView(NomencladoraService nomencladoraS, /* FichaService fichaS, */ViviendaService viviendaS,
             ArchivoAdjuntoService aaService) {
         nomencladoraService = nomencladoraS;
-        fichaService = fichaS;
+        // fichaService = fichaS;
         viviendaService = viviendaS;
         aas = aaService;
         // fin de inyección de dependencias
@@ -96,20 +89,19 @@ public class ViviendaView extends Composite<VerticalLayout> {
         try {
             fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
             // LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
-            fichaEditable = (boolean) VaadinSession.getCurrent().getAttribute("editable");
+            // fichaEditable = (boolean)
+            // VaadinSession.getCurrent().getAttribute("editable");
             // buscar datos asociados a esta entidad mediante su servicio
             viviendaView = viviendaService.obtenerPorFicha(fichaId);
         } catch (Exception e) {
             fichaId = 0;
-            fichaEditable = false;
+            // fichaEditable = false;
             ventana = new Span(); // aviso de si no tiene ficha
             ventana.setVisible(false);
             ConfirmDialog dialog = new ConfirmDialog(); // ventana de dialogo
             dialog.setHeader("No existe una ficha asociada a la sesión");
             dialog.setText(
                     "Asegúrate de elegir una en la pestaña de ''Fichas''");
-            RouterLink link = new RouterLink("Ir a Fichas", FichasView.class); // se crea el link a fichas
-
             dialog.setConfirmText("Ir a ficha");
             dialog.addConfirmListener(event -> {
                 // setStatus("Saved");
@@ -124,8 +116,8 @@ public class ViviendaView extends Composite<VerticalLayout> {
         HorizontalLayout horiz1 = new HorizontalLayout();
         H5 fichaH5 = new H5("Ficha número: ");
         TextField fichaTextField = new TextField();
-        fichaTextField.getStyle().setBackgroundColor("#d2b4de"); //color
-        fichaTextField.setReadOnly(true); //reborde
+        fichaTextField.getStyle().setBackgroundColor("#d2b4de"); // color
+        fichaTextField.setReadOnly(true); // reborde
         horiz1.add(fichaH5, fichaTextField);
         horiz1.setWidthFull();
         fichaTextField.setValue(String.valueOf(fichaId));
@@ -330,29 +322,25 @@ public class ViviendaView extends Composite<VerticalLayout> {
     }
 
     public void actualizarVivienda() {
-        if (!this.fichaEditable) {
-            Notification.show("No tiene permiso para modificar esta ficha");
-            return;
-        } else {
-            if (!comboBoxTipoVivienda.getValue().getDescripcion().equals("")) {
-                viviendaView.setTipoViviendaNomencladora(comboBoxTipoVivienda.getValue());
-            }
-            if (!comboBoxCondicionVivienda.getValue().getDescripcion().equals("")) {
-                viviendaView.setCondicionViviendaNomencladora(comboBoxCondicionVivienda.getValue());
-            }
-            viviendaView.setCondicionBaO(comboBoxCondicionBaño.getValue());
-            viviendaView.setZonaVivienda(comboBoxZonaVivienda.getValue());
-            viviendaView.setGas(comboBoxGas.getValue());
-            viviendaView.setAgua(comboBoxAgua.getValue());
-            viviendaView.setLuz(comboBoxLuz.getValue());
-
-            viviendaService.actualizarVivienda(this.viviendaView);
-            Notification notification = new Notification("Los datos se guardaron correctamente", 3000,
-                    Position.TOP_CENTER);
-            notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-            notification.open();
-            return;
+        if (!comboBoxTipoVivienda.getValue().getDescripcion().equals("")) {
+            viviendaView.setTipoViviendaNomencladora(comboBoxTipoVivienda.getValue());
         }
+        if (!comboBoxCondicionVivienda.getValue().getDescripcion().equals("")) {
+            viviendaView.setCondicionViviendaNomencladora(comboBoxCondicionVivienda.getValue());
+        }
+        viviendaView.setCondicionBaO(comboBoxCondicionBaño.getValue());
+        viviendaView.setZonaVivienda(comboBoxZonaVivienda.getValue());
+        viviendaView.setGas(comboBoxGas.getValue());
+        viviendaView.setAgua(comboBoxAgua.getValue());
+        viviendaView.setLuz(comboBoxLuz.getValue());
+
+        viviendaService.actualizarVivienda(this.viviendaView);
+        Notification notification = new Notification("Los datos se guardaron correctamente", 3000,
+                Position.TOP_CENTER);
+        notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+        notification.open();
+        return;
+
     }
 
     private StreamResource createStreamResource(ArchivoAdjunto archivo) {

@@ -44,7 +44,6 @@ import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.dependency.Uses;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
-import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.H4;
 import com.vaadin.flow.component.html.H5;
 import com.vaadin.flow.component.html.Span;
@@ -108,39 +107,42 @@ public class SituacionView extends Composite<VerticalLayout> {
     Button nuevaSituacion, cancelarNuevaSituacion;
     H5 situacionTittle;
     HorizontalLayout intervencionDerivacHorizontalLayout;
-    Button intervencionButton,crearButton, actualizarButton, verAgregarAdjuntoButton;
+    Button intervencionButton, crearButton, actualizarButton, verAgregarAdjuntoButton;
 
     // componentes listSituacion
-    
+
     H5 listSituacionTittle;
     Grid<Situacion> gridSituacion;
     H5 listDerivacionTittle;
     Grid<Derivacion> gridDerivaciones;
-    
+
     private Integer fichaId;
-    private Boolean fichaEditable;
+    // private Boolean fichaEditable;
 
-    public SituacionView(ArchivoAdjuntoService aaS,UserService userS,DerivacionService dService, IntervencionService intervencionS, FichaService fichaS, NomencladoraService nomecladoraS,SituacionService situacionS,EquipoService equipoS,IntegranteEquipoService integranteES) {
+    public SituacionView(ArchivoAdjuntoService aaS, UserService userS, DerivacionService dService,
+            IntervencionService intervencionS, FichaService fichaS, NomencladoraService nomecladoraS,
+            SituacionService situacionS, EquipoService equipoS, IntegranteEquipoService integranteES) {
 
-        userService=userS;
-        intervencionService=intervencionS;
+        userService = userS;
+        intervencionService = intervencionS;
         fichaService = fichaS;
         situacionService = situacionS;
         situacionesList = new ArrayList<Situacion>();
         nomencladoraService = nomecladoraS;
-        equipoService=equipoS;
-        derivacionService=dService;
-        integranteEquipoService=integranteES;
-        aas=aaS;
+        equipoService = equipoS;
+        derivacionService = dService;
+        integranteEquipoService = integranteES;
+        aas = aaS;
 
         try {
             fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
             // LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
-            fichaEditable = (boolean) VaadinSession.getCurrent().getAttribute("editable");
+            // fichaEditable = (boolean)
+            // VaadinSession.getCurrent().getAttribute("editable");
             // buscar datos asociados a esta entidad mediante su servicio
         } catch (Exception e) {
             fichaId = 0;
-            fichaEditable = false;
+            // fichaEditable = false;
             Span ventana = new Span(); // aviso de si no tiene ficha
             ventana.setVisible(false);
             ConfirmDialog dialog = new ConfirmDialog(); // ventana de dialogo
@@ -181,7 +183,7 @@ public class SituacionView extends Composite<VerticalLayout> {
         getContent().add(layoutRow);
 
         inicializarComponentes();
-      
+
         layoutRowContenedor.setWidthFull();
 
         getContent().add(layoutRowContenedor);
@@ -189,7 +191,7 @@ public class SituacionView extends Composite<VerticalLayout> {
     }
 
     private void poblarCamposSituacion() {
-        
+
         referenciaTextField.setValue(situacionView.getReferencia());
         fechaContactoDatePicker.setValue(situacionView.getFechaContacto());
         fechaContactoDatePicker.setReadOnly(true);
@@ -199,11 +201,13 @@ public class SituacionView extends Composite<VerticalLayout> {
         comboIntegEquipo.setValue(situacionView.getIntegranteEquipo());
         comboIntegEquipo.setReadOnly(true);
         comboMotivo.setValue(situacionView.getMotivoContactoNomencladora());
-        observacionesTextArea.setValue(situacionView.getObservaciones()!= null ? situacionView.getObservaciones(): "");
-        descripcionSituacionTextArea.setValue(situacionView.getDescripcionSituacion()!= null ? situacionView.getDescripcionSituacion(): "");
+        observacionesTextArea
+                .setValue(situacionView.getObservaciones() != null ? situacionView.getObservaciones() : "");
+        descripcionSituacionTextArea.setValue(
+                situacionView.getDescripcionSituacion() != null ? situacionView.getDescripcionSituacion() : "");
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         situacionTittle.setText("Situación: \"" + situacionView.getReferencia() + "\" del día: "
-                //+ situacionView.getFechaContacto().toString());
+        // + situacionView.getFechaContacto().toString());
                 + situacionView.getFechaContacto().format(formatter).toString());
     }
 
@@ -215,41 +219,42 @@ public class SituacionView extends Composite<VerticalLayout> {
         derivarButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         derivarButton.setIcon(VaadinIcon.ROAD_BRANCH.create());
         derivarButton.setVisible(false);
-        HorizontalLayout rowCrearDerivar=new HorizontalLayout(nuevaSituacion,derivarButton);
+        HorizontalLayout rowCrearDerivar = new HorizontalLayout(nuevaSituacion, derivarButton);
         cancelarNuevaSituacion = new Button("Cancelar");
         cancelarNuevaSituacion.setVisible(false);
         actualizarButton = new Button("Actualizar Situación");
         crearButton = new Button("Crear Situación");
         actualizarButton.setVisible(false);
-        actualizarButton.addClickListener(e->{
+        actualizarButton.addClickListener(e -> {
             situacionView.setReferencia(referenciaTextField.getValue());
             situacionView.setTipoContactoNomencladora(comboTipoContacto.getValue());
             situacionView.setMotivoContactoNomencladora(comboMotivo.getValue());
             situacionView.setObservaciones(observacionesTextArea.getValue());
             situacionView.setDescripcionSituacion(descripcionSituacionTextArea.getValue());
-            if(referenciaTextField.getValue()==null||referenciaTextField.getValue().length()<2){
+            if (referenciaTextField.getValue() == null || referenciaTextField.getValue().length() < 2) {
                 Notification notification = new Notification("Por favor complete la referencia", 3000,
-                Position.TOP_CENTER);
+                        Position.TOP_CENTER);
                 notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                 notification.open();
-            } else if(descripcionSituacionTextArea.getValue()==null||descripcionSituacionTextArea.getValue().length()<2){
+            } else if (descripcionSituacionTextArea.getValue() == null
+                    || descripcionSituacionTextArea.getValue().length() < 2) {
                 Notification notification = new Notification("Por favor complete la descripción", 3000,
-                Position.TOP_CENTER);
-                notification.addThemeVariants(NotificationVariant.LUMO_ERROR); 
-                notification.open();
-            } else if(!verificaTieneSituacionEquipo(situacionView)){
-                Notification notification = new Notification("El equipo al que pertenece no posee esta situación", 4000,
-                Position.TOP_CENTER);
-                notification.addThemeVariants(NotificationVariant.LUMO_ERROR); 
-                notification.open();
-            }else {
-                try{
-                    situacionService.actualizarSituacion(situacionView);
-                } catch (Exception l){
-                    Notification notification = new Notification("No se ha podido actualizar la información", 3000,
                         Position.TOP_CENTER);
-                notification.addThemeVariants(NotificationVariant.LUMO_ERROR); // Cambiar el color a verde
+                notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                 notification.open();
+            } else if (!verificaTieneSituacionEquipo(situacionView)) {
+                Notification notification = new Notification("El equipo al que pertenece no posee esta situación", 4000,
+                        Position.TOP_CENTER);
+                notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
+                notification.open();
+            } else {
+                try {
+                    situacionService.actualizarSituacion(situacionView);
+                } catch (Exception l) {
+                    Notification notification = new Notification("No se ha podido actualizar la información", 3000,
+                            Position.TOP_CENTER);
+                    notification.addThemeVariants(NotificationVariant.LUMO_ERROR); // Cambiar el color a verde
+                    notification.open();
                 }
                 this.actualizarGridSituaciones();
                 Notification notification = new Notification("Los datos se guardaron correctamente", 3000,
@@ -257,22 +262,21 @@ public class SituacionView extends Composite<VerticalLayout> {
                 notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
                 notification.open();
             }
-            
+
         });
         crearButton.setVisible(false);
         situacionTittle = new H5("Seleccione una situación o cree una nueva");
-        intervencionButton=new Button("Ver anteriores o crear intervenciones");
+        intervencionButton = new Button("Ver anteriores o crear intervenciones");
         intervencionButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         intervencionButton.setIcon(VaadinIcon.CLOCK.create());
-        verAgregarAdjuntoButton=new Button("Ver o agregar archivos adjuntos");
+        verAgregarAdjuntoButton = new Button("Ver o agregar archivos adjuntos");
         verAgregarAdjuntoButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         verAgregarAdjuntoButton.setIcon(VaadinIcon.FILE_SEARCH.create());
-        intervencionDerivacHorizontalLayout=new HorizontalLayout(intervencionButton,verAgregarAdjuntoButton);
+        intervencionDerivacHorizontalLayout = new HorizontalLayout(intervencionButton, verAgregarAdjuntoButton);
         intervencionDerivacHorizontalLayout.setVisible(false);
 
-        
         HorizontalLayout layoutRow1 = new HorizontalLayout();
-      
+
         fechaContactoDatePicker = new DatePicker("Fecha de contacto");
         fechaContactoDatePicker.setWidth("50%");
         referenciaTextField = new TextField("Referencia");
@@ -284,34 +288,31 @@ public class SituacionView extends Composite<VerticalLayout> {
         comboTipoContacto.setItemLabelGenerator(Nomencladora::getDescripcion);
 
         List<Equipo> listEquipos;
-        listEquipos=equipoService.traerTodos();
-        listIntegrantes=new ArrayList<IntegranteEquipo>();
-        listIntegrantes=integranteEquipoService.traerPorEquipo(listEquipos.get(0));
+        listEquipos = equipoService.traerTodos();
+        listIntegrantes = new ArrayList<IntegranteEquipo>();
+        listIntegrantes = integranteEquipoService.traerPorEquipo(listEquipos.get(0));
 
         comboIntegEquipo = new ComboBox<IntegranteEquipo>("Integrante equipo");
         comboIntegEquipo.setItems(listIntegrantes);
         comboIntegEquipo.setItemLabelGenerator(integranteEquipo -> {
             return integranteEquipo.getNombres();
         });
-        
+
         comboEquipo = new ComboBox<Equipo>("Equipo");
         comboEquipo.setItems(listEquipos);
         comboEquipo.setItemLabelGenerator(Equipo::getNombreEquipo);
         comboEquipo.setValue(listEquipos.get(0));
-        comboEquipo.addValueChangeListener(v ->{
-            if(v.getValue()!=null)
-                listIntegrantes=integranteEquipoService.traerPorEquipo(v.getValue());
+        comboEquipo.addValueChangeListener(v -> {
+            if (v.getValue() != null)
+                listIntegrantes = integranteEquipoService.traerPorEquipo(v.getValue());
         });
         comboEquipo.setReadOnly(true);
 
- 
-        
-        
         List<Nomencladora> listMotivos;
         listMotivos = nomencladoraService.obtenerPorTipo("MOTIVO_CONTACTO");
         comboMotivo.setItems(listMotivos);
         comboMotivo.setItemLabelGenerator(Nomencladora::getDescripcion);
-      
+
         descripcionSituacionTextArea = new TextArea("Descripción de la situación");
         descripcionSituacionTextArea.setWidthFull();
         descripcionSituacionTextArea.setHeight("140px");
@@ -323,9 +324,8 @@ public class SituacionView extends Composite<VerticalLayout> {
         });
         observacionesTextArea = new TextField("Observaciones");
         observacionesTextArea.setWidthFull();
-        
 
-        intervencionDerivacHorizontalLayout = new HorizontalLayout(intervencionButton,verAgregarAdjuntoButton);
+        intervencionDerivacHorizontalLayout = new HorizontalLayout(intervencionButton, verAgregarAdjuntoButton);
         intervencionDerivacHorizontalLayout.setVisible(false);
         referenciaTextField.setVisible(false);
         fechaContactoDatePicker.setVisible(false);
@@ -348,7 +348,6 @@ public class SituacionView extends Composite<VerticalLayout> {
         comboIntegEquipo.setWidth("300px");
         comboMotivo.setWidth("300px");
 
-
         layoutRow1.add(rowCrearDerivar, situacionTittle);
 
         HorizontalLayout layoutButtonNuevaSituacion = new HorizontalLayout(crearButton, cancelarNuevaSituacion);
@@ -356,26 +355,26 @@ public class SituacionView extends Composite<VerticalLayout> {
         layoutButtonNuevaSituacion.setJustifyContentMode(JustifyContentMode.END);
         layoutButtonNuevaSituacion.setWidth("90%");
         layoutButtonNuevaSituacion.getStyle().set("flex-grow", "1");
-        
-        HorizontalLayout rowFechaTipoContacto = new HorizontalLayout(fechaContactoDatePicker,comboTipoContacto);
-        HorizontalLayout rowEquipoIntegEquipo = new HorizontalLayout(comboEquipo,comboIntegEquipo);
 
-        
-        
+        HorizontalLayout rowFechaTipoContacto = new HorizontalLayout(fechaContactoDatePicker, comboTipoContacto);
+        HorizontalLayout rowEquipoIntegEquipo = new HorizontalLayout(comboEquipo, comboIntegEquipo);
 
         HorizontalLayout layoutRow7 = new HorizontalLayout();
         actualizarButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         layoutRow7.setJustifyContentMode(JustifyContentMode.END);
         layoutRow7.add(actualizarButton);
         layoutRow7.setVisible(true);
-        layoutColSituacion.add(rowCrearDerivar,intervencionDerivacHorizontalLayout,situacionTittle,referenciaTextField,rowFechaTipoContacto,rowEquipoIntegEquipo,comboMotivo,descripcionSituacionTextArea,observacionesTextArea,layoutButtonNuevaSituacion,layoutRow7);
+        layoutColSituacion.add(rowCrearDerivar, intervencionDerivacHorizontalLayout, situacionTittle,
+                referenciaTextField, rowFechaTipoContacto, rowEquipoIntegEquipo, comboMotivo,
+                descripcionSituacionTextArea, observacionesTextArea, layoutButtonNuevaSituacion, layoutRow7);
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         listSituacionTittle = new H5("Lista de situaciones");
         gridSituacion = new Grid<Situacion>(Situacion.class);
         gridSituacion.removeAllColumns();
         gridSituacion.addColumn(Situacion::getReferencia).setHeader("Acciones a seguir").setWidth("60%");
-        gridSituacion.addColumn(situacion->situacion.getFechaContacto().format(formatter)).setHeader("Fecha").setWidth("25%");
-        gridSituacion.addItemClickListener(item->{
+        gridSituacion.addColumn(situacion -> situacion.getFechaContacto().format(formatter)).setHeader("Fecha")
+                .setWidth("25%");
+        gridSituacion.addItemClickListener(item -> {
             situacionView = item.getItem();
             intervencionDerivacHorizontalLayout.setVisible(true);
 
@@ -399,21 +398,22 @@ public class SituacionView extends Composite<VerticalLayout> {
             derivarButton.setVisible(true);
             actualizarGridDerivacion();
         });
-        //derivaciones
-        listDerivacionTittle=new H5("Derivaciones: Seleccione una situación");
-        gridDerivaciones=new Grid<Derivacion>();
+        // derivaciones
+        listDerivacionTittle = new H5("Derivaciones: Seleccione una situación");
+        gridDerivaciones = new Grid<Derivacion>();
         gridDerivaciones.removeAllColumns();
-        //gridDerivaciones.addColumn(Derivacion::getFechaAlta).setHeader("Fecha");
-        gridDerivaciones.addColumn(derivacion->derivacion.getFechaAlta().format(formatter)).setHeader("Fecha");
+        // gridDerivaciones.addColumn(Derivacion::getFechaAlta).setHeader("Fecha");
+        gridDerivaciones.addColumn(derivacion -> derivacion.getFechaAlta().format(formatter)).setHeader("Fecha");
         gridDerivaciones.addColumn(Derivacion::getInstitucionDestino).setHeader("Derivada a");
         gridDerivaciones.addColumn(Derivacion::getMotivo).setHeader("Motivo");
         gridDerivaciones.setVisible(false);
-        gridDerivaciones.addItemClickListener(e->{
+        gridDerivaciones.addItemClickListener(e -> {
             this.mostrarDetallesDerivacion(e.getItem());
         });
-        //por el tamaño del grid se muestran estos, al hacer click en uno mostrar en un dialog toda la info
-        //fin derivaciones
-        VerticalLayout verticalDerivaciones=new VerticalLayout(listDerivacionTittle,gridDerivaciones);
+        // por el tamaño del grid se muestran estos, al hacer click en uno mostrar en un
+        // dialog toda la info
+        // fin derivaciones
+        VerticalLayout verticalDerivaciones = new VerticalLayout(listDerivacionTittle, gridDerivaciones);
         nuevaSituacion.addClickListener(e -> {
             nuevaSituacion.setVisible(false);
             actualizarButton.setVisible(false);
@@ -423,7 +423,7 @@ public class SituacionView extends Composite<VerticalLayout> {
             derivarButton.setVisible(false);
 
             situacionTittle.setText("Nueva situación: ");
-            Equipo equipoLoggedUser=this.obtenerIntegranteEquipo().getEquipoEquipo();
+            Equipo equipoLoggedUser = this.obtenerIntegranteEquipo().getEquipoEquipo();
             fechaContactoDatePicker.setValue(LocalDate.now());
             fechaContactoDatePicker.setReadOnly(false);
             comboTipoContacto.setVisible(true);
@@ -445,7 +445,7 @@ public class SituacionView extends Composite<VerticalLayout> {
             gridDerivaciones.setVisible(false);
             intervencionDerivacHorizontalLayout.setVisible(false);
         });
-        derivarButton.addClickListener(e->{
+        derivarButton.addClickListener(e -> {
             this.ventanaDerivacion();
         });
         cancelarNuevaSituacion.addClickListener(e -> {
@@ -471,51 +471,55 @@ public class SituacionView extends Composite<VerticalLayout> {
         });
         crearButton.addClickListener(e -> {
             Ficha aFicha = fichaService.obtenerPorId(fichaId);
-            if(referenciaTextField.getValue()==null||referenciaTextField.getValue().length()<2){
+            if (referenciaTextField.getValue() == null || referenciaTextField.getValue().length() < 2) {
                 Notification notification = new Notification("Por favor complete la referencia", 3000,
-                Position.TOP_CENTER);
+                        Position.TOP_CENTER);
                 notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                 notification.open();
-            } else if(descripcionSituacionTextArea.getValue()==null||descripcionSituacionTextArea.getValue().length()<2){
+            } else if (descripcionSituacionTextArea.getValue() == null
+                    || descripcionSituacionTextArea.getValue().length() < 2) {
                 Notification notification = new Notification("Por favor complete la descripción", 3000,
-                Position.TOP_CENTER);
-                notification.addThemeVariants(NotificationVariant.LUMO_ERROR); 
+                        Position.TOP_CENTER);
+                notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                 notification.open();
-            } else if(comboTipoContacto.getValue()==null){
+            } else if (comboTipoContacto.getValue() == null) {
                 Notification notification = new Notification("Por favor seleccione el tipo de contacto", 3000,
-                Position.TOP_CENTER);
-                notification.addThemeVariants(NotificationVariant.LUMO_ERROR); 
+                        Position.TOP_CENTER);
+                notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                 notification.open();
-            } else if(comboIntegEquipo.getValue()==null){
+            } else if (comboIntegEquipo.getValue() == null) {
                 Notification notification = new Notification("Por favor seleccione un integrante de equipo", 3000,
-                Position.TOP_CENTER);
-                notification.addThemeVariants(NotificationVariant.LUMO_ERROR); 
+                        Position.TOP_CENTER);
+                notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                 notification.open();
-            } else if(comboMotivo.getValue()==null){
+            } else if (comboMotivo.getValue() == null) {
                 Notification notification = new Notification("Por favor seleccione el motivo de contacto", 3000,
-                Position.TOP_CENTER);
-                notification.addThemeVariants(NotificationVariant.LUMO_ERROR); 
+                        Position.TOP_CENTER);
+                notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                 notification.open();
             } else {
-                situacionService.crearSituacion(aFicha, fechaContactoDatePicker.getValue(), referenciaTextField.getValue(),
-                descripcionSituacionTextArea.getValue(), observacionesTextArea.getValue(),comboEquipo.getValue(), comboIntegEquipo.getValue(), comboTipoContacto.getValue(),comboMotivo.getValue());
+                situacionService.crearSituacion(aFicha, fechaContactoDatePicker.getValue(),
+                        referenciaTextField.getValue(),
+                        descripcionSituacionTextArea.getValue(), observacionesTextArea.getValue(),
+                        comboEquipo.getValue(), comboIntegEquipo.getValue(), comboTipoContacto.getValue(),
+                        comboMotivo.getValue());
                 actualizarGridSituaciones();
             }
-            
+
         });
 
         intervencionButton.addClickListener(e -> {
             // Construye la URL de la página de intervención
             this.ventanaIntervencion();
         });
-        verAgregarAdjuntoButton.addClickListener(e->{
+        verAgregarAdjuntoButton.addClickListener(e -> {
 
             this.ventanaAdjuntos();
         });
 
         layoutColListado = new VerticalLayout();
-        VerticalLayout verticalSituaciones=new VerticalLayout(listSituacionTittle, gridSituacion);
-        layoutColListado.add(verticalSituaciones,verticalDerivaciones);
+        VerticalLayout verticalSituaciones = new VerticalLayout(listSituacionTittle, gridSituacion);
+        layoutColListado.add(verticalSituaciones, verticalDerivaciones);
         layoutColListado.setWidth("58VW");
 
         actualizarGridSituaciones();
@@ -540,51 +544,53 @@ public class SituacionView extends Composite<VerticalLayout> {
                 "   }" +
                 "}" +
                 "}, 0);");
-                // grid init
-            Grid<ArchivoAdjuntoDTO> gridAdjuntos = new Grid<ArchivoAdjuntoDTO>();
-            gridAdjuntos.removeAllColumns();
-            gridAdjuntos.addColumn(item -> item.getNombreArchivo()).setHeader("Archivo");
-            gridAdjuntos.addColumn(item -> item.getTamanioArchivo()).setHeader("Tamaño");
-            gridAdjuntos.addColumn(item -> item.getFechaHoraSubida()).setHeader("Fecha");
-            gridAdjuntos.addComponentColumn(item -> {
-                Button downloadButton = new Button("Descargar");
-                downloadButton.setIcon(VaadinIcon.DOWNLOAD.create());
-                downloadButton.addClickListener(e -> {
-                    ArchivoAdjunto archivoDescarga = aas.obtenerArchivoPorId(item.getId());
-                    if (archivoDescarga != null) {
-                        StreamResource streamResource = createStreamResource(archivoDescarga);
-                        // Register the resource and get its URL
-                        StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(streamResource);
-                        String resourceUrl = registration.getResourceUri().toString();
-                        // Trigger the download by navigating to the resource URL
-                        UI.getCurrent().getPage().executeJs("window.open($0)", resourceUrl);
-                    } else {
-                        // Handle file not found case
-                        Notification.show("File not found.");
-                    }
-                });
-                Button removeArchivo = new Button("");
-                removeArchivo.setIcon(VaadinIcon.CLOSE_CIRCLE.create());
-                removeArchivo.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-                removeArchivo.addClickListener(c -> {
-                    // ras.borrar(item);
-                    aas.borrarArchivo(item.getId());
-                    if (aas.borrarArchivo(item.getId())) {
-                        gridAdjuntos.setItems(aas.obtenerPorArchivoOwner(Long.valueOf(this.situacionView.getSituacionId())));
-                        Notification.show("Archivo borrado con éxito.");
-                    } else {
-                        Notification.show("No se pudo borrar el archivo.");
-                    }
+        // grid init
+        Grid<ArchivoAdjuntoDTO> gridAdjuntos = new Grid<ArchivoAdjuntoDTO>();
+        gridAdjuntos.removeAllColumns();
+        gridAdjuntos.addColumn(item -> item.getNombreArchivo()).setHeader("Archivo");
+        gridAdjuntos.addColumn(item -> item.getTamanioArchivo()).setHeader("Tamaño");
+        gridAdjuntos.addColumn(item -> item.getFechaHoraSubida()).setHeader("Fecha");
+        gridAdjuntos.addComponentColumn(item -> {
+            Button downloadButton = new Button("Descargar");
+            downloadButton.setIcon(VaadinIcon.DOWNLOAD.create());
+            downloadButton.addClickListener(e -> {
+                ArchivoAdjunto archivoDescarga = aas.obtenerArchivoPorId(item.getId());
+                if (archivoDescarga != null) {
+                    StreamResource streamResource = createStreamResource(archivoDescarga);
+                    // Register the resource and get its URL
+                    StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry()
+                            .registerResource(streamResource);
+                    String resourceUrl = registration.getResourceUri().toString();
+                    // Trigger the download by navigating to the resource URL
+                    UI.getCurrent().getPage().executeJs("window.open($0)", resourceUrl);
+                } else {
+                    // Handle file not found case
+                    Notification.show("File not found.");
+                }
+            });
+            Button removeArchivo = new Button("");
+            removeArchivo.setIcon(VaadinIcon.CLOSE_CIRCLE.create());
+            removeArchivo.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+            removeArchivo.addClickListener(c -> {
+                // ras.borrar(item);
+                aas.borrarArchivo(item.getId());
+                if (aas.borrarArchivo(item.getId())) {
+                    gridAdjuntos
+                            .setItems(aas.obtenerPorArchivoOwner(Long.valueOf(this.situacionView.getSituacionId())));
+                    Notification.show("Archivo borrado con éxito.");
+                } else {
+                    Notification.show("No se pudo borrar el archivo.");
+                }
 
-                });
+            });
 
-                // si no tiene permiso para editar solo poner el de ver.
-                HorizontalLayout buttonLayout = new HorizontalLayout(downloadButton, removeArchivo);
-                return buttonLayout;
-            }).setHeader("Acciones");
-            // fin grid init
-            //poblar grid
-            gridAdjuntos.setItems(aas.obtenerPorArchivoOwner(Long.valueOf(this.situacionView.getSituacionId())));
+            // si no tiene permiso para editar solo poner el de ver.
+            HorizontalLayout buttonLayout = new HorizontalLayout(downloadButton, removeArchivo);
+            return buttonLayout;
+        }).setHeader("Acciones");
+        // fin grid init
+        // poblar grid
+        gridAdjuntos.setItems(aas.obtenerPorArchivoOwner(Long.valueOf(this.situacionView.getSituacionId())));
         upload.addSucceededListener(event -> {
             String fileName = event.getFileName();
             InputStream inputStream = archivo.getInputStream(fileName);
@@ -594,14 +600,14 @@ public class SituacionView extends Composite<VerticalLayout> {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm - dd/MM/yyyy");
             String uploadDateTime = LocalDateTime.now().format(formatter);
 
-            
             try {
                 byte[] fileData = inputStream.readAllBytes();
                 Long ownerId = Long.valueOf(situacionView.getSituacionId());
                 boolean success = aas.crearArchivo(ownerId, fileName, fileData, uploadDateTime, tamanio, mimeType);
                 if (success) {
                     Notification.show("Archivo cargado con éxito");
-                    gridAdjuntos.setItems(aas.obtenerPorArchivoOwner(Long.valueOf(this.situacionView.getSituacionId())));
+                    gridAdjuntos
+                            .setItems(aas.obtenerPorArchivoOwner(Long.valueOf(this.situacionView.getSituacionId())));
                 } else {
                     Notification.show("Error al guardar el archivo");
                 }
@@ -610,15 +616,11 @@ public class SituacionView extends Composite<VerticalLayout> {
             }
 
         });
-            
 
-            
-        
-        
-        VerticalLayout bodyDialogVertical=new VerticalLayout(upload,gridAdjuntos);
+        VerticalLayout bodyDialogVertical = new VerticalLayout(upload, gridAdjuntos);
         d.add(bodyDialogVertical);
-        Button cerrarButton=new Button("Salir");
-        cerrarButton.addClickListener(e->{
+        Button cerrarButton = new Button("Salir");
+        cerrarButton.addClickListener(e -> {
             d.close();
         });
         d.getFooter().add(cerrarButton);
@@ -631,24 +633,24 @@ public class SituacionView extends Composite<VerticalLayout> {
     }
 
     private void mostrarDetallesDerivacion(Derivacion item) {
-        Dialog d=new Dialog("Detalle de derivación");
-        DatePicker fechaField=new DatePicker("Fecha");
+        Dialog d = new Dialog("Detalle de derivación");
+        DatePicker fechaField = new DatePicker("Fecha");
         fechaField.setValue(item.getFechaDerivacion());
         fechaField.setReadOnly(true);
-        TextField motivoField=new TextField("Motivo");
+        TextField motivoField = new TextField("Motivo");
         motivoField.setValue(item.getMotivo());
         motivoField.setReadOnly(true);
-        TextField origenField=new TextField("Origen");
+        TextField origenField = new TextField("Origen");
         origenField.setValue(item.getEquipoIdOrigen().getNombreEquipo());
         origenField.setReadOnly(true);
-        TextField destinoField=new TextField("Destino");
+        TextField destinoField = new TextField("Destino");
         destinoField.setValue(item.getInstitucionDestino());
         destinoField.setReadOnly(true);
-        HorizontalLayout movivientoRow=new HorizontalLayout(origenField,destinoField);
-        VerticalLayout bodyDialogLayout=new VerticalLayout(fechaField,motivoField,movivientoRow);
+        HorizontalLayout movivientoRow = new HorizontalLayout(origenField, destinoField);
+        VerticalLayout bodyDialogLayout = new VerticalLayout(fechaField, motivoField, movivientoRow);
         d.add(bodyDialogLayout);
-        Button aceptarDialog=new Button("Aceptar");
-        aceptarDialog.addClickListener(e->{
+        Button aceptarDialog = new Button("Aceptar");
+        aceptarDialog.addClickListener(e -> {
             d.close();
         });
         d.getFooter().add(aceptarDialog);
@@ -656,7 +658,7 @@ public class SituacionView extends Composite<VerticalLayout> {
     }
 
     private void actualizarGridDerivacion() {
-        listDerivacionTittle.setText("Derivaciones de: "+situacionView.getReferencia());
+        listDerivacionTittle.setText("Derivaciones de: " + situacionView.getReferencia());
         gridDerivaciones.setItems(derivacionService.obtenerDerivaciones(situacionView));
         gridDerivaciones.setVisible(true);
     }
@@ -666,8 +668,9 @@ public class SituacionView extends Composite<VerticalLayout> {
         gridSituacion.setItems(situacionesList);
     }
 
-    private void ventanaIntervencion(){
-        Dialog intervencionesDialog=new Dialog("Situación: "+situacionView.getReferencia()+" - Ficha: "+fichaId);
+    private void ventanaIntervencion() {
+        Dialog intervencionesDialog = new Dialog(
+                "Situación: " + situacionView.getReferencia() + " - Ficha: " + fichaId);
         Button salirButton = new Button("Salir");
         salirButton.addClickListener(e -> {
             intervencionesDialog.close();
@@ -676,27 +679,27 @@ public class SituacionView extends Composite<VerticalLayout> {
         agregarIntButton.setVisible(false);
         agregarIntButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
 
-        //inicio parte izquierda
+        // inicio parte izquierda
         DatePicker fechaIntervencionDatePicker = new DatePicker("Fecha de intervención");
         fechaIntervencionDatePicker.setWidth("20VW");
 
         List<Equipo> listEquipos;
-        listEquipos=equipoService.traerTodos();
-        listIntegrantesInter=new ArrayList<IntegranteEquipo>();
-        listIntegrantesInter=integranteEquipoService.traerPorEquipo(listEquipos.get(0));
+        listEquipos = equipoService.traerTodos();
+        listIntegrantesInter = new ArrayList<IntegranteEquipo>();
+        listIntegrantesInter = integranteEquipoService.traerPorEquipo(listEquipos.get(0));
         comboIntegEquipo = new ComboBox<IntegranteEquipo>("Integrante equipo");
         comboIntegEquipo.setItems(listIntegrantesInter);
         comboIntegEquipo.setItemLabelGenerator(integranteEquipo -> {
             return integranteEquipo.getNombres();
-        });        
+        });
         comboEquipo = new ComboBox<Equipo>("Equipo");
         comboEquipo.setItems(listEquipos);
         comboEquipo.setItemLabelGenerator(Equipo::getNombreEquipo);
         comboEquipo.setValue(listEquipos.get(0));
-        comboEquipo.addValueChangeListener(v ->{
-            listIntegrantesInter=integranteEquipoService.traerPorEquipo(v.getValue());
+        comboEquipo.addValueChangeListener(v -> {
+            listIntegrantesInter = integranteEquipoService.traerPorEquipo(v.getValue());
         });
-        HorizontalLayout rowEquipo=new HorizontalLayout(comboEquipo,comboIntegEquipo);
+        HorizontalLayout rowEquipo = new HorizontalLayout(comboEquipo, comboIntegEquipo);
 
         TextArea accionaseguirTextArea = new TextArea("Acciones a Seguir");
         accionaseguirTextArea.setWidth("100%");
@@ -709,33 +712,35 @@ public class SituacionView extends Composite<VerticalLayout> {
         accionaseguirTextArea.setReadOnly(true);
         observacionesTextArea.setReadOnly(true);
 
-        VerticalLayout izquierdaVertical=new VerticalLayout(fechaIntervencionDatePicker,rowEquipo,accionaseguirTextArea,observacionesTextArea);
-        //fin parte izquierda
-        //parte derecha
+        VerticalLayout izquierdaVertical = new VerticalLayout(fechaIntervencionDatePicker, rowEquipo,
+                accionaseguirTextArea, observacionesTextArea);
+        // fin parte izquierda
+        // parte derecha
         H4 tituloGrid = new H4("Historial de de intervenciones");
-        Button refreshGridIntervencion=new Button();
+        Button refreshGridIntervencion = new Button();
         refreshGridIntervencion.setIcon(VaadinIcon.REFRESH.create());
-        
-        HorizontalLayout titulosGrid=new HorizontalLayout(tituloGrid,refreshGridIntervencion);
+
+        HorizontalLayout titulosGrid = new HorizontalLayout(tituloGrid, refreshGridIntervencion);
         titulosGrid.setDefaultVerticalComponentAlignment(Alignment.CENTER);
         Grid<Intervencion> intervencionesGrid = new Grid<Intervencion>(Intervencion.class);
         intervencionesGrid.removeAllColumns();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        intervencionesGrid.addColumn(intervencion->intervencion.getFechaIntervencion().format(formatter)).setHeader("Fecha")
+        intervencionesGrid.addColumn(intervencion -> intervencion.getFechaIntervencion().format(formatter))
+                .setHeader("Fecha")
                 .setWidth("18%");
         intervencionesGrid.addColumn(Intervencion::getAccionesASeguir).setHeader("Referencia")
                 .setWidth("82%");
         actualizarGridIntervenciones(intervencionesGrid);
-        intervencionesGrid.asSingleSelect().addValueChangeListener(e ->{//o el select
-            Intervencion seleccionada=e.getValue();
-            if(seleccionada!=null){
+        intervencionesGrid.asSingleSelect().addValueChangeListener(e -> {// o el select
+            Intervencion seleccionada = e.getValue();
+            if (seleccionada != null) {
                 agregarIntButton.setVisible(false);
                 fechaIntervencionDatePicker.setReadOnly(true);
                 comboEquipo.setReadOnly(true);
                 comboIntegEquipo.setReadOnly(true);
                 accionaseguirTextArea.setReadOnly(true);
                 observacionesTextArea.setReadOnly(true);
-                //poblar cada campo con e.get de cada cosa
+                // poblar cada campo con e.get de cada cosa
                 fechaIntervencionDatePicker.setValue(seleccionada.getFechaIntervencion());
                 comboEquipo.setValue(seleccionada.getEquipo());
                 comboIntegEquipo.setValue(seleccionada.getIntegranteEquipo());
@@ -745,33 +750,32 @@ public class SituacionView extends Composite<VerticalLayout> {
         });
         intervencionesGrid.setWidth("700px");
         intervencionesGrid.setHeight("300px");
-        refreshGridIntervencion.addClickListener(e->{
+        refreshGridIntervencion.addClickListener(e -> {
             this.actualizarGridIntervenciones(intervencionesGrid);
         });
-        VerticalLayout derechaVertical = new VerticalLayout(titulosGrid,intervencionesGrid);
-        //fin parte derecha
+        VerticalLayout derechaVertical = new VerticalLayout(titulosGrid, intervencionesGrid);
+        // fin parte derecha
 
-        HorizontalLayout cuerpo =new HorizontalLayout(izquierdaVertical,derechaVertical);
+        HorizontalLayout cuerpo = new HorizontalLayout(izquierdaVertical, derechaVertical);
 
-        
-        Button nuevaIntervencionButton= new Button("Cargar una intervención");
+        Button nuevaIntervencionButton = new Button("Cargar una intervención");
         nuevaIntervencionButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         nuevaIntervencionButton.setIcon(VaadinIcon.PLUS.create());
 
-        nuevaIntervencionButton.addClickListener(e->{
-            IntegranteEquipo integranteEquipoValue=this.obtenerIntegranteEquipo();
-            comboIntegEquipo.setItems(integranteEquipoService.obtenerPorEquipo(integranteEquipoValue.getEquipoEquipo()));
+        nuevaIntervencionButton.addClickListener(e -> {
+            IntegranteEquipo integranteEquipoValue = this.obtenerIntegranteEquipo();
+            comboIntegEquipo
+                    .setItems(integranteEquipoService.obtenerPorEquipo(integranteEquipoValue.getEquipoEquipo()));
 
             fechaIntervencionDatePicker.setReadOnly(false);
             fechaIntervencionDatePicker.clear();
-            //estos dos se tienen que completar con el usuario loggeado
+            // estos dos se tienen que completar con el usuario loggeado
             comboEquipo.setReadOnly(false);
             comboIntegEquipo.setReadOnly(false);
             comboEquipo.setEnabled(false);
-            comboIntegEquipo.setEnabled(true);//puede cargarla como un integrante del equipo que no tiene usuario
+            comboIntegEquipo.setEnabled(true);// puede cargarla como un integrante del equipo que no tiene usuario
             comboEquipo.setValue(integranteEquipoValue.getEquipoEquipo());
             comboIntegEquipo.setValue(integranteEquipoValue);
-
 
             accionaseguirTextArea.setReadOnly(false);
             accionaseguirTextArea.clear();
@@ -781,50 +785,53 @@ public class SituacionView extends Composite<VerticalLayout> {
             agregarIntButton.setVisible(true);
             actualizarGridIntervenciones(intervencionesGrid);
         });
-        //logica de creación de nuevas intervenciones
-        agregarIntButton.addClickListener(e->{
+        // logica de creación de nuevas intervenciones
+        agregarIntButton.addClickListener(e -> {
             LocalDate fechaIntervencion;
             String accionesAseguir;
             String observaciones;
             Equipo equipoUsr;
             IntegranteEquipo integranteEquipoUsr;
-            Boolean flag=true;
-            if(fechaIntervencionDatePicker.getValue()==null){
-                flag=false;
+            Boolean flag = true;
+            if (fechaIntervencionDatePicker.getValue() == null) {
+                flag = false;
                 Notification notification = new Notification("Error. Complete el campo fecha", 2500,
-                    Position.TOP_CENTER);
+                        Position.TOP_CENTER);
                 notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                 notification.open();
-            }else if(accionaseguirTextArea.getValue()==null||accionaseguirTextArea.getValue().length()<1){
-                flag=false;
+            } else if (accionaseguirTextArea.getValue() == null || accionaseguirTextArea.getValue().length() < 1) {
+                flag = false;
                 Notification notification = new Notification("Error. Complete el campo acciones a seguir", 2500,
-                    Position.TOP_CENTER);
+                        Position.TOP_CENTER);
                 notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                 notification.open();
             }
-            fechaIntervencion=fechaIntervencionDatePicker.getValue();
-            accionesAseguir=accionaseguirTextArea.getValue();
-            if(observacionesTextArea.getValue()==null){
-                observaciones="";
+            fechaIntervencion = fechaIntervencionDatePicker.getValue();
+            accionesAseguir = accionaseguirTextArea.getValue();
+            if (observacionesTextArea.getValue() == null) {
+                observaciones = "";
             } else {
-                observaciones=observacionesTextArea.getValue();
+                observaciones = observacionesTextArea.getValue();
             }
-            equipoUsr=comboEquipo.getValue();
-            integranteEquipoUsr=comboIntegEquipo.getValue();
-            if(!verificaTieneSituacionEquipo(situacionView)){
+            equipoUsr = comboEquipo.getValue();
+            integranteEquipoUsr = comboIntegEquipo.getValue();
+            if (!verificaTieneSituacionEquipo(situacionView)) {
                 Notification notification = new Notification("El equipo al que pertenece no posee esta situación", 4000,
-                Position.TOP_CENTER);
-                notification.addThemeVariants(NotificationVariant.LUMO_ERROR); 
+                        Position.TOP_CENTER);
+                notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                 notification.open();
-            }else if (flag){
-                if(intervencionService.crearIntervencion(fechaIntervencion,situacionView,accionesAseguir,observaciones,equipoUsr,integranteEquipoUsr,"Intervención")){
+            } else if (flag) {
+                if (intervencionService.crearIntervencion(fechaIntervencion, situacionView, accionesAseguir,
+                        observaciones, equipoUsr, integranteEquipoUsr, "Intervención")) {
                     Notification notification = new Notification("La intervención se guardó correctamente", 3000,
-                        Position.TOP_CENTER);
-                notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
-                notification.open();
-                }else {
-                    Notification notification = new Notification("Error interno. Ref: 'Crear Intervención'. Comuníquese con su sectorial de informática.", 2500,
-                        Position.TOP_CENTER);
+                            Position.TOP_CENTER);
+                    notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
+                    notification.open();
+                } else {
+                    Notification notification = new Notification(
+                            "Error interno. Ref: 'Crear Intervención'. Comuníquese con su sectorial de informática.",
+                            2500,
+                            Position.TOP_CENTER);
                     notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                     notification.open();
                 }
@@ -832,37 +839,36 @@ public class SituacionView extends Composite<VerticalLayout> {
             }
         });
 
-        
-
-        intervencionesDialog.add(nuevaIntervencionButton,cuerpo);
-        intervencionesDialog.getFooter().add(agregarIntButton,salirButton);
+        intervencionesDialog.add(nuevaIntervencionButton, cuerpo);
+        intervencionesDialog.getFooter().add(agregarIntButton, salirButton);
         intervencionesDialog.open();
     }
 
     private void ventanaDerivacion() {
-        Dialog dialogDerivacion =new Dialog("Derivación");
+        Dialog dialogDerivacion = new Dialog("Derivación");
         dialogDerivacion.setWidth("30%");
-        Button aceptaDerivar=new Button ("Cargar derivación");
-        Button cancelaDerivar=new Button ("Cancelar");
-        ComboBox<String> comboTipoDerivacion=new ComboBox<String>("Tipo de derivación:");
-        ComboBox<Equipo> equiposComboDerivacion=new ComboBox<Equipo>("Equipo de destino:");
-        TextField destinoExternoDerivacion=new TextField("Organismo externo de destino:");
-        TextField motivoDerivacion=new TextField("Motivo de la derivación:");
+        Button aceptaDerivar = new Button("Cargar derivación");
+        Button cancelaDerivar = new Button("Cancelar");
+        ComboBox<String> comboTipoDerivacion = new ComboBox<String>("Tipo de derivación:");
+        ComboBox<Equipo> equiposComboDerivacion = new ComboBox<Equipo>("Equipo de destino:");
+        TextField destinoExternoDerivacion = new TextField("Organismo externo de destino:");
+        TextField motivoDerivacion = new TextField("Motivo de la derivación:");
         comboTipoDerivacion.setWidth("70%");
         equiposComboDerivacion.setWidthFull();
         destinoExternoDerivacion.setWidthFull();
         motivoDerivacion.setWidthFull();
         equiposComboDerivacion.setItemLabelGenerator(Equipo::getNombreEquipo);
-        VerticalLayout cuerpoDialog=new VerticalLayout(comboTipoDerivacion,equiposComboDerivacion,destinoExternoDerivacion,motivoDerivacion);
-        comboTipoDerivacion.setItems(List.of("A otro equipo","A organismo externo"));
+        VerticalLayout cuerpoDialog = new VerticalLayout(comboTipoDerivacion, equiposComboDerivacion,
+                destinoExternoDerivacion, motivoDerivacion);
+        comboTipoDerivacion.setItems(List.of("A otro equipo", "A organismo externo"));
         comboTipoDerivacion.setValue("A organismo externo");
         equiposComboDerivacion.setVisible(false);
-        comboTipoDerivacion.addValueChangeListener(e->{
-            if (e.getValue().equals("A organismo externo")){
+        comboTipoDerivacion.addValueChangeListener(e -> {
+            if (e.getValue().equals("A organismo externo")) {
                 equiposComboDerivacion.setVisible(false);
                 destinoExternoDerivacion.setVisible(true);
             } else {
-                List<Equipo> equipos=equipoService.traerTodos();
+                List<Equipo> equipos = equipoService.traerTodos();
                 equiposComboDerivacion.setItems(equipos);
                 equiposComboDerivacion.setValue(equipos.get(0));
                 equiposComboDerivacion.setVisible(true);
@@ -870,7 +876,7 @@ public class SituacionView extends Composite<VerticalLayout> {
             }
         });
 
-        aceptaDerivar.addClickListener(e->{
+        aceptaDerivar.addClickListener(e -> {
 
             if (comboTipoDerivacion.getValue().equals("A organismo externo")) {
                 // valido todos los campos que son de organismo externo
@@ -945,12 +951,12 @@ public class SituacionView extends Composite<VerticalLayout> {
                 }
             }
         });
-        cancelaDerivar.addClickListener(e->{
+        cancelaDerivar.addClickListener(e -> {
             dialogDerivacion.close();
         });
 
         dialogDerivacion.add(cuerpoDialog);
-        dialogDerivacion.getFooter().add(aceptaDerivar,cancelaDerivar);
+        dialogDerivacion.getFooter().add(aceptaDerivar, cancelaDerivar);
         dialogDerivacion.open();
     }
 
@@ -960,11 +966,12 @@ public class SituacionView extends Composite<VerticalLayout> {
 
     private IntegranteEquipo obtenerIntegranteEquipo() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String username=auth.getName();
-        User loggedUser= userService.buscarPorUsername(username);
+        String username = auth.getName();
+        User loggedUser = userService.buscarPorUsername(username);
         return integranteEquipoService.obtenerPorUser(loggedUser);
     }
-    private Boolean verificaTieneSituacionEquipo(Situacion aSituacion){
+
+    private Boolean verificaTieneSituacionEquipo(Situacion aSituacion) {
         return equipoService.tieneSituacion(aSituacion, this.obtenerIntegranteEquipo().getEquipoEquipo());
     }
 }

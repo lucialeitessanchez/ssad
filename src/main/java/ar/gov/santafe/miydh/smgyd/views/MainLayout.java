@@ -1,6 +1,5 @@
 package ar.gov.santafe.miydh.smgyd.views;
 
-import ar.gov.santafe.miydh.smgyd.data.Salud;
 import ar.gov.santafe.miydh.smgyd.data.User;
 import ar.gov.santafe.miydh.smgyd.security.AuthenticatedUser;
 import ar.gov.santafe.miydh.smgyd.views.administracion.AdministracionView;
@@ -8,7 +7,6 @@ import ar.gov.santafe.miydh.smgyd.views.beneficios.BeneficiosView;
 import ar.gov.santafe.miydh.smgyd.views.datospersonales.DatosPersonalesView;
 import ar.gov.santafe.miydh.smgyd.views.educación.EducaciónView;
 import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
-import ar.gov.santafe.miydh.smgyd.views.intervenir.IntervenirView;
 import ar.gov.santafe.miydh.smgyd.views.redafectiva.RedAfectivaView;
 import ar.gov.santafe.miydh.smgyd.views.reportes.ReportesView;
 import ar.gov.santafe.miydh.smgyd.views.reportes.ReporteSituacionView;
@@ -37,9 +35,6 @@ import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.menubar.MenuBar;
 import com.vaadin.flow.component.menubar.MenuBarVariant;
-import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
-import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.auth.AccessAnnotationChecker;
 import com.vaadin.flow.theme.lumo.LumoUtility.AlignItems;
@@ -58,11 +53,6 @@ import com.vaadin.flow.theme.lumo.LumoUtility.Whitespace;
 import com.vaadin.flow.theme.lumo.LumoUtility.Width;
 import com.vaadin.flow.theme.lumo.LumoUtility.Overflow;
 import java.util.Optional;
-
-import javax.swing.border.LineBorder;
-
-import org.vaadin.lineawesome.LineAwesomeIcon;
-
 /**
  * The main view is a top-level placeholder for other views.
  */
@@ -97,9 +87,9 @@ public class MainLayout extends AppLayout {
     private final AuthenticatedUser authenticatedUser;
     private final AccessAnnotationChecker accessChecker;
 
-    public MainLayout(AuthenticatedUser authenticatedUser, AccessAnnotationChecker accessChecker) {
+    public MainLayout(AuthenticatedUser authenticatedUser, AccessAnnotationChecker anAccessChecker) {
         this.authenticatedUser = authenticatedUser;
-        this.accessChecker = accessChecker;
+        this.accessChecker = anAccessChecker;
 
         addToNavbar(createHeaderContent());
         setDrawerOpened(false);
@@ -200,44 +190,6 @@ public class MainLayout extends AppLayout {
 
         header.add(layout, menuBar);
         return header;
-    }
-
-    private void updateMenuSelection(String viewName) {
-        if (selectedMenuItem != null) {
-            selectedMenuItem.getElement().getStyle().remove("background-color");
-            selectedMenuItem.getElement().getStyle().set("color", "#3d0057");  // Cambia el color del texto a gris oscuro para no seleccionado
-        }
-
-        if (viewName.equals("reportes")) {
-            selectedMenuItem = getMenuItemById("reportes");
-        } else if (viewName.equals("administracion")) {
-            selectedMenuItem = getMenuItemById("administracion");
-        }
-
-        if (selectedMenuItem != null) {
-            selectedMenuItem.getElement().getStyle().set("background-color", "#3d0057");  // Cambia el color de fondo
-            selectedMenuItem.getElement().getStyle().set("color", "white");  // Cambia el color del texto a blanco para seleccionado
-        }
-    }
-
-    private MenuItem getMenuItemById(String id) {
-        // Implementa este método para obtener el MenuItem por su id
-        return null;
-    }
-
-    private void createAndAddSubMenuItem(SubMenu subMenu, String label, Class<? extends Component> view) {
-        MenuItem item = createIconItem(subMenu, null, label, null);
-        if (item != null) {
-            item.addClickListener(e -> {
-                if (selectedMenuItem != null) {
-                    selectedMenuItem.getElement().getStyle().remove("box-shadow");
-                }
-                item.getElement().getStyle().set("box-shadow", "0 4px 8px rgba(0, 0, 0, 0.3)");
-                selectedMenuItem = item;
-                UI.getCurrent().navigate(view);
-            });
-            applyStyles(item, "#3d0057"); // Color violeta
-        }
     }
 
     private void createAndAddMenuItem(MenuBar menuBar, VaadinIcon iconName, String label, Class<? extends Component> view) {
