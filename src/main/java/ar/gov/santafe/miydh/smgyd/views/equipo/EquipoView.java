@@ -4,7 +4,10 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+import org.antlr.v4.runtime.misc.EqualityComparator;
+
 import com.vaadin.flow.component.Composite;
+import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -17,6 +20,7 @@ import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.Notification.Position;
+import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -63,6 +67,9 @@ public class EquipoView extends Composite<VerticalLayout> {
     private ComboBox<Equipo> comboBoxEquipoOLD;
     private Equipo equipoView;
     private ComboBox<User> userComboBox;
+    private Button retryButton;
+    private Button closeButton;
+    private Notification notificationAlerta;
 
     public EquipoView(UserService userS, EquipoService equipoServiceS, IntegranteEquipoService integranteEquipoS,
             FichaService fichaServiceS, LocalidadService localidadServiceS) {
@@ -358,16 +365,34 @@ public class EquipoView extends Composite<VerticalLayout> {
             // guardo el equipo ante de borrar el integrante para poder actualizar la grilla
             listaEquipos = equipoService.traerTodos();
             comboBoxEquipoOLD = new ComboBox<>("Equipo");
-            
+
             comboBoxEquipoOLD.setItems(listaEquipos);
             comboBoxEquipoOLD.setItemLabelGenerator(Equipo::getNombreEquipo);
             comboBoxEquipoOLD.setValue(item.getEquipoEquipo());
 
-            deleteIntegrante.addClickListener(e ->{ 
-                integranteEquipoService.borrar(item) ;
-                refrescarIntegrantesGrid(equipo);
+            deleteIntegrante.addClickListener(e -> {
+                notificationAlerta = new Notification("Se dara de baja", 0, Position.TOP_CENTER);
+                notificationAlerta.addThemeVariants(NotificationVariant.LUMO_WARNING);
+
+                // this is the default, 0 or negative means the Notificaiton
+                // is not closed automatically
+                // notificationAlerta.setDuration(0);
+
+                // Now we can compose the content from components
+                // retryButton = new Button("Si");
+                //closeButton = new Button("No");
+                retryButton = new RetryButton(item, equipo);
+                 closeButton = new CloseButton();
+             
+                var layout = new HorizontalLayout(new Text("Se dará de baja el INTEGRANTE. Continuar?"), retryButton,
+                        closeButton);
+                notificationAlerta.add(layout);
+
+                notificationAlerta.open();
+
+                // integranteEquipoService.borrar(item);
+                // refrescarIntegrantesGrid(equipo);
             }); // que le abra y le pida la
-                                              
 
             buttonsLayout.add(editIntegrante, deleteIntegrante);
             return buttonsLayout;
@@ -517,12 +542,30 @@ public class EquipoView extends Composite<VerticalLayout> {
             integrantesGrid.setVisible(false);
             hint.setVisible(true);
         } else {
-            // integrantesGrid.setVisible(true);
-            // hint.setVisible(false);
             integrantesGrid.setItems(listaIntegrantes);
         }
 
-        // integrantesGrid.setItems(integranteEquipoService.traerPorEquipo(equipo));
+    }
 
+    public class RetryButton extends Button {
+        public RetryButton(IntegranteEquipo item, Equipo equipo) {
+            super("SI");
+            addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
+            getElement().getStyle().set("margin-left",
+                    "var(--lumo-space-xl)");
+            addClickListener(e -> {
+                integranteEquipoService.borrar(item);
+                refrescarIntegrantesGrid(equipo);
+                findAncestor(Notification.class).close();
+            });
+        }
+    }
+    public class CloseButton extends Button {
+        public CloseButton() {
+            super("NO");
+            addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
+            setAriaLabel("No");
+            addClickListener(e -> findAncestor(Notification.class).close());
+        }
     }
 }
