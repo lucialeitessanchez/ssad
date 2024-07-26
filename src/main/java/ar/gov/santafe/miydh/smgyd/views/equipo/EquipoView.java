@@ -3,9 +3,6 @@ package ar.gov.santafe.miydh.smgyd.views.equipo;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-
-import org.antlr.v4.runtime.misc.EqualityComparator;
-
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.button.Button;
@@ -360,6 +357,9 @@ public class EquipoView extends Composite<VerticalLayout> {
             deleteIntegrante.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_SMALL);
             deleteIntegrante.getElement().setAttribute("title", "Dar Baja integrante");
 
+            if (item.getFechaBaja() != null) { //se fija si tiene fecha de baja el integrante, desabilita el boton de baja
+                deleteIntegrante.setEnabled(false);
+            }
             // guardo el equipo ante de borrar el integrante para poder actualizar la grilla
             listaEquipos = equipoService.traerTodos();
             comboBoxEquipoOLD = new ComboBox<>("Equipo");
@@ -368,20 +368,14 @@ public class EquipoView extends Composite<VerticalLayout> {
             comboBoxEquipoOLD.setItemLabelGenerator(Equipo::getNombreEquipo);
             comboBoxEquipoOLD.setValue(item.getEquipoEquipo());
 
+            
             deleteIntegrante.addClickListener(e -> {
                 notificationAlerta = new Notification("Se dara de baja", 0, Position.TOP_CENTER);
                 notificationAlerta.addThemeVariants(NotificationVariant.LUMO_WARNING);
 
-                // this is the default, 0 or negative means the Notificaiton
-                // is not closed automatically
-                // notificationAlerta.setDuration(0);
-
-                // Now we can compose the content from components
-                // retryButton = new Button("Si");
-                //closeButton = new Button("No");
                 retryButton = new RetryButton(item, equipo);
-                 closeButton = new CloseButton();
-             
+                closeButton = new CloseButton();
+
                 var layout = new HorizontalLayout(new Text("Se dará de baja el INTEGRANTE. Continuar?"), retryButton,
                         closeButton);
                 notificationAlerta.add(layout);
@@ -404,12 +398,6 @@ public class EquipoView extends Composite<VerticalLayout> {
         HorizontalLayout renglon8 = new HorizontalLayout();
         Button closeButton = new Button("Cerrar", event -> dialogVisualizacion.close());
         closeButton.addThemeVariants(ButtonVariant.LUMO_SMALL);
-
-        // Button actualizarGridButton = new Button("act", event ->
-        // refrescarIntegrantesGrid(equipo));
-        // Button actualizarGridButton = new Button(new Icon(VaadinIcon.ARROWS_CROSS),
-        // event -> refrescarIntegrantesGrid(equipo));
-        // actualizarGridButton.addThemeVariants(ButtonVariant.LUMO_SMALL);
 
         renglon8.setWidth("100%");
         renglon8.setJustifyContentMode(JustifyContentMode.END);
@@ -533,7 +521,6 @@ public class EquipoView extends Composite<VerticalLayout> {
     }
 
     private void refrescarIntegrantesGrid(Equipo oldEquipo) {
-        // integrantesGrid = new Grid<>(IntegranteEquipo.class, false);
         listaIntegrantes = integranteEquipoService.traerPorEquipo(oldEquipo);
 
         if (listaIntegrantes.isEmpty()) {
