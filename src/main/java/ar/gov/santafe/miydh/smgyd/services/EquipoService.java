@@ -78,7 +78,7 @@ public class EquipoService {
     }
 
     public Boolean tieneSituacion(Situacion aSituacion,Equipo anEquipo){
-        return aSituacion.getEquipo().getEquipoId()==anEquipo.getEquipoId();
+        return aSituacion.getEquipo().getEquipoId().intValue()==anEquipo.getEquipoId().intValue();
     }
 
     public void borrar(Equipo item) {
