@@ -18,7 +18,7 @@ public class Beneficio{
 
     @Id
     @Column(nullable = false, updatable = false)
-    @SequenceGenerator(
+    /*@SequenceGenerator(
             name = "atributos_sequence",
             sequenceName = "atributos_sequence",
             allocationSize = 1,
@@ -27,7 +27,8 @@ public class Beneficio{
     @GeneratedValue(
             strategy = GenerationType.SEQUENCE,
             generator = "primary_sequence"
-    )
+    )*/
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Long Id;
 
     @Column(name = "beneficio_sino", columnDefinition = "ENUM('En trámite','No otorgado','Otorgado','Suspendido','Dado de baja')")

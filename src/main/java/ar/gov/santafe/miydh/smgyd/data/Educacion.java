@@ -18,7 +18,7 @@ import java.time.OffsetDateTime;
 public class Educacion{
     @Id
     @Column(nullable = false, updatable = false)
-    @SequenceGenerator(
+    /*@SequenceGenerator(
             name = "atributos_sequence",
             sequenceName = "atributos_sequence",
             allocationSize = 1,
@@ -27,7 +27,8 @@ public class Educacion{
     @GeneratedValue(
             strategy = GenerationType.SEQUENCE,
             generator = "primary_sequence"
-    )
+    )*/
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Long Id;
     @Column
     private Boolean cursaActualmente;

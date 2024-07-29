@@ -17,7 +17,7 @@ public class RespuestaDerivacion {
 
     @Id
     @Column(nullable = false, updatable = false)
-    @SequenceGenerator(
+    /*@SequenceGenerator(
             name = "primary_sequence",
             sequenceName = "primary_sequence",
             allocationSize = 1,
@@ -26,7 +26,8 @@ public class RespuestaDerivacion {
     @GeneratedValue(
             strategy = GenerationType.SEQUENCE,
             generator = "primary_sequence"
-    )
+    )*/
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Integer respuestaDerivacionId;
 
     @Column
