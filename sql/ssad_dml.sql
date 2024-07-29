@@ -44,12 +44,6 @@ INSERT INTO `application_user` (`id`, `version`, `hashed_password`, `name`, `pro
 (14, 1, '$2a$10$QqAPvDwg0M3uaOR3Cee9FOHkgzXrcoRRPJMgVkApl6nEmDUbjyBni', 'Grosso Fabiana', NULL, 'fgrosso'),
 (15, 1, '$2a$10$J56NlGAZKs0l1zARppeJwe1zgoGmuPk1.aHhx9gASnOGqSqPCbXlK', 'Ocampo Irene', NULL, 'iocampo');
 
---
--- Volcado de datos para la tabla `idgenerator`
---
-
-INSERT INTO `idgenerator` (`next_val`) VALUES
-(1000);
 
 --
 -- Volcado de datos para la tabla `localidad`
@@ -538,19 +532,6 @@ INSERT INTO `nomencladora` (`nomencladora_id`, `descripcion`, `tipo_nomenclador`
 (303, 'Becas \"Vos Podes\"', 'TIPO_BENEFICIO'),
 (400, 'X', 'TIPO_ORIENTACION');
 
---
--- Volcado de datos para la tabla `nomencladora_seq`
---
-
-INSERT INTO `nomencladora_seq` (`next_val`) VALUES
-(401);
-
---
--- Volcado de datos para la tabla `primary_sequence`
---
-
-INSERT INTO `primary_sequence` (`next_val`) VALUES
-(10029);
 
 --
 -- Volcado de datos para la tabla `sample_person`
