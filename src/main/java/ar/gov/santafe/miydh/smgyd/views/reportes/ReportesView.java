@@ -38,6 +38,7 @@ import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.dom.Element;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.StreamRegistration;
@@ -179,22 +180,31 @@ public class ReportesView extends Composite<VerticalLayout> {
                     float maxHeight = 80; // Alto máximo en puntos
                     logo.scaleToFit(maxWidth, maxHeight);
 
-                    PdfPCell imageCell = new PdfPCell(logo);
+                    PdfPCell imageCell = new PdfPCell();
                     imageCell.setBorder(Rectangle.NO_BORDER); // Sin borde
+                    imageCell.addElement(logo);
+        
                     table.addCell(imageCell);
                 } else {
-                    // Si la imagen no está disponible, añadir una celda vacía
-                    table.addCell(new PdfPCell(new Phrase("")));
+                    // Si la imagen no está disponible, se pone el texto
+                    table.addCell(new PdfPCell(new Phrase("Secretaria de Mujeres, Género y Diversidad ")));
                 }
             } catch (IOException e) {
                 e.printStackTrace();
-                // Añadir una celda vacía si ocurre un problema con la imagen
-                table.addCell(new PdfPCell(new Phrase("")));
+                // Añadir una celda si ocurre un problema con la imagen
+                table.addCell(new PdfPCell(new Phrase("Secretaria de Mujeres, Género y Diversidad ")));
             }
 
-            // Añadir el texto a la segunda celda
-            PdfPCell textCell = new PdfPCell(new Phrase(" - Reporte creado el " + creacionPdf, italicFont));
+            // Añadir el texto a la segunda celda usando una tabla interna para alineación
+            PdfPCell textCell = new PdfPCell();
             textCell.setBorder(Rectangle.NO_BORDER); // Sin borde
+            PdfPTable innerTable = new PdfPTable(1);
+            PdfPCell innerCell = new PdfPCell(new Phrase("Reporte creado el " + creacionPdf, italicFont));
+            innerCell.setBorder(Rectangle.NO_BORDER); // Sin borde
+            innerCell.setPaddingRight(10); // Ajustar padding derecho para alineación
+            innerCell.setPaddingTop(20); // Ajustar padding superior para mover el texto hacia abajo
+            innerTable.addCell(innerCell);
+            textCell.addElement(innerTable);
             table.addCell(textCell);
 
             // Añadir la tabla al documento
