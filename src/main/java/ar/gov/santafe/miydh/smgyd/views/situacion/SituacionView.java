@@ -181,9 +181,9 @@ public class SituacionView extends Composite<VerticalLayout> {
         layoutRow.add(h5);
         layoutRow.add(field);
         getContent().add(layoutRow);
-
-        inicializarComponentes();
-
+        if(fichaId!=0){
+            inicializarComponentes();
+        }
         layoutRowContenedor.setWidthFull();
 
         getContent().add(layoutRowContenedor);
