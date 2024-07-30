@@ -533,7 +533,7 @@ public class SituacionView extends Composite<VerticalLayout> {
         upload.setUploadButton(new Button("Subir Archivo"));
         upload.setWidthFull();
         upload.setMaxFileSize(10 * 1024 * 1024);
-        upload.setAcceptedFileTypes(".pdf");
+        upload.setAcceptedFileTypes(".pdf","image/*");
         // js para que cambie el label del drop
         upload.getElement().executeJs("setTimeout(() => {" +
                 "const upload = document.querySelector('vaadin-upload');" +
