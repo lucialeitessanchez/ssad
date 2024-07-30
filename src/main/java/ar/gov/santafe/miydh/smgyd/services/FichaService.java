@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.data.FichaRepository;
+import ar.gov.santafe.miydh.smgyd.data.IntegranteEquipo;
 import ar.gov.santafe.miydh.smgyd.data.Persona;
 
 @Service
@@ -25,6 +26,8 @@ public class FichaService {
     private ViviendaService viviendaS;
     @Autowired
     private SaludService saludS;
+    @Autowired
+    private IntegranteEquipoService integranteEquipoS;
 
     public List<Ficha> buscarPorDNI(String value) {
         List<Ficha> result = fr.findByNroDocContaining(value);
@@ -45,15 +48,16 @@ public class FichaService {
         return result;
     }
 
-    public Boolean crearFicha(String aDni) {
+    public Boolean crearFicha(String aDni,IntegranteEquipo integrante) {
         if (!buscarPorDNI(aDni).isEmpty()) {
             return false;
         }
-
         Persona personaFicha = personaS.obtenerCrearPersona(aDni);
 
         Ficha fichaAGuardar = new Ficha();
         fichaAGuardar.setPersona(personaFicha);
+        fichaAGuardar.setEquipoEquipo(integrante.getEquipoEquipo());
+        fichaAGuardar.setIntegranteEquipoIntegranteEquipo(integrante);
         Ficha fichaGuardada = fr.save(fichaAGuardar);
         if (fichaGuardada.getFichaId() > 0) {
             educacionS.crearEducacion(fichaGuardada, personaFicha);

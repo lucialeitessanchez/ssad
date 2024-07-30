@@ -1,13 +1,19 @@
 package ar.gov.santafe.miydh.smgyd.views.fichas;
 
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
+import ar.gov.santafe.miydh.smgyd.data.IntegranteEquipo;
+import ar.gov.santafe.miydh.smgyd.data.User;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
+import ar.gov.santafe.miydh.smgyd.services.IntegranteEquipoService;
+import ar.gov.santafe.miydh.smgyd.services.UserService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import jakarta.annotation.security.RolesAllowed;
 
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.button.Button;
@@ -38,6 +44,10 @@ import com.vaadin.flow.server.VaadinSession;
 public class FichasView extends Composite<VerticalLayout> {
     @Autowired
     private FichaService fs;
+    @Autowired 
+    private UserService us;
+    @Autowired
+    private IntegranteEquipoService ies;
     private final RadioButtonGroup<String> tipoBusquedaRBG;
     private final Button buscarButton, crearNuevaButton;
     private final TextField textoBusquedaField;
@@ -162,7 +172,7 @@ public class FichasView extends Composite<VerticalLayout> {
 
                 informaCreacion.setConfirmText("Aceptar");
 
-                if (fs.crearFicha(dniTextField.getValue())) {
+                if (fs.crearFicha(dniTextField.getValue(),this.obtenerIntegranteEquipo())) {
                     informaCreacion.setHeader("Ficha creada con éxito");
                     informaCreacion.open();
                 } else {
@@ -196,5 +206,12 @@ public class FichasView extends Composite<VerticalLayout> {
         } catch (Exception e) {
             idFichafield.setValue(String.valueOf(0));
         }
+    }
+
+    private IntegranteEquipo obtenerIntegranteEquipo() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String username = auth.getName();
+        User loggedUser = us.buscarPorUsername(username);
+        return ies.obtenerPorUser(loggedUser);
     }
 }

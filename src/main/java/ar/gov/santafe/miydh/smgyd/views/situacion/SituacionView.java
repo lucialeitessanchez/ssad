@@ -183,11 +183,11 @@ public class SituacionView extends Composite<VerticalLayout> {
         getContent().add(layoutRow);
         if(fichaId!=0){
             inicializarComponentes();
-        }
-        layoutRowContenedor.setWidthFull();
+            layoutRowContenedor.setWidthFull();
 
-        getContent().add(layoutRowContenedor);
-        layoutRowContenedor.add(layoutColSituacion, layoutColListado);
+            getContent().add(layoutRowContenedor);
+            layoutRowContenedor.add(layoutColSituacion, layoutColListado);
+        }
     }
 
     private void poblarCamposSituacion() {
