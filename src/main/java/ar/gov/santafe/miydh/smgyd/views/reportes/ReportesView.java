@@ -3,29 +3,30 @@ package ar.gov.santafe.miydh.smgyd.views.reportes;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.sound.sampled.Line;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 
-import com.lowagie.text.Chapter;
 import com.lowagie.text.Chunk;
 import com.lowagie.text.Document;
 import com.lowagie.text.DocumentException;
 import com.lowagie.text.Font;
 import com.lowagie.text.FontFactory;
 import com.lowagie.text.HeaderFooter;
+import com.lowagie.text.Image;
 import com.lowagie.text.Paragraph;
 import com.lowagie.text.Phrase;
+import com.lowagie.text.Rectangle;
+import com.lowagie.text.pdf.PdfImage;
+import com.lowagie.text.pdf.PdfPCell;
+import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
-import com.lowagie.text.pdf.draw.DottedLineSeparator;
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -34,11 +35,10 @@ import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H3;
-import com.vaadin.flow.component.html.H5;
-import com.vaadin.flow.component.html.Header;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.dom.Element;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.StreamRegistration;
@@ -46,9 +46,7 @@ import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.server.VaadinSession;
 
 import ar.gov.santafe.miydh.smgyd.data.Beneficio;
-import ar.gov.santafe.miydh.smgyd.data.Educacion;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
-import ar.gov.santafe.miydh.smgyd.data.Persona;
 import ar.gov.santafe.miydh.smgyd.services.BeneficioService;
 import ar.gov.santafe.miydh.smgyd.services.EducacionService;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
@@ -58,8 +56,9 @@ import ar.gov.santafe.miydh.smgyd.services.ViviendaService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import jakarta.annotation.security.RolesAllowed;
 
-import org.hibernate.service.spi.ServiceException;
 import org.springframework.beans.factory.annotation.Autowired;
+
+
 
 @PageTitle("Reportes")
 @Route(value = "reportes", layout = MainLayout.class)
@@ -125,7 +124,7 @@ public class ReportesView extends Composite<VerticalLayout> {
             comboBoxOptions = new ComboBox<>();
             comboBoxOptions.setPlaceholder("Seleccione una pestaña");
             comboBoxOptions.setWidth("230px"); // Opción 1: Ajustar el ancho del ComboBox
-            comboBoxOptions.setItems("Datos personales", "Salud", "Vivienda", "Beneficios", "Educación", "Trabajo");
+            comboBoxOptions.setItems("Datos personales", "Salud", "Vivienda", "Beneficios", "Educación", "Trabajo","Completo");
             comboBoxOptions.addValueChangeListener(e -> selectedOption = e.getValue());
 
             horiLa.add(comboBoxOptions, exportButton);
@@ -165,17 +164,51 @@ public class ReportesView extends Composite<VerticalLayout> {
 
             DateTimeFormatter formatter1 = DateTimeFormatter.ofPattern("dd/MM/yyyy");
             String creacionPdf = LocalDateTime.now().format(formatter1); // subt
+            
+            // Crear una tabla con una fila
+            PdfPTable table = new PdfPTable(2); // Dos columnas
 
-            HeaderFooter header = new HeaderFooter(
-                    new Phrase("Secretaria de Mujeres, Género y Diversidad - Reporte creado el " + creacionPdf,
-                            italicFont),
-                    false);
-            HeaderFooter footer = new HeaderFooter(new Phrase("This is page "), new Phrase("."));
-            // document.add(header);
-            header.setBorderWidthTop(5);
-            Paragraph headerParagraph = header.paragraph();
-            // headerParagraph.setSpacingBefore(10);
-            document.add(headerParagraph);
+            // Añadir la imagen a la primera celda
+            try {
+                InputStream imagenStream = getClass().getResourceAsStream("/static/imagenes/logo.png");
+                if (imagenStream != null) {
+                    byte[] imageBytes = imagenStream.readAllBytes();
+                    Image logo = Image.getInstance(imageBytes);
+
+                    // Escalar la imagen
+                    float maxWidth = 200; // Ancho máximo en puntos
+                    float maxHeight = 80; // Alto máximo en puntos
+                    logo.scaleToFit(maxWidth, maxHeight);
+
+                    PdfPCell imageCell = new PdfPCell();
+                    imageCell.setBorder(Rectangle.NO_BORDER); // Sin borde
+                    imageCell.addElement(logo);
+        
+                    table.addCell(imageCell);
+                } else {
+                    // Si la imagen no está disponible, se pone el texto
+                    table.addCell(new PdfPCell(new Phrase("Secretaria de Mujeres, Género y Diversidad ")));
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+                // Añadir una celda si ocurre un problema con la imagen
+                table.addCell(new PdfPCell(new Phrase("Secretaria de Mujeres, Género y Diversidad ")));
+            }
+
+            // Añadir el texto a la segunda celda usando una tabla interna para alineación
+            PdfPCell textCell = new PdfPCell();
+            textCell.setBorder(Rectangle.NO_BORDER); // Sin borde
+            PdfPTable innerTable = new PdfPTable(1);
+            PdfPCell innerCell = new PdfPCell(new Phrase("Reporte creado el " + creacionPdf, italicFont));
+            innerCell.setBorder(Rectangle.NO_BORDER); // Sin borde
+            innerCell.setPaddingRight(10); // Ajustar padding derecho para alineación
+            innerCell.setPaddingTop(20); // Ajustar padding superior para mover el texto hacia abajo
+            innerTable.addCell(innerCell);
+            textCell.addElement(innerTable);
+            table.addCell(textCell);
+
+            // Añadir la tabla al documento
+            document.add(table);
             document.add(new Paragraph("____________________________________________________________________________"));
 
             switch (selectedOption) {
@@ -357,22 +390,7 @@ public class ReportesView extends Composite<VerticalLayout> {
                                 + ficha.getPersonaPersona().getApellido() + ", "
                                 + ficha.getPersonaPersona().getNombre(), boldFont));
                         document.add(new Paragraph("\n")); // Salto de línea
-                        /*
-                         * if (ficha.getPersonaPersona().getApellido() != null) {
-                         * String apellido = ficha.getPersonaPersona().getApellido();
-                         * String nombre = ficha.getPersonaPersona().getNombre();
-                         * String cuil = ficha.getPersonaPersona().getCuil();
-                         * if (nombre != null && !nombre.trim().isEmpty()) {
-                         * // details += ", Nombre: " + nombre;
-                         * document.add(new Paragraph(
-                         * "Apellido y Nombre: " + apellido + " " + nombre + " - Cuil: " + cuil,
-                         * boldiFont));
-                         * Phrase phrase = new Phrase();
-                         * document.add(new Paragraph("\n"));
-                         * }
-                         * 
-                         * }
-                         */
+
                         if ((saludService.obtenerPorFicha(ficha.getFichaId())).getEfectorObrasocial() != null) {
                             Boolean tieneObs = saludService.obtenerPorFicha(ficha.getFichaId()).getEfectorObrasocial();
                             if (tieneObs) {
@@ -460,8 +478,7 @@ public class ReportesView extends Composite<VerticalLayout> {
                             document.add(new Paragraph("\n")); // Salto de línea
                             if (viviendaService.obtenerPorFicha(ficha.getFichaId())
                                     .getCondicionViviendaNomencladora() != null) {
-                                // document.add(new Paragraph("Condicion:
-                                // "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getCondicionViviendaNomencladora().getDescripcion()));
+                                
                                 Phrase phrase1 = new Phrase();
                                 phrase1.add(new Chunk("Condicion: ", boldiFont));
                                 phrase1.add(new Chunk(viviendaService.obtenerPorFicha(ficha.getFichaId())
@@ -472,8 +489,7 @@ public class ReportesView extends Composite<VerticalLayout> {
                             if (viviendaService.obtenerPorFicha(ficha.getFichaId()).getZonaVivienda() != null
                                     || !" ".equals((viviendaService.obtenerPorFicha(ficha.getFichaId())
                                             .getCondicionViviendaNomencladora()).toString())) {
-                                // document.add(new Paragraph("Zona:
-                                // "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getZonaVivienda()));
+                                
                                 Phrase phrase2 = new Phrase();
                                 phrase2.add(new Chunk(" Zona: ", boldiFont));
                                 phrase2.add(new Chunk(
@@ -482,8 +498,7 @@ public class ReportesView extends Composite<VerticalLayout> {
                                 document.add(new Paragraph("\n")); // Salto de línea
                             }
                             if (viviendaService.obtenerPorFicha(ficha.getFichaId()).getCondicionBaO() != null) {
-                                // document.add(new Paragraph("Condicion baño:
-                                // "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getCondicionBaO()));
+                            
                                 Phrase phrase3 = new Phrase();
                                 phrase3.add(new Chunk(" Condicion baño: ", boldiFont));
                                 phrase3.add(new Chunk(
@@ -492,8 +507,7 @@ public class ReportesView extends Composite<VerticalLayout> {
                                 document.add(new Paragraph("\n")); // Salto de línea
                             }
                             if (viviendaService.obtenerPorFicha(ficha.getFichaId()).getAgua() != null) {
-                                // document.add(new Paragraph("Agua
-                                // "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getAgua()));
+                                
                                 Phrase phrase3 = new Phrase();
                                 phrase3.add(new Chunk(" Agua: ", boldiFont));
                                 phrase3.add(new Chunk(viviendaService.obtenerPorFicha(ficha.getFichaId()).getAgua()));
@@ -501,8 +515,7 @@ public class ReportesView extends Composite<VerticalLayout> {
                                 document.add(new Paragraph("\n")); // Salto de línea
                             }
                             if (viviendaService.obtenerPorFicha(ficha.getFichaId()).getGas() != null) {
-                                // document.add(new Paragraph("Gas:
-                                // "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getGas()));
+                                
                                 Phrase phrase3 = new Phrase();
                                 phrase3.add(new Chunk(" Gas: ", boldiFont));
                                 phrase3.add(new Chunk(viviendaService.obtenerPorFicha(ficha.getFichaId()).getGas()));
@@ -510,8 +523,7 @@ public class ReportesView extends Composite<VerticalLayout> {
                                 document.add(new Paragraph("\n")); // Salto de línea
                             }
                             if (viviendaService.obtenerPorFicha(ficha.getFichaId()).getLuz() != null) {
-                                // document.add(new Paragraph("Luz:
-                                // "+viviendaService.obtenerPorFicha(ficha.getFichaId()).getLuz()));
+                            
                                 Phrase phrase3 = new Phrase();
                                 phrase3.add(new Chunk(" Luz: ", boldiFont));
                                 phrase3.add(new Chunk(viviendaService.obtenerPorFicha(ficha.getFichaId()).getLuz()));
@@ -642,7 +654,7 @@ public class ReportesView extends Composite<VerticalLayout> {
 
                                         phrase3.add(new Chunk(fechaFormateada));
                                         document.add(phrase3);
-                                        // document.add(new Paragraph("\n"));
+                                        
                                     }
                                     if (!beneficio.getNroExpte5110().isEmpty()) { // si no es vacio el nro expediente,
                                         // lo tiene
@@ -650,17 +662,17 @@ public class ReportesView extends Composite<VerticalLayout> {
                                         phrase3.add(new Chunk(" N° expediente: ", boldiFont));
                                         phrase3.add(new Chunk(beneficio.getNroExpte5110()));
                                         document.add(phrase3);
-                                        // document.add(new Paragraph("\n"));
+                                        
                                     }
                                     if (beneficio.getObservaciones() != null
                                             || !beneficio.getObservaciones().isBlank()) {
-                                        // if (beneficio.getTipoBeneficioNomencladora().getNomencladoraId()==54){
+                                    
                                         Phrase phrase3 = new Phrase();
                                         document.add(new Paragraph("\n"));
                                         phrase3.add(new Chunk(" Observaciones: ", boldiFont));
                                         phrase3.add(new Chunk(beneficio.getObservaciones()));
                                         document.add(phrase3);
-                                        // document.add(new Paragraph("\n"));
+                                        
 
                                     }
                                     if (beneficio.getFechaBaja() != null) {
@@ -746,7 +758,7 @@ public class ReportesView extends Composite<VerticalLayout> {
             Notification.show("Error al generar el PDF.");
             return;
         }
-
+        
         StreamResource resource = new StreamResource("fichas_seleccionadas.pdf",
                 () -> new ByteArrayInputStream(baos.toByteArray()));
 
