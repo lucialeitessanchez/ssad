@@ -532,28 +532,6 @@ INSERT INTO `nomencladora` (`nomencladora_id`, `descripcion`, `tipo_nomenclador`
 (303, 'Becas \"Vos Podes\"', 'TIPO_BENEFICIO'),
 (400, 'X', 'TIPO_ORIENTACION');
 
-
---
--- Volcado de datos para la tabla `sample_person`
---
-
-INSERT INTO `sample_person` (`id`, `version`, `date_of_birth`, `email`, `first_name`, `important`, `last_name`, `occupation`, `phone`, `role`) VALUES
-(1, 1, '1954-07-24', 'eula.lane@jigrormo.ye', 'Eula', b'0', 'Lane', 'Insurance Clerk', '(762) 526-5961', 'Worker'),
-(2, 1, '2013-07-24', 'barry.rodriquez@zun.mm', 'Barry', b'0', 'Rodriquez', 'Mortarman', '(267) 955-5124', 'Manager'),
-(3, 1, '1973-07-09', 'eugenia.selvi@capfad.vn', 'Eugenia', b'0', 'Selvi', 'Beer Coil Cleaner', '(680) 368-2192', 'External'),
-(4, 1, '2013-08-26', 'alejandro.miles@dec.bn', 'Alejandro', b'0', 'Miles', 'Scale Attendant', '(281) 301-2039', 'Worker'),
-(5, 1, '1971-10-24', 'cora.tesi@bivo.yt', 'Cora', b'0', 'Tesi', 'Clinical Audiologist', '(600) 616-7955', 'Supervisor'),
-(6, 1, '1937-07-21', 'marguerite.ishii@judbilo.gn', 'Marguerite', b'0', 'Ishii', 'Parking Meter Collector', '(882) 813-1374', 'Supervisor'),
-(7, 1, '1967-02-23', 'mildred.jacobs@joraf.wf', 'Mildred', b'0', 'Jacobs', 'Business Unit Manager', '(642) 665-1763', 'Manager'),
-(8, 1, '2010-01-03', 'gene.goodman@kem.tl', 'Gene', b'0', 'Goodman', 'Technical Communicator', '(383) 458-2132', 'External'),
-(9, 1, '1959-03-10', 'lettie.bennett@odeter.bb', 'Lettie', b'0', 'Bennett', 'Correctional Officer Sergeant', '(769) 335-6771', 'Worker'),
-(10, 1, '1946-02-14', 'mabel.leach@lisohuje.vi', 'Mabel', b'0', 'Leach', 'Food Chemist', '(803) 586-8035', 'Supervisor'),
-(11, 1, '1982-03-28', 'jordan.miccinesi@duod.gy', 'Jordan', b'0', 'Miccinesi', 'Signals Intelligence/Electronic Warfare Chief', '(531) 919-2280', 'Manager'),
-(12, 1, '1943-01-27', 'marie.parkes@nowufpus.ph', 'Marie', b'0', 'Parkes', 'Language Pathologist', '(814) 667-8937', 'External'),
-(13, 1, '1958-01-26', 'rose.gray@kagu.hr', 'Rose', b'0', 'Gray', 'Wildlife Officer', '(713) 311-8766', 'Worker'),
-(14, 1, '2008-11-06', 'garrett.stokes@fef.bg', 'Garrett', b'0', 'Stokes', 'Bindery Machine Operator', '(381) 421-2371', 'Manager'),
-(15, 1, '1929-11-02', 'barbara.matthieu@derwogi.jm', 'Barbara', b'0', 'Matthieu', 'Instructional Aide', '(940) 463-7299', 'External');
-
 --
 -- Volcado de datos para la tabla `user_roles`
 --
