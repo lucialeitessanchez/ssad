@@ -181,13 +181,13 @@ public class SituacionView extends Composite<VerticalLayout> {
         layoutRow.add(h5);
         layoutRow.add(field);
         getContent().add(layoutRow);
+        if(fichaId!=0){
+            inicializarComponentes();
+            layoutRowContenedor.setWidthFull();
 
-        inicializarComponentes();
-
-        layoutRowContenedor.setWidthFull();
-
-        getContent().add(layoutRowContenedor);
-        layoutRowContenedor.add(layoutColSituacion, layoutColListado);
+            getContent().add(layoutRowContenedor);
+            layoutRowContenedor.add(layoutColSituacion, layoutColListado);
+        }
     }
 
     private void poblarCamposSituacion() {
@@ -533,7 +533,7 @@ public class SituacionView extends Composite<VerticalLayout> {
         upload.setUploadButton(new Button("Subir Archivo"));
         upload.setWidthFull();
         upload.setMaxFileSize(10 * 1024 * 1024);
-        upload.setAcceptedFileTypes(".pdf");
+        upload.setAcceptedFileTypes(".pdf","image/*");
         // js para que cambie el label del drop
         upload.getElement().executeJs("setTimeout(() => {" +
                 "const upload = document.querySelector('vaadin-upload');" +

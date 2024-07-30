@@ -404,7 +404,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         // upload.setWidthFull();
         upload.setWidth("100%");
         upload.setMaxFileSize(10 * 1024 * 1024);
-        upload.setAcceptedFileTypes(".pdf");
+        upload.setAcceptedFileTypes(".pdf","image/*");
 
         // js para que cambie el label del drop
         upload.getElement().executeJs("setTimeout(() => {" +
