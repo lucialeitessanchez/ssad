@@ -43,6 +43,7 @@ import com.vaadin.flow.component.html.Header;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -62,6 +63,7 @@ import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.data.Localidad;
 import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
 import ar.gov.santafe.miydh.smgyd.data.Persona;
+import ar.gov.santafe.miydh.smgyd.data.Situacion;
 import ar.gov.santafe.miydh.smgyd.services.BeneficioService;
 import ar.gov.santafe.miydh.smgyd.services.EducacionService;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
@@ -98,12 +100,15 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
     private List<Beneficio> listaBeneficios;
     private List<Nomencladora> listMotivos;
     private List<Localidad> listLocalidades;
+    private List<Situacion> situacionesList;
 
     private TextField nroFicha;
     private ComboBox<Nomencladora> comboMotivo = new ComboBox<Nomencladora>("Motivo de Contacto");
     private DatePicker fechaDesde;
     private DatePicker fechaHasta;
     private ComboBox<Localidad> comboLocalidad = new ComboBox<Localidad>("Localidad");
+    private Grid<Situacion> gridSituacion;
+    HorizontalLayout layoutRowContenedor = new HorizontalLayout();
 
     public ReporteSituacionView(FichaService fichaService, SaludService saludService, ViviendaService viviendaService,
             BeneficioService beneficioService, EducacionService educacionService, TrabajoService trabajoService,
@@ -120,21 +125,29 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
         H1 title = new H1("Reporte de situaciones");
         Icon icon = new Icon(VaadinIcon.TOOLS);
         icon.setSize("20px"); // Ajustar el tamaño del icono
-        H3 Texto= new H3("En desarrollo...");
+        H3 Texto = new H3("En desarrollo...");
 
         H5 subT = new H5("Criterios de búsqueda");
+        H5 subTLista = new H5("Situaciones ingresadas");
 
         // Content
-        VerticalLayout contenedor = new VerticalLayout();
         HorizontalLayout titulo = new HorizontalLayout();
-        HorizontalLayout r1 = new HorizontalLayout();
-        HorizontalLayout r2 = new HorizontalLayout();
-        HorizontalLayout r3 = new HorizontalLayout();
-        contenedor.setWidth("100%");
-        contenedor.setJustifyContentMode(JustifyContentMode.CENTER);
+        HorizontalLayout titulo2 = new HorizontalLayout();
+        titulo.add(title, icon, Texto);
         titulo.setWidth("100%");
         titulo.getStyle().setColor("grey");
         Texto.getStyle().setColor("grey");
+
+        VerticalLayout busqueda = new VerticalLayout();
+        VerticalLayout resultado = new VerticalLayout();
+        busqueda.setWidth("60%");
+        busqueda.setJustifyContentMode(JustifyContentMode.CENTER);
+        resultado.setWidth("100%");        
+
+        HorizontalLayout r1 = new HorizontalLayout();
+        HorizontalLayout r2 = new HorizontalLayout();
+        HorizontalLayout r3 = new HorizontalLayout();
+       
         r1.setMargin(true);
         r2.setMargin(true);
         r3.setMargin(true);
@@ -155,32 +168,44 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
         HorizontalLayout layoutButton = new HorizontalLayout();
         Button buttonPrimary = new Button();
         layoutButton.addClassName(Gap.MEDIUM);
-        layoutButton.setWidth("30%");
+        layoutButton.setWidth("80%");
         layoutButton.setJustifyContentMode(JustifyContentMode.END);
-        // buttonPrimary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+
         buttonPrimary.setText("Consultar");
         layoutButton.add(buttonPrimary);
 
         r1.add(nroFicha, comboMotivo);
         r2.add(fechaDesde, fechaHasta);
         r3.add(comboLocalidad);
-        titulo.add(title,icon,Texto);
-        contenedor.add(r1, r2, r3);
-        getContent().add(titulo,subT, contenedor, layoutButton);
-        // Add components to the view
+
+        busqueda.add(subT, r1, r2, r3, layoutButton);
+        titulo2.add(subTLista);
+        resultado.add(titulo2);
+        layoutRowContenedor.setWidthFull();
 
         buttonPrimary.addClickListener(e -> {
             if (nroFicha.getValue() != "" || fechaDesde.getValue() != null && fechaHasta.getValue() != null) {
                 Notification.show("buscar datos y mostrar resultado en la pantalla");
-
             } else {
                 Notification.show("debe ingresar al menos un paramétro de búsqueda");
-
             }
-
-            // this.actualizarPersona();
         });
-
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        gridSituacion = new Grid<Situacion>(Situacion.class);
+        gridSituacion.removeAllColumns();
+        gridSituacion.addColumn(situacion -> situacion.getFechaContacto().format(formatter)).setHeader("Fecha").setWidth("10%");
+        gridSituacion.addColumn(Situacion::getEquipo).setHeader("Equipo").setWidth("20%");
+        gridSituacion.addColumn(Situacion::getReferencia).setHeader("Referencia")        
+                .setWidth("30%");
+        gridSituacion.addColumn(Situacion::getFicha).setHeader("Ficha").setWidth("20%");
+        gridSituacion.addColumn(situacion-> situacion.getFicha().getPersonaPersona()).setHeader("Titular").setWidth("25%");
+        
+        
+     //   inicializarGridSituaciones();
+        getContent().add(titulo);
+        resultado.add(gridSituacion);
+        getContent().add(layoutRowContenedor);
+        layoutRowContenedor.add(busqueda, resultado);
     }
 
 }
