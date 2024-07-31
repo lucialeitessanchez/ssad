@@ -6,11 +6,13 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import com.lowagie.text.Chunk;
+import com.lowagie.text.Element;
 import com.lowagie.text.Document;
 import com.lowagie.text.DocumentException;
 import com.lowagie.text.Font;
@@ -35,7 +37,12 @@ import com.vaadin.flow.server.StreamRegistration;
 import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.server.VaadinSession;
 
+import ar.gov.santafe.miydh.smgyd.data.Beneficio;
+import ar.gov.santafe.miydh.smgyd.data.Educacion;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
+import ar.gov.santafe.miydh.smgyd.data.Salud;
+import ar.gov.santafe.miydh.smgyd.data.Trabajo;
+import ar.gov.santafe.miydh.smgyd.data.Vivienda;
 import ar.gov.santafe.miydh.smgyd.services.BeneficioService;
 import ar.gov.santafe.miydh.smgyd.services.EducacionService;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
@@ -57,6 +64,7 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
     private BeneficioService beneficioService;
     private EducacionService educacionService;
     private TrabajoService trabajoService;
+    private List<Beneficio> listaBeneficios;
 
     private Ficha selecciondOption;
 
@@ -102,6 +110,10 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
             getContent().add(fichaComboBox, exportToPDF);
         }
     }
+    // Define el método isEmptyOrWhitespace
+    private boolean isEmptyOrWhitespace(String str) {
+        return str == null || str.trim().isEmpty();
+                                                    }
 
     private void exportToPDF() {
         if (selecciondOption == null) {
@@ -168,152 +180,472 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
             document.add(table);
             document.add(new Paragraph("____________________________________________________________________________"));
             //los datos apartir de aca
-            document.add(new Paragraph("Datos personales - Ficha n° "+ selecciondOption.getFichaId(),boldFont));
-            if(selecciondOption.getPersonaPersona().getApellido() != null){
+            Paragraph datosPersonalesHeader = new Paragraph("- Datos personales - Ficha n° " + selecciondOption.getFichaId(), boldFont);
+            datosPersonalesHeader.setAlignment(Element.ALIGN_CENTER);  // Centrar el texto
+            document.add(datosPersonalesHeader);
+            document.add(new Paragraph("\n")); // Salto de línea
+
+            if (selecciondOption.getPersonaPersona().getApellido() != null && !selecciondOption.getPersonaPersona().getApellido().isEmpty()) {
                 Phrase phrase = new Phrase();
                 phrase.add(new Chunk(" Apellido: ", boldiFont));
                 phrase.add(new Chunk(selecciondOption.getPersonaPersona().getApellido()));
                 document.add(phrase);
-                
             }
-            if(selecciondOption.getPersonaPersona().getNombre() != null){
+
+            if (selecciondOption.getPersonaPersona().getNombre() != null && !selecciondOption.getPersonaPersona().getNombre().isEmpty()) {
                 Phrase phrase = new Phrase();
-                                phrase.add(new Chunk(" Nombre: ", boldiFont));
-                                phrase.add(new Chunk(selecciondOption.getPersonaPersona().getNombre()));
-                                document.add(phrase);
-                                document.add(new Paragraph("\n")); // Salto de línea
+                phrase.add(new Chunk(" Nombre: ", boldiFont));
+                phrase.add(new Chunk(selecciondOption.getPersonaPersona().getNombre()));
+                document.add(phrase);
+                document.add(new Paragraph("\n")); // Salto de línea
             }
+
             if (selecciondOption.getPersonaPersona().getFNac() != null) {
-                                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-                                String fechaNac = selecciondOption.getPersonaPersona().getFNac().format(formatter);
-                                Phrase phrase = new Phrase();
-                                phrase.add(new Chunk(" Fecha de nacimiento: ", boldiFont));
-                                phrase.add(new Chunk(fechaNac));
-                                document.add(phrase);
-                            }
-            if (selecciondOption.getPersonaPersona().getCuil() != null) {
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+                String fechaNac = selecciondOption.getPersonaPersona().getFNac().format(formatter);
+                Phrase phrase = new Phrase();
+                phrase.add(new Chunk(" Fecha de nacimiento: ", boldiFont));
+                phrase.add(new Chunk(fechaNac));
+                document.add(phrase);
+            }
+
+            if (selecciondOption.getPersonaPersona().getCuil() != null && !selecciondOption.getPersonaPersona().getCuil().isEmpty()) {
                 Phrase phrase = new Phrase();
                 phrase.add(new Chunk(" CUIL: ", boldiFont));
                 phrase.add(new Chunk(selecciondOption.getPersonaPersona().getCuil()));
                 document.add(phrase);
                 document.add(new Paragraph("\n")); // Salto de línea
             }
-            if (selecciondOption.getPersonaPersona().getGeneroNomencladora().getDescripcion() != null) {
+
+            if (selecciondOption.getPersonaPersona().getGeneroNomencladora() != null &&
+                selecciondOption.getPersonaPersona().getGeneroNomencladora().getDescripcion() != null &&
+                !selecciondOption.getPersonaPersona().getGeneroNomencladora().getDescripcion().isEmpty()) {
 
                 Phrase phrase = new Phrase();
                 phrase.add(new Chunk(" Genero : ", boldiFont));
-                phrase.add(
-                        new Chunk(selecciondOption.getPersonaPersona().getGeneroNomencladora().getDescripcion()));
+                phrase.add(new Chunk(selecciondOption.getPersonaPersona().getGeneroNomencladora().getDescripcion()));
                 document.add(phrase);
             }
-            if (selecciondOption.getPersonaPersona().getMail() != null) {
+
+            if (selecciondOption.getPersonaPersona().getMail() != null && !selecciondOption.getPersonaPersona().getMail().isEmpty()) {
                 Phrase phrase = new Phrase();
                 phrase.add(new Chunk(" Correo electronico: ", boldiFont));
                 phrase.add(new Chunk(selecciondOption.getPersonaPersona().getMail()));
                 document.add(phrase);
                 document.add(new Paragraph("\n")); // Salto de línea
             }
-            if (selecciondOption.getPersonaPersona().getOrientacionSexualNomencladora().getDescripcion() != null) {
+
+            if (selecciondOption.getPersonaPersona().getOrientacionSexualNomencladora() != null &&
+                selecciondOption.getPersonaPersona().getOrientacionSexualNomencladora().getDescripcion() != null &&
+                !selecciondOption.getPersonaPersona().getOrientacionSexualNomencladora().getDescripcion().isEmpty()) {
+
                 Phrase phrase = new Phrase();
                 phrase.add(new Chunk(" Orientación sexual : ", boldiFont));
-                phrase.add(new Chunk(
-                    selecciondOption.getPersonaPersona().getOrientacionSexualNomencladora().getDescripcion()));
+                phrase.add(new Chunk(selecciondOption.getPersonaPersona().getOrientacionSexualNomencladora().getDescripcion()));
                 document.add(phrase);
             }
+
             if (selecciondOption.getPersonaPersona().getCambioRegistral() != null) {
-                // se fija si existe y como es un booleano verifica si es verdadero o falso
                 Phrase phrase = new Phrase();
-                if (selecciondOption.getPersonaPersona().getCambioRegistral()) {
-                    phrase.add(new Chunk(" - Tiene cambio registral "));
-                } else {
-                    phrase.add(new Chunk(" - No tiene cambio registral "));
-                }
+                phrase.add(new Chunk(" - Tiene cambio registral ", boldiFont));
+                phrase.add(new Chunk(selecciondOption.getPersonaPersona().getCambioRegistral() ? "Si" : "No"));
                 document.add(phrase);
                 document.add(new Paragraph("\n")); // Salto de línea
             }
-            if (selecciondOption.getPersonaPersona().getEstadoCivil() != null) {
+
+            if (selecciondOption.getPersonaPersona().getEstadoCivil() != null && !selecciondOption.getPersonaPersona().getEstadoCivil().isEmpty()) {
                 Phrase phrase = new Phrase();
                 phrase.add(new Chunk(" Estado civil : ", boldiFont));
                 phrase.add(new Chunk(selecciondOption.getPersonaPersona().getEstadoCivil()));
                 document.add(phrase);
                 document.add(new Paragraph("\n")); // Salto de línea
             }
-            if (selecciondOption.getPersonaPersona().getLocalidadDni() != null) {
+
+            if (selecciondOption.getPersonaPersona().getLocalidadDni() != null && !selecciondOption.getPersonaPersona().getLocalidadDni().isEmpty()) {
                 Phrase phrase = new Phrase();
                 phrase.add(new Chunk(" Localidad documento : ", boldiFont));
                 phrase.add(new Chunk(selecciondOption.getPersonaPersona().getLocalidadDni()));
                 document.add(phrase);
                 document.add(new Paragraph("\n")); // Salto de línea
             }
-            if (selecciondOption.getPersonaPersona().getCalleLegal() != null) {
+
+            if (selecciondOption.getPersonaPersona().getCalleLegal() != null && !selecciondOption.getPersonaPersona().getCalleLegal().isEmpty()) {
                 Phrase phrase = new Phrase();
                 phrase.add(new Chunk(" Domicilio documento: ", boldiFont));
-                phrase.add(new Chunk(selecciondOption.getPersonaPersona().getCalleLegal())); // esta es la del
-                                                                                  // documento ?
-                if (selecciondOption.getPersonaPersona().getNroLegal() != null) { // si tiene altura lo pone al
-                                                                       // lado de la calle
-                    phrase.add(new Chunk(" " + selecciondOption.getPersonaPersona().getNroLegal())); // esta es la
-                                                                                          // del
-                                                                                          // documento ?
+                phrase.add(new Chunk(selecciondOption.getPersonaPersona().getCalleLegal())); // esta es la del documento ?
+                if (selecciondOption.getPersonaPersona().getNroLegal() != null && selecciondOption.getPersonaPersona().getNroLegal() != 0) { // si tiene altura lo pone al lado de la calle
+                    phrase.add(new Chunk(" " + selecciondOption.getPersonaPersona().getNroLegal())); // esta es la del documento ?
                 }
-                if (selecciondOption.getPersonaPersona().getDeptoInternoLegal() != null) {
-                    phrase.add(
-                            new Chunk(" depto:  " + selecciondOption.getPersonaPersona().getDeptoInternoLegal()));
+                if (selecciondOption.getPersonaPersona().getDeptoInternoLegal() != null && !selecciondOption.getPersonaPersona().getDeptoInternoLegal().isEmpty()) {
+                    phrase.add(new Chunk(" depto:  " + selecciondOption.getPersonaPersona().getDeptoInternoLegal()));
                 }
                 document.add(phrase);
                 document.add(new Paragraph("\n")); // Salto de línea
             }
 
-            // domicilio REAL
-            if (selecciondOption.getPersonaPersona().getLocalidadReal() != null) {
+            // Domicilio REAL
+            if (selecciondOption.getPersonaPersona().getLocalidadReal() != null &&
+                selecciondOption.getPersonaPersona().getLocalidadReal().getLocalidad() != null &&
+                !selecciondOption.getPersonaPersona().getLocalidadReal().getLocalidad().isEmpty()) {
                 Phrase phrase = new Phrase();
                 phrase.add(new Chunk(" Localidad real : ", boldiFont));
-                phrase.add(new Chunk((selecciondOption.getPersonaPersona()).getLocalidadReal().getLocalidad()));
+                phrase.add(new Chunk(selecciondOption.getPersonaPersona().getLocalidadReal().getLocalidad()));
                 document.add(phrase);
                 document.add(new Paragraph("\n")); // Salto de línea
             }
-            if (selecciondOption.getPersonaPersona().getCalleResidencia() != null) {
+
+            if (selecciondOption.getPersonaPersona().getCalleResidencia() != null && !selecciondOption.getPersonaPersona().getCalleResidencia().isEmpty()) {
                 Phrase phrase = new Phrase();
                 phrase.add(new Chunk(" Domicilio real: ", boldiFont));
-                phrase.add(new Chunk(selecciondOption.getPersonaPersona().getCalleResidencia())); // esta es la del
-                                                                                       // documento ?
-                if (selecciondOption.getPersonaPersona().getNroResidencia() != null) { // si tiene altura lo pone
-                                                                            // al lado de la calle
-                    phrase.add(new Chunk(" " + selecciondOption.getPersonaPersona().getNroResidencia())); // esta
-                                                                                               // es la
-                                                                                               // del
-                                                                                               // documento
-                                                                                               // ?
+                phrase.add(new Chunk(selecciondOption.getPersonaPersona().getCalleResidencia())); // esta es la del documento ?
+                if (selecciondOption.getPersonaPersona().getNroResidencia() != null && selecciondOption.getPersonaPersona().getNroResidencia() != 0) { // si tiene altura lo pone al lado de la calle
+                    phrase.add(new Chunk(" " + selecciondOption.getPersonaPersona().getNroResidencia())); // esta es la del documento ?
                 }
-                if (selecciondOption.getPersonaPersona().getDeptoInternoReal() != null) {
-                    phrase.add(new Chunk(
-                            " departamento:  " + selecciondOption.getPersonaPersona().getDeptoInternoReal()));
+                if (selecciondOption.getPersonaPersona().getDeptoInternoReal() != null && !selecciondOption.getPersonaPersona().getDeptoInternoReal().isEmpty()) {
+                    phrase.add(new Chunk(" departamento:  " + selecciondOption.getPersonaPersona().getDeptoInternoReal()));
                 }
                 document.add(phrase);
                 document.add(new Paragraph("\n")); // Salto de línea
             }
+
             // Telefonos
-            if (selecciondOption.getPersonaPersona().getCodArea() != null) {
+            if (selecciondOption.getPersonaPersona().getCodArea() != null && !selecciondOption.getPersonaPersona().getCodArea().isEmpty() &&
+                selecciondOption.getPersonaPersona().getTelefono() != null && !selecciondOption.getPersonaPersona().getTelefono().isEmpty()) {
                 Phrase phrase = new Phrase();
                 phrase.add(new Chunk("Teléfono: ", boldiFont));
                 phrase.add(new Chunk(selecciondOption.getPersonaPersona().getCodArea()));
                 phrase.add(new Chunk(" - ", boldiFont));
                 phrase.add(new Chunk(selecciondOption.getPersonaPersona().getTelefono()));
+                document.add(phrase);
             }
-            if (selecciondOption.getPersonaPersona().getCodAreaOtro() != null) {
+
+            if (selecciondOption.getPersonaPersona().getCodAreaOtro() != null && !selecciondOption.getPersonaPersona().getCodAreaOtro().isEmpty() &&
+                selecciondOption.getPersonaPersona().getTelefonoOtro() != null && !selecciondOption.getPersonaPersona().getTelefonoOtro().isEmpty()) {
                 Phrase phrase = new Phrase();
                 phrase.add(new Chunk("Teléfono otro: ", boldiFont));
                 phrase.add(new Chunk(selecciondOption.getPersonaPersona().getCodAreaOtro()));
                 phrase.add(new Chunk(" - ", boldiFont));
                 phrase.add(new Chunk(selecciondOption.getPersonaPersona().getTelefonoOtro()));
+                document.add(phrase);
             }
+            // Salud
+            Salud salud = saludService.obtenerPorFicha(selecciondOption.getFichaId());
+            Paragraph datosSaludHeader = new Paragraph("- Datos de Salud -  ", boldFont);
+            datosSaludHeader.setAlignment(Element.ALIGN_CENTER);
             document.add(new Paragraph("\n"));
-                        document.add(new Paragraph("- Datos de Salud -  ", boldFont));
+            document.add(datosSaludHeader);
+            document.add(new Paragraph("\n")); // Salto de línea
+            if (salud.getEfectorObrasocial() != null) {
+                Phrase phrase = new Phrase();
+                phrase.add(new Chunk("Obra Social: ", boldiFont));
+                phrase.add(new Chunk(salud.getEfectorObrasocial() ? "Si" : "No"));
+                document.add(phrase);
+                document.add(new Paragraph("\n"));
+            }
+
+            if (salud.getCausaAsistencia() != null && !salud.getCausaAsistencia().isEmpty()) {
+                Phrase phrase = new Phrase();
+                phrase.add(new Chunk("Causa de asistencia al efector: ", boldiFont));
+                phrase.add(new Chunk(salud.getCausaAsistencia()));
+                document.add(phrase);
+                document.add(new Paragraph("\n"));
+            }
+
+            if (salud.getProfesionalReferencia() != null && !salud.getProfesionalReferencia().isEmpty()) {
+                Phrase phrase = new Phrase();
+                phrase.add(new Chunk("Profesional de referencia: ", boldiFont));
+                phrase.add(new Chunk(salud.getProfesionalReferencia()));
+                document.add(phrase);
+                document.add(new Paragraph("\n"));
+            }
+
+            if (salud.getTratHormonizacionNomencladora() != null && 
+                salud.getTratHormonizacionNomencladora().getDescripcion() != null && 
+                !salud.getTratHormonizacionNomencladora().getDescripcion().isEmpty()) {
+                Phrase phrase = new Phrase();
+                phrase.add(new Chunk("Reasignación de sexo: ", boldiFont));
+                phrase.add(new Chunk(salud.getTratHormonizacionNomencladora().getDescripcion()));
+                document.add(phrase);
+                document.add(new Paragraph("\n"));
+            }
+
+            if (salud.getControlMedico() != null) {
+                Phrase phrase = new Phrase();
+                phrase.add(new Chunk("Se hizo control médico: ", boldiFont));
+                phrase.add(new Chunk(salud.getControlMedico() ? "si" : "no"));
+                document.add(phrase);
+                document.add(new Paragraph("\n"));
+            }
+
+            // Verificación de campos vacíos o null
+            if ((salud.getEfectorObrasocial() == null) && 
+                (salud.getCausaAsistencia() == null || salud.getCausaAsistencia().isEmpty()) &&
+                (salud.getProfesionalReferencia() == null || salud.getProfesionalReferencia().isEmpty()) &&
+                (salud.getTratHormonizacionNomencladora() == null || 
+                salud.getTratHormonizacionNomencladora().getDescripcion() == null || 
+                salud.getTratHormonizacionNomencladora().getDescripcion().isEmpty()) &&
+                (salud.getControlMedico() == null)) {
+                document.add(new Paragraph("Sin Información acerca salud"));
+            }
+
+            document.add(new Paragraph("\n"));
+            Paragraph datosViviendaHeader = new Paragraph("- Datos de Vivienda -", boldFont);
+            datosViviendaHeader.setAlignment(Element.ALIGN_CENTER);  // Centrar el texto
+            document.add(datosViviendaHeader);
+            Vivienda vivienda = new Vivienda(); //vivienda
+            vivienda = viviendaService.obtenerPorFicha(selecciondOption.getFichaId());
+            if (vivienda.getTipoViviendaNomencladora() != null) { // quiere
+                // vivienda
+            Phrase phrase = new Phrase();
+            phrase.add(new Chunk("Tipo de Vivienda: ", boldiFont));
+            phrase.add(new Chunk(vivienda.getTipoViviendaNomencladora().getDescripcion()));
+            document.add(phrase);
+            document.add(new Paragraph("\n")); // Salto de línea
+            if (vivienda
+            .getCondicionViviendaNomencladora() != null) {
+            Phrase phrase1 = new Phrase();
+            phrase1.add(new Chunk("Condicion: ", boldiFont));
+            phrase1.add(new Chunk(vivienda
+            .getCondicionViviendaNomencladora().getDescripcion()));
+            document.add(phrase1);
+            document.add(new Paragraph("\n")); // Salto de línea
+            }
+            if ( vivienda.getZonaVivienda() != null
+            || !" ".equals(
+            vivienda.getCondicionViviendaNomencladora().toString())) {
+
+            Phrase phrase2 = new Phrase();
+            phrase2.add(new Chunk(" Zona: ", boldiFont));
+            phrase2.add(new Chunk(vivienda.getZonaVivienda()));
+            document.add(phrase2);
+            document.add(new Paragraph("\n")); // Salto de línea
+            }
+            if (vivienda.getCondicionBaO() != null) {
+
+            Phrase phrase3 = new Phrase();
+            phrase3.add(new Chunk(" Condicion baño: ", boldiFont));
+            phrase3.add(new Chunk(
+            vivienda.getCondicionBaO()));
+            document.add(phrase3);
+            document.add(new Paragraph("\n")); // Salto de línea
+            }
+            if (vivienda.getAgua() != null) {
+
+            Phrase phrase3 = new Phrase();
+            phrase3.add(new Chunk(" Agua: ", boldiFont));
+            phrase3.add(new Chunk(vivienda.getAgua()));
+            document.add(phrase3);
+            document.add(new Paragraph("\n")); // Salto de línea
+            }
+            if (vivienda.getGas() != null) {
+
+            Phrase phrase3 = new Phrase();
+            phrase3.add(new Chunk(" Gas: ", boldiFont));
+            phrase3.add(new Chunk(vivienda.getGas()));
+            document.add(phrase3);
+            document.add(new Paragraph("\n")); // Salto de línea
+            }
+            if (vivienda.getLuz() != null) {
+
+            Phrase phrase3 = new Phrase();
+            phrase3.add(new Chunk(" Luz: ", boldiFont));
+            phrase3.add(new Chunk(vivienda.getLuz()));
+            document.add(phrase3);
+            }
+            } else {
+            document.add(new Paragraph("Sin Información de Vivienda"));
+            }
+
+        Educacion educacion = educacionService.obtenerPorFicha(selecciondOption.getFichaId());
+
+        document.add(new Paragraph("\n"));
+        Paragraph datosEducacionHeader = new Paragraph("- Datos de Educación -", boldFont);
+        datosEducacionHeader.setAlignment(Element.ALIGN_CENTER);  // Centrar el texto
+        document.add(datosEducacionHeader);
+        document.add(new Paragraph("\n")); // Salto de línea
             
+        // Crear párrafos con contenido horizontal
+        if (educacion != null) {
+            if (educacion.getNivelEstudiosNomencladora() != null ) {
+                
+                Paragraph nivelEducacion = new Paragraph();
+                nivelEducacion.add(new Chunk("Nivel de educación: ", boldiFont));
+                nivelEducacion.add(new Chunk(educacion.getNivelEstudiosNomencladora().getDescripcion()));
+                document.add(nivelEducacion);
+            }
+
+            if (educacion.getTallerCual() != null && !educacion.getTallerCual().isEmpty()) {
+                Paragraph taller = new Paragraph();
+                taller.add(new Chunk("Taller: ", boldiFont));
+                taller.add(new Chunk(educacion.getTallerCual()));
+                document.add(taller);
+            }
+
+            if (educacion.getCursaActualmente()) {
+                Paragraph cursaActualmente = new Paragraph();
+                cursaActualmente.add(new Chunk("Cursa actualmente: ", boldiFont));
+                cursaActualmente.add(new Chunk("Sí"));
+                document.add(cursaActualmente);
+            }
+
+            if (educacion.getMaxNivelEstudiosNomencladora() != null 
+                ) {
+                
+                Paragraph maxNivelEstudios = new Paragraph();
+                maxNivelEstudios.add(new Chunk("Máximo nivel de estudio: ", boldiFont));
+                maxNivelEstudios.add(new Chunk(educacion.getMaxNivelEstudiosNomencladora().getDescripcion()));
+                document.add(maxNivelEstudios);
+            }
+
+            if (educacion.getSabeDelEempa()) {
+                Paragraph sabeDelEempa = new Paragraph();
+                sabeDelEempa.add(new Chunk("Sabe del EEMPA: ", boldiFont));
+                sabeDelEempa.add(new Chunk("Sí"));
+                document.add(sabeDelEempa);
+
+                if (educacion.getObservacionesEempa() != null) {
+                    Paragraph observacionesEempa = new Paragraph();
+                    observacionesEempa.add(new Chunk("Observaciones del EEMPA: ", boldiFont));
+                    observacionesEempa.add(new Chunk(educacion.getObservacionesEempa()));
+                    document.add(observacionesEempa);
+                }
+
+                if (educacion.getObservaciones() != null) {
+                    Paragraph observaciones = new Paragraph();
+                    observaciones.add(new Chunk("Observaciones: ", boldiFont));
+                    observaciones.add(new Chunk(educacion.getObservaciones()));
+                    document.add(observaciones);
+                }
+            }
+        } else {
+            Paragraph noInformacion = new Paragraph("No hay información de Educación", boldiFont);
+            document.add(noInformacion);
+        }
+
+        document.add(new Paragraph("\n"));
+        Paragraph datosBeneficiosHeader = new Paragraph("- Beneficios -", boldFont);
+        datosBeneficiosHeader.setAlignment(Element.ALIGN_CENTER);  // Centrar el texto
+        document.add(datosBeneficiosHeader);
+        document.add(new Paragraph("\n")); // Salto de línea
+                            // obtengo el listado de beneficios o el beneficio
+                            listaBeneficios = beneficioService.obtenerBeneficios(selecciondOption.getFichaId());
+                            if (!listaBeneficios.isEmpty()) { // si la lista no es vacia, la tiene que recorrer
+                                for (Beneficio beneficio : listaBeneficios) {
+                                    if (beneficio.getTipoBeneficioNomencladora() != null) {
+
+                                        document.add(new Paragraph("\n"));
+                                        Phrase phrase3 = new Phrase();
+                                        phrase3.add(new Chunk(" Beneficio: ", boldiFont));
+                                        phrase3.add(
+                                                new Chunk(beneficio.getTipoBeneficioNomencladora().getDescripcion()));
+                                        document.add(phrase3);
+                                    }
+                                    if (beneficio.getBeneficioSino() != null) {
+                                        Phrase phrase3 = new Phrase();
+                                        phrase3.add(new Chunk(" Estado: ", boldiFont));
+                                        phrase3.add(new Chunk(beneficio.getBeneficioSino()));
+                                        document.add(phrase3);
+
+                                    }
+                                    if (beneficio.getFechaInicioCobro() != null) {
+                                        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+                                        Phrase phrase3 = new Phrase();
+                                        phrase3.add(new Chunk(" Inicio de cobro: ", boldiFont));
+
+                                        // Formatear la fecha de inicio de cobro
+                                        LocalDate fechaInicioCobro = beneficio.getFechaInicioCobro();
+                                        String fechaFormateada = fechaInicioCobro.format(dateFormatter);
+
+                                        phrase3.add(new Chunk(fechaFormateada));
+                                        document.add(phrase3);
+                                    }
+                                    if (!beneficio.getNroExpte5110().isEmpty()) { // si no es vacio el nro expediente,
+                                        // lo tiene
+                                        Phrase phrase3 = new Phrase();
+                                        phrase3.add(new Chunk(" N° expediente: ", boldiFont));
+                                        phrase3.add(new Chunk(beneficio.getNroExpte5110()));
+                                        document.add(phrase3);
+                                        
+                                    }
+                                    if (beneficio.getObservaciones() != null && !beneficio.getObservaciones().isEmpty()) {
+                                    
+                                        Phrase phrase3 = new Phrase();
+                                        document.add(new Paragraph("\n"));
+                                        phrase3.add(new Chunk(" Observaciones: ", boldiFont));
+                                        phrase3.add(new Chunk(beneficio.getObservaciones()));
+                                        document.add(phrase3);
+                                        
+
+                                    }
+                                    if (beneficio.getFechaBaja() != null) {
+                                        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+                                        Phrase phrase3 = new Phrase();
+                                        phrase3.add(new Chunk(" Fecha fin cobro: ", boldiFont));
+
+                                        // Formatear la fecha de inicio de cobro
+                                        LocalDate fechaInicioCobro = beneficio.getFechaBaja();
+                                        String fechaFormateada = fechaInicioCobro.format(dateFormatter);
+
+                                        phrase3.add(new Chunk(fechaFormateada));
+                                        document.add(phrase3);
+                                    }
+                                }
+                            } else {
+
+                                document.add(new Paragraph("Sin Información de Beneficios"));
+
+                            }
+                        
+                            document.add(new Paragraph("\n"));
+                            Paragraph datosTrabajoHeader = new Paragraph("- Datos de Trabajo -", boldFont);
+                            datosTrabajoHeader.setAlignment(Element.ALIGN_CENTER);  // Centrar el texto
+                            document.add(datosTrabajoHeader);
+                            document.add(new Paragraph("\n")); // Salto de línea
+                            Trabajo trabajo = new Trabajo();
+                            trabajo = trabajoService.obtenerPorFicha(selecciondOption.getFichaId());
+                            if (trabajo.getTipoIngresoNomencladora().getDescripcion() != null) {
+                                document.add(new Paragraph("\n"));
+                                Phrase phrase3 = new Phrase();
+                                phrase3.add(new Chunk(" Ingreso: ", boldiFont));
+                                phrase3.add(new Chunk(trabajo
+                                        .getTipoIngresoNomencladora().getDescripcion()));
+                                document.add(phrase3);
+                                document.add(new Paragraph("\n"));
+                            }
+                            if (trabajo.getCualCooperativa() != null
+                                    && trabajo.getCualCooperativa() != " " && !trabajo.getCualCooperativa().isEmpty()) {
+                                Phrase phrase3 = new Phrase();
+                                phrase3.add(new Chunk(" Cooperativa: ", boldiFont));
+                                phrase3.add(new Chunk(
+                                        trabajo.getCualCooperativa()));
+                                document.add(phrase3);
+                                document.add(new Paragraph("\n"));
+                            }
+                            if (trabajo.getCupoLaboral() != null) {
+                                Phrase phrase3 = new Phrase();
+                                phrase3.add(new Chunk(" Cupo laboral: ", boldiFont));
+                                phrase3.add(
+                                        new Chunk(trabajo.getCupoLaboral()));
+                                document.add(phrase3);
+                                document.add(new Paragraph("\n"));
+                            }
+                            if (trabajo.getObservaciones() != ""
+                                    && trabajo.getObservaciones() != null && !trabajo.getObservaciones().isEmpty()) {
+                                Phrase phrase3 = new Phrase();
+                                phrase3.add(new Chunk(" Observaciones: ", boldiFont));
+                                phrase3.add(new Chunk(
+                                        trabajo.getObservaciones()));
+                                document.add(phrase3);
+                            }
+                    
+
+                    
 
 
             document.close();
-        } catch (DocumentException e) {
+                } catch (DocumentException e) {
             e.printStackTrace();
             Notification.show("Error al generar el PDF.");
             return;
@@ -328,5 +660,5 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
         String script = "var xhr=new XMLHttpRequest();xhr.open('GET','" + url
                 + "',true);xhr.responseType='blob';xhr.onload=function(e){if(this.status==200){var blob=new Blob([this.response],{type:'application/pdf'}),url=window.URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='ficha_.pdf';document.body.appendChild(a);a.click();a.remove();}};xhr.send();";
         UI.getCurrent().getPage().executeJs(script);
-    }
-}
+    }}
+
