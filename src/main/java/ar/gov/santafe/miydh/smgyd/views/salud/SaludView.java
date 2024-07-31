@@ -283,7 +283,7 @@ public class SaludView extends Composite<VerticalLayout> {
                 byte[] fileData = inputStream.readAllBytes();
                 Long ownerId = saludView.getId();
 
-                boolean success = aas.crearArchivo(ownerId, fileName, fileData, uploadDateTime, tamanio, mimeType);
+                boolean success = aas.crearArchivo(ownerId, fileName,"Salud", fileData, uploadDateTime, tamanio, mimeType);
                 if (success) {
                     Notification.show("Archivo cargado con éxito");
                     refreshGrid();
@@ -324,7 +324,7 @@ public class SaludView extends Composite<VerticalLayout> {
     }
 
     private void refreshGrid() {
-        List<ArchivoAdjuntoDTO> adjuntos = aas.obtenerPorArchivoOwner(this.saludView.getId());
+        List<ArchivoAdjuntoDTO> adjuntos = aas.obtenerPorArchivoOwnerYOrigen(this.saludView.getId(),"Salud");
         gridAdjuntos.setItems(adjuntos);
     }
 

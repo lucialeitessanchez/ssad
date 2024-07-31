@@ -19,6 +19,9 @@ public class ArchivoAdjunto {
     private String nombreArchivo;
 
     @Column(length = 25)
+    private String origen;
+
+    @Column(length = 25)
     private String fechaHoraSubida;
 
     @Column(length = 15)
@@ -88,6 +91,14 @@ public class ArchivoAdjunto {
 
     public void setMimeType(String mimeType) {
         this.mimeType = mimeType;
+    }
+
+    public String getOrigen() {
+        return origen;
+    }
+
+    public void setOrigen(String origen) {
+        this.origen = origen;
     }
 
     
