@@ -124,7 +124,7 @@ public class ReportesView extends Composite<VerticalLayout> {
             comboBoxOptions = new ComboBox<>();
             comboBoxOptions.setPlaceholder("Seleccione una pestaña");
             comboBoxOptions.setWidth("230px"); // Opción 1: Ajustar el ancho del ComboBox
-            comboBoxOptions.setItems("Datos personales", "Salud", "Vivienda", "Beneficios", "Educación", "Trabajo","Completo");
+            comboBoxOptions.setItems("Datos personales", "Salud", "Vivienda", "Beneficios", "Educación", "Trabajo");
             comboBoxOptions.addValueChangeListener(e -> selectedOption = e.getValue());
 
             horiLa.add(comboBoxOptions, exportButton);

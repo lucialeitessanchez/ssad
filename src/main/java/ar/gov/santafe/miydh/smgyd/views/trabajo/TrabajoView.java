@@ -156,7 +156,7 @@ public class TrabajoView extends Composite<VerticalLayout> {
                 byte[] fileData = inputStream.readAllBytes();
                 Long ownerId = trabajoView.getId();
 
-                boolean success = aas.crearArchivo(ownerId, fileName, fileData, uploadDateTime, tamanio, mimeType);
+                boolean success = aas.crearArchivo(ownerId, fileName,"Trabajo", fileData, uploadDateTime, tamanio, mimeType);
                 if (success) {
                     Notification.show("Archivo cargado con éxito");
                     refreshGrid();
@@ -202,7 +202,7 @@ public class TrabajoView extends Composite<VerticalLayout> {
     }
 
     private void refreshGrid() {
-        List<ArchivoAdjuntoDTO> adjuntos = aas.obtenerPorArchivoOwner(this.trabajoView.getId());
+        List<ArchivoAdjuntoDTO> adjuntos = aas.obtenerPorArchivoOwnerYOrigen(this.trabajoView.getId(),"Trabajo");
         gridAdjuntos.setItems(adjuntos);
     }
 

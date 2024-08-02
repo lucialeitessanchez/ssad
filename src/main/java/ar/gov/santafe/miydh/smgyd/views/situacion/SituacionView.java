@@ -498,11 +498,21 @@ public class SituacionView extends Composite<VerticalLayout> {
                 notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                 notification.open();
             } else {
-                situacionService.crearSituacion(aFicha, fechaContactoDatePicker.getValue(),
+                if(situacionService.crearSituacion(aFicha, fechaContactoDatePicker.getValue(),
                         referenciaTextField.getValue(),
                         descripcionSituacionTextArea.getValue(), observacionesTextArea.getValue(),
                         comboEquipo.getValue(), comboIntegEquipo.getValue(), comboTipoContacto.getValue(),
-                        comboMotivo.getValue());
+                        comboMotivo.getValue())){
+                            Notification notification = new Notification("Situación cargada con éxito", 3000,
+                        Position.TOP_CENTER);
+                notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                notification.open();
+                        }else {
+                            Notification notification = new Notification("No fue posible cargar la situación comuníquese con informática", 3000,
+                        Position.TOP_CENTER);
+                notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
+                notification.open();
+                        }
                 actualizarGridSituaciones();
             }
 
@@ -576,7 +586,7 @@ public class SituacionView extends Composite<VerticalLayout> {
                 aas.borrarArchivo(item.getId());
                 if (aas.borrarArchivo(item.getId())) {
                     gridAdjuntos
-                            .setItems(aas.obtenerPorArchivoOwner(Long.valueOf(this.situacionView.getSituacionId())));
+                            .setItems(aas.obtenerPorArchivoOwnerYOrigen(Long.valueOf(this.situacionView.getSituacionId()),"Situación"));
                     Notification.show("Archivo borrado con éxito.");
                 } else {
                     Notification.show("No se pudo borrar el archivo.");
@@ -590,7 +600,7 @@ public class SituacionView extends Composite<VerticalLayout> {
         }).setHeader("Acciones");
         // fin grid init
         // poblar grid
-        gridAdjuntos.setItems(aas.obtenerPorArchivoOwner(Long.valueOf(this.situacionView.getSituacionId())));
+        gridAdjuntos.setItems(aas.obtenerPorArchivoOwnerYOrigen(Long.valueOf(this.situacionView.getSituacionId()),"Situación"));
         upload.addSucceededListener(event -> {
             String fileName = event.getFileName();
             InputStream inputStream = archivo.getInputStream(fileName);
@@ -603,11 +613,11 @@ public class SituacionView extends Composite<VerticalLayout> {
             try {
                 byte[] fileData = inputStream.readAllBytes();
                 Long ownerId = Long.valueOf(situacionView.getSituacionId());
-                boolean success = aas.crearArchivo(ownerId, fileName, fileData, uploadDateTime, tamanio, mimeType);
+                boolean success = aas.crearArchivo(ownerId, fileName,"Situación", fileData, uploadDateTime, tamanio, mimeType);
                 if (success) {
                     Notification.show("Archivo cargado con éxito");
                     gridAdjuntos
-                            .setItems(aas.obtenerPorArchivoOwner(Long.valueOf(this.situacionView.getSituacionId())));
+                            .setItems(aas.obtenerPorArchivoOwnerYOrigen(Long.valueOf(this.situacionView.getSituacionId()),"Situación"));
                 } else {
                     Notification.show("Error al guardar el archivo");
                 }
