@@ -82,36 +82,41 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
         this.trabajoService = trabajoService;
         this.redAfectivaService = redAfectivaService;
 
-        
         List<Ficha> fichasObtenidas = fichaService.buscarPorDNI("");
         if (fichasObtenidas.isEmpty()) {
             Notification.show("No se encontraron fichas.");
         } else {
-            // Crear el ComboBox          --------- ACA FIJARSE QUE TENGA NOMBRE Y APELLIDO
+            // Crear el ComboBox con nombre y apellido
             ComboBox<Ficha> fichaComboBox = new ComboBox<>("Seleccione una ficha");
-            fichaComboBox.setItemLabelGenerator(ficha -> "Ficha nro " + ficha.getFichaId() + " - " + 
-                                                ficha.getPersonaPersona().getNombre() + " " + 
-                                                ficha.getPersonaPersona().getApellido());
+            fichaComboBox.setItemLabelGenerator(ficha -> {
+                if (ficha.getPersonaPersona() != null) {
+                    String nombre = ficha.getPersonaPersona().getNombre() != null ? ficha.getPersonaPersona().getNombre() : "";
+                    String apellido = ficha.getPersonaPersona().getApellido() != null ? ficha.getPersonaPersona().getApellido() : "";
+                    return "Ficha nro " + ficha.getFichaId() + " - " + nombre + " " + apellido;
+                } else {
+                    return "Ficha nro " + ficha.getFichaId();
+                }
+            });
             fichaComboBox.setWidth("400px"); // Establece el ancho
             fichaComboBox.setHeight("50px"); // Establece la altura (opcional)
-
+    
             // Llenar el ComboBox
             fichaComboBox.setItems(fichasObtenidas);
-
+    
             // Crear el botón de exportación
             Button exportToPDF = new Button("Exportar a PDF");
             exportToPDF.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
             exportToPDF.setEnabled(false); // Inicialmente deshabilitado
-
+    
             // Manejar la selección del usuario
             fichaComboBox.addValueChangeListener(event -> {
                 selecciondOption = event.getValue();
                 exportToPDF.setEnabled(selecciondOption != null);
             });
-
+    
             // Añadir el manejador del botón de exportación
             exportToPDF.addClickListener(e -> exportToPDF());
-
+    
             // Añadir el ComboBox y el botón al layout
             getContent().add(fichaComboBox, exportToPDF);
         }
@@ -123,7 +128,7 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
 
     private void exportToPDF() {
         if (selecciondOption == null) {
-            Notification.show("Por favor, seleccione una opción antes de exportar.");
+            Notification.show("Ocurrio un problema");
             return;
         }
 
@@ -463,15 +468,14 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
             }
 
         Educacion educacion = educacionService.obtenerPorFicha(selecciondOption.getFichaId());
-
-        document.add(new Paragraph("\n"));
-        Paragraph datosEducacionHeader = new Paragraph("- Datos de Educación -", boldFont);
-        datosEducacionHeader.setAlignment(Element.ALIGN_CENTER);  // Centrar el texto
-        document.add(datosEducacionHeader);
-        document.add(new Paragraph("\n")); // Salto de línea
-            
         // Crear párrafos con contenido horizontal
-        if (educacion != null) {
+        if (educacion.getNivelEstudiosNomencladora() != null) {
+            document.add(new Paragraph("\n"));
+            Paragraph datosEducacionHeader = new Paragraph("- Datos de Educación -", boldFont);
+            datosEducacionHeader.setAlignment(Element.ALIGN_CENTER);  // Centrar el texto
+            document.add(datosEducacionHeader);
+            document.add(new Paragraph("\n")); // Salto de línea
+
             if (educacion.getNivelEstudiosNomencladora() != null ) {
                 
                 Paragraph nivelEducacion = new Paragraph();
@@ -524,6 +528,11 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
                 }
             }
         } else {
+            document.add(new Paragraph("\n"));
+            Paragraph datosEducacionHeader = new Paragraph("- Datos de Educación -", boldFont);
+            datosEducacionHeader.setAlignment(Element.ALIGN_CENTER);  // Centrar el texto
+            document.add(datosEducacionHeader);
+            document.add(new Paragraph("\n")); // Salto de línea
             Paragraph noInformacion = new Paragraph("No hay información de Educación", boldiFont);
             document.add(noInformacion);
         }
@@ -604,13 +613,15 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
 
                             }
                         
+                            
+                            Trabajo trabajo = new Trabajo();
+                            trabajo = trabajoService.obtenerPorFicha(selecciondOption.getFichaId());
+                        if(trabajo.getTipoIngresoNomencladora() != null){   
                             document.add(new Paragraph("\n"));
                             Paragraph datosTrabajoHeader = new Paragraph("- Datos de Trabajo -", boldFont);
                             datosTrabajoHeader.setAlignment(Element.ALIGN_CENTER);  // Centrar el texto
                             document.add(datosTrabajoHeader);
-                            document.add(new Paragraph("\n")); // Salto de línea
-                            Trabajo trabajo = new Trabajo();
-                            trabajo = trabajoService.obtenerPorFicha(selecciondOption.getFichaId());
+                            document.add(new Paragraph("\n")); // Salto de línea 
                             if (trabajo.getTipoIngresoNomencladora().getDescripcion() != null) {
                                 document.add(new Paragraph("\n"));
                                 Phrase phrase3 = new Phrase();
@@ -645,9 +656,9 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
                                         trabajo.getObservaciones()));
                                 document.add(phrase3);
                             }
-
-                            // obtengo el listado de red afectiva
-                            listaRed = redAfectivaService.obtenerPorIdFicha(selecciondOption.getFichaId());
+                        }
+                        // obtengo el listado de red afectiva
+                        listaRed = redAfectivaService.obtenerPorIdFicha(selecciondOption.getFichaId());
                             if (!listaRed.isEmpty()) { // si la lista no es vacia, la tiene que recorrer
                                 document.add(new Paragraph("\n"));
                                 Paragraph datosRedHeader = new Paragraph("- Red Afectiva -", boldFont);
