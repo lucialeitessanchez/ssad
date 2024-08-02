@@ -40,12 +40,14 @@ import com.vaadin.flow.server.VaadinSession;
 import ar.gov.santafe.miydh.smgyd.data.Beneficio;
 import ar.gov.santafe.miydh.smgyd.data.Educacion;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
+import ar.gov.santafe.miydh.smgyd.data.RedAfectiva;
 import ar.gov.santafe.miydh.smgyd.data.Salud;
 import ar.gov.santafe.miydh.smgyd.data.Trabajo;
 import ar.gov.santafe.miydh.smgyd.data.Vivienda;
 import ar.gov.santafe.miydh.smgyd.services.BeneficioService;
 import ar.gov.santafe.miydh.smgyd.services.EducacionService;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
+import ar.gov.santafe.miydh.smgyd.services.RedAfectivaService;
 import ar.gov.santafe.miydh.smgyd.services.SaludService;
 import ar.gov.santafe.miydh.smgyd.services.TrabajoService;
 import ar.gov.santafe.miydh.smgyd.services.ViviendaService;
@@ -64,24 +66,28 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
     private BeneficioService beneficioService;
     private EducacionService educacionService;
     private TrabajoService trabajoService;
+    private RedAfectivaService redAfectivaService;
     private List<Beneficio> listaBeneficios;
+    private List<RedAfectiva> listaRed;
 
     private Ficha selecciondOption;
 
     public ReporteTotalView(FichaService fichaService, SaludService saludService, ViviendaService viviendaService,
-            BeneficioService beneficioService, EducacionService educacionService, TrabajoService trabajoService) {
+            BeneficioService beneficioService, EducacionService educacionService, TrabajoService trabajoService, RedAfectivaService redAfectivaService) {
         this.fichaService = fichaService;
         this.saludService = saludService;
         this.viviendaService = viviendaService;
         this.beneficioService = beneficioService;
         this.educacionService = educacionService;
         this.trabajoService = trabajoService;
+        this.redAfectivaService = redAfectivaService;
 
+        
         List<Ficha> fichasObtenidas = fichaService.buscarPorDNI("");
         if (fichasObtenidas.isEmpty()) {
             Notification.show("No se encontraron fichas.");
         } else {
-            // Crear el ComboBox
+            // Crear el ComboBox          --------- ACA FIJARSE QUE TENGA NOMBRE Y APELLIDO
             ComboBox<Ficha> fichaComboBox = new ComboBox<>("Seleccione una ficha");
             fichaComboBox.setItemLabelGenerator(ficha -> "Ficha nro " + ficha.getFichaId() + " - " + 
                                                 ficha.getPersonaPersona().getNombre() + " " + 
@@ -639,11 +645,53 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
                                         trabajo.getObservaciones()));
                                 document.add(phrase3);
                             }
+
+                            // obtengo el listado de red afectiva
+                            listaRed = redAfectivaService.obtenerPorIdFicha(selecciondOption.getFichaId());
+                            if (!listaRed.isEmpty()) { // si la lista no es vacia, la tiene que recorrer
+                                document.add(new Paragraph("\n"));
+                                Paragraph datosRedHeader = new Paragraph("- Red Afectiva -", boldFont);
+                                datosRedHeader.setAlignment(Element.ALIGN_CENTER);  // Centrar el texto
+                                document.add(datosRedHeader);
+                                document.add(new Paragraph("\n")); // Salto de línea
+                                for (RedAfectiva redAf : listaRed) {
+                                    if (redAf.getTipoRed() != null) {
+
+                                        document.add(new Paragraph("\n"));
+                                        Phrase phrase3 = new Phrase();
+                                        phrase3.add(new Chunk(" Tipo de afecto: ", boldiFont));
+                                        phrase3.add(
+                                                new Chunk(redAf.getTipoRed()));
+                                        document.add(phrase3);
+                                    }
+                                    if (redAf.getRelacion() != null && !redAf.getRelacion().isEmpty()) {
+                                        Phrase phrase3 = new Phrase();
+                                        phrase3.add(new Chunk(" Relacion con la persona: ", boldiFont));
+                                        phrase3.add(new Chunk(redAf.getRelacion()));
+                                        document.add(phrase3);
+
+                                    }
+                                    if (redAf.getNombres() != null && !redAf.getNombres().isEmpty()) {
+                                        Phrase phrase3 = new Phrase();
+                                        phrase3.add(new Chunk(" Nombre y Apellido: ", boldiFont));
+                                        phrase3.add(new Chunk(redAf.getNombres()));
+                                        document.add(phrase3);
+                                    }
+                                    if (redAf.getDatosContacto() != null && !redAf.getDatosContacto().isEmpty()) {
+                                        Phrase phrase3 = new Phrase();
+                                        phrase3.add(new Chunk(" Datos de contacto: ", boldiFont));
+                                        phrase3.add(new Chunk(redAf.getDatosContacto()));
+                                        document.add(phrase3);
+                                    }
+                                    if (redAf.getObservaciones() != null && !redAf.getObservaciones().isEmpty()) {
+                                        Phrase phrase3 = new Phrase();
+                                        phrase3.add(new Chunk(" Observaciones: ", boldiFont));
+                                        phrase3.add(new Chunk(redAf.getObservaciones()));
+                                        document.add(phrase3);
+                                    }
+                                }
+                            } 
                     
-
-                    
-
-
             document.close();
                 } catch (DocumentException e) {
             e.printStackTrace();
