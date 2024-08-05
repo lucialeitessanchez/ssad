@@ -339,6 +339,11 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
                 phrase.add(new Chunk(selecciondOption.getPersonaPersona().getTelefonoOtro()));
                 document.add(phrase);
             }
+            else{
+                Phrase phrase = new Phrase();
+                phrase.add(new Chunk("Sin Informacion de datos personales"));
+                document.add(phrase);
+            }
             // Salud
             Salud salud = saludService.obtenerPorFicha(selecciondOption.getFichaId());
             Paragraph datosSaludHeader = new Paragraph("- Datos de Salud -  ", boldFont);
@@ -399,14 +404,15 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
                 document.add(new Paragraph("Sin Información acerca salud"));
             }
 
-            document.add(new Paragraph("\n"));
-            Paragraph datosViviendaHeader = new Paragraph("- Datos de Vivienda -", boldFont);
-            datosViviendaHeader.setAlignment(Element.ALIGN_CENTER);  // Centrar el texto
-            document.add(datosViviendaHeader);
+            
             Vivienda vivienda = new Vivienda(); //vivienda
             vivienda = viviendaService.obtenerPorFicha(selecciondOption.getFichaId());
             if (vivienda.getTipoViviendaNomencladora() != null) { // quiere
                 // vivienda
+                document.add(new Paragraph("\n"));
+                Paragraph datosViviendaHeader = new Paragraph("- Datos de Vivienda -", boldFont);
+                datosViviendaHeader.setAlignment(Element.ALIGN_CENTER);  // Centrar el texto
+                document.add(datosViviendaHeader);
             Phrase phrase = new Phrase();
             phrase.add(new Chunk("Tipo de Vivienda: ", boldiFont));
             phrase.add(new Chunk(vivienda.getTipoViviendaNomencladora().getDescripcion()));
@@ -463,9 +469,7 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
             phrase3.add(new Chunk(vivienda.getLuz()));
             document.add(phrase3);
             }
-            } else {
-            document.add(new Paragraph("Sin Información de Vivienda"));
-            }
+            } 
 
         Educacion educacion = educacionService.obtenerPorFicha(selecciondOption.getFichaId());
         // Crear párrafos con contenido horizontal
@@ -527,24 +531,15 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
                     document.add(observaciones);
                 }
             }
-        } else {
-            document.add(new Paragraph("\n"));
-            Paragraph datosEducacionHeader = new Paragraph("- Datos de Educación -", boldFont);
-            datosEducacionHeader.setAlignment(Element.ALIGN_CENTER);  // Centrar el texto
-            document.add(datosEducacionHeader);
-            document.add(new Paragraph("\n")); // Salto de línea
-            Paragraph noInformacion = new Paragraph("No hay información de Educación", boldiFont);
-            document.add(noInformacion);
-        }
-
-        document.add(new Paragraph("\n"));
-        Paragraph datosBeneficiosHeader = new Paragraph("- Beneficios -", boldFont);
-        datosBeneficiosHeader.setAlignment(Element.ALIGN_CENTER);  // Centrar el texto
-        document.add(datosBeneficiosHeader);
-        document.add(new Paragraph("\n")); // Salto de línea
+        } 
                             // obtengo el listado de beneficios o el beneficio
                             listaBeneficios = beneficioService.obtenerBeneficios(selecciondOption.getFichaId());
                             if (!listaBeneficios.isEmpty()) { // si la lista no es vacia, la tiene que recorrer
+                                document.add(new Paragraph("\n"));
+                                Paragraph datosBeneficiosHeader = new Paragraph("- Beneficios -", boldFont);
+                                datosBeneficiosHeader.setAlignment(Element.ALIGN_CENTER);  // Centrar el texto
+                                document.add(datosBeneficiosHeader);
+                                document.add(new Paragraph("\n")); // Salto de línea
                                 for (Beneficio beneficio : listaBeneficios) {
                                     if (beneficio.getTipoBeneficioNomencladora() != null) {
 
@@ -607,11 +602,7 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
                                         document.add(phrase3);
                                     }
                                 }
-                            } else {
-
-                                document.add(new Paragraph("Sin Información de Beneficios"));
-
-                            }
+                            } 
                         
                             
                             Trabajo trabajo = new Trabajo();
