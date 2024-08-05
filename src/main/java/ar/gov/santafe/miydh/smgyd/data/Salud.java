@@ -28,11 +28,14 @@ public class Salud{
     private String cual;
 
     @Column
+    private String cualEfector;
+
+    @Column
     private String causaAsistencia;
 
     @Column
     private String profesionalReferencia;
-  
+
     @Column
     private Boolean controlMedico;
 
@@ -41,6 +44,9 @@ public class Salud{
 
     @Column
     private String tratCual;
+
+    @Column
+    private Boolean tratamientoSiNo;
 
     @Column
     private String medicoCabecera;
@@ -109,6 +115,14 @@ public class Salud{
         this.efectorObrasocial = efectorObrasocial;
     }
 
+    public Boolean getTratamientoSiNo() {
+        return tratamientoSiNo;
+    }
+
+    public void setTratamientoSiNo(final Boolean tratamientoSiNo) {
+        this.tratamientoSiNo = tratamientoSiNo;
+    }
+
     public String getCual() {
         return cual;
     }
@@ -116,6 +130,14 @@ public class Salud{
     public void setCual(final String cual) {
         this.cual = cual;
     }
+
+    public String getCualEfector() {
+        return cualEfector;
+    }
+    public void setCualEfector(final String cualEfector) {
+        this.cualEfector = cualEfector;
+    }
+    
 
     public String getCausaAsistencia() {
         return causaAsistencia;

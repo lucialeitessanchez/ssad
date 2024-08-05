@@ -61,13 +61,15 @@ public class SaludView extends Composite<VerticalLayout> {
     private Salud saludView;
 
     // componentes
-    private ComboBox<Nomencladora> comboBoxTratamientoRB = new ComboBox<Nomencladora>("Cual cirugia de modificación?");
+    private ComboBox<Nomencladora> comboBoxTratamientoRB = new ComboBox<Nomencladora>("Cirugia de modificación corporal");
     private Integer fichaId;
     private Boolean fichaEditable;
     private TextField cual = new TextField();
     private ToggleButton obraSocialRB = new ToggleButton();
+    private TextField cualEfector = new TextField();
     private TextField causaAsistencia = new TextField();
     private TextField profesionalReferencia = new TextField();
+    private ToggleButton tratH = new ToggleButton();
     private ToggleButton controlMRB = new ToggleButton();
     private ToggleButton otrosTRB = new ToggleButton();
     private TextField tratCual = new TextField();
@@ -154,11 +156,14 @@ public class SaludView extends Composite<VerticalLayout> {
         getContent().add(horiz1);
 
         obraSocialRB.setLabel("Obra Social");// si no
-        cual.setLabel("Cuál obra social / Efector ?");// escribir
+        cual.setLabel("Cuál obra social ?");// escribir
         cual.setWidth("300px");
 
         getContent().add(layoutRow);
         getContent().add(layoutRow2);
+
+        cualEfector.setLabel("Cual Efector?");
+        cualEfector.setWidth("430px");
 
         causaAsistencia.setLabel("Causa de asistencia al efector");
         causaAsistencia.setWidth("430px");
@@ -173,13 +178,11 @@ public class SaludView extends Composite<VerticalLayout> {
         layoutRow3.setWidth("100%");
         layoutRow3.getStyle().set("flex-grow", "1");
 
-        // ToggleButton controlMRB = new ToggleButton();
         controlMRB.setLabel("Control médico?");
+        tratH.setLabel("Tratamiento de hormonización?");
 
-        // ToggleButton otrosTRB = new ToggleButton();
         otrosTRB.setLabel("Otros tratamientos?");
 
-        // TextField tratCual = new TextField();
         tratCual.setLabel("Cuál tratamiento?");
         tratCual.setWidth("200px");
 
@@ -220,8 +223,6 @@ public class SaludView extends Composite<VerticalLayout> {
         // ToggleButton consumoRB = new ToggleButton();
         consumoRB.setLabel("Consumo de sustancias?");
 
-        // ToggleButton tratConsumoRB = new ToggleButton();
-        // TextField obsConsumo = new TextField();
         tratamientoConsumoRB.setLabel("Trat. por consumo?");
         tratamientoConsumoRB.setWidth("135px");
         obsConsumo.setLabel("Observaciones sobre el consumo");
@@ -283,8 +284,8 @@ public class SaludView extends Composite<VerticalLayout> {
         });
         if (fichaId != 0) {
             // Agregar los componentes al formulario
-            formLayout.add(obraSocialRB, cual, causaAsistencia, profesionalReferencia, controlMRB, comboBoxTratamientoRB,
-                    controlMRB, otrosTRB, tratCual,
+            formLayout.add(obraSocialRB, cual, cualEfector,causaAsistencia, profesionalReferencia, controlMRB, comboBoxTratamientoRB,
+                    controlMRB, tratH ,otrosTRB, tratCual,
                     medicoCabecera, discapacitadoRB, discapacidadCual, cudRB, nroCud,
                     obsDiscapacidad, saludMentalRB, profesionalSaludMental, consumoRB, tratamientoConsumoRB, obsConsumo,
                     observaciones, upload);
@@ -380,12 +381,11 @@ public class SaludView extends Composite<VerticalLayout> {
         controlMRB.setValue(saludView.getControlMedico() != null ? saludView.getControlMedico() : false);
 
         // si son nulos los lleno con nada para que no se rompa la vista
-        // causaAsistencia.setValue(saludView.getCausaAsistencia());
-
         obraSocialRB.setValue(saludView.getEfectorObrasocial() != null ? saludView.getEfectorObrasocial() : false);
+        cual.setValue(saludView.getCual() != null ? saludView.getCual() : "");
+        cualEfector.setValue(saludView.getCualEfector() != null ? saludView.getCualEfector() : "");
+        tratH.setValue(saludView.getTratamientoSiNo() != null ? saludView.getTratamientoSiNo() : false);
         comboBoxTratamientoRB.setValue(saludView.getTratHormonizacionNomencladora());
-        // comboBoxTratamientoRB.setValue(saludView.getTratHormonizacionNomencladora()
-        // != null ? saludView.getTratHormonizacionNomencladora() : "");
         causaAsistencia.setValue(saludView.getCausaAsistencia() != null ? saludView.getCausaAsistencia() : "");
         otrosTRB.setValue(saludView.getOtrosTrat() != null ? saludView.getOtrosTrat() : false);
         tratCual.setValue(saludView.getTratCual() != null ? saludView.getTratCual() : "");
@@ -430,7 +430,8 @@ public class SaludView extends Composite<VerticalLayout> {
             saludView.setConsumoTratamiento(tratamientoConsumoRB.getValue());
             saludView.setObsConsumo(obsConsumo.getValue());
             saludView.setObservaciones(observaciones.getValue());
-
+            saludView.setCual(cual.getValue());
+            saludView.setCualEfector(cualEfector.getValue());
             saludService.actualizarSalud(this.saludView);
 
             // Mostrar notificación de que se guardaron los datos correctamente
