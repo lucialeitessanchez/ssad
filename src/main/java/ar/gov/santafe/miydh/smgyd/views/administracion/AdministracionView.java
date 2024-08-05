@@ -5,6 +5,7 @@ import ar.gov.santafe.miydh.smgyd.data.TipoNomecladora;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import jakarta.annotation.security.RolesAllowed;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.dependency.Uses;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -36,11 +37,17 @@ public class AdministracionView extends Composite<VerticalLayout> {
 
     private Map<TipoNomecladora, Accordion> accordionMap = new HashMap<>();
     @Autowired
-    private NomencladoraService nomencladoraService; //inyeccion de dependencia
+    private NomencladoraService nomencladoraService; // inyeccion de dependencia
     private VerticalLayout accordionLayout = new VerticalLayout();
     private boolean accordionVisible = false;
 
+    private H3 tituloH3;
+
     public AdministracionView() {
+        tituloH3 = new H3("Administrar ");
+
+        getContent().add(tituloH3);
+
         getContent().getStyle().set("padding-left", "5em");
         getContent().setWidth("100%");
         getContent().getStyle().set("flex-grow", "1");
@@ -66,7 +73,8 @@ public class AdministracionView extends Composite<VerticalLayout> {
                     AccordionPanel panel = createPanelContent(selectedTipo, nomencladora);
                     accordion.add(panel);
                 });
-                // Limpiar y actualizar el contenido del VerticalLayout que contiene el Accordion
+                // Limpiar y actualizar el contenido del VerticalLayout que contiene el
+                // Accordion
                 accordionLayout.removeAll();
                 accordionLayout.add(accordion);
                 // Hacer visible el acordeón
@@ -98,7 +106,8 @@ public class AdministracionView extends Composite<VerticalLayout> {
             // Guardar nuevo nomeclador
             guardarnewButton.addClickListener(event -> {
                 String inputText = input.getValue();
-                if (Objects.nonNull(item) && !inputText.isEmpty() && nomencladoraService.crearNomenclacion(item.toString(), inputText.toString())) {
+                if (Objects.nonNull(item) && !inputText.isEmpty()
+                        && nomencladoraService.crearNomenclacion(item.toString(), inputText.toString())) {
                     Notification.show("Guardado correctamente").addThemeVariants(NotificationVariant.LUMO_SUCCESS);
                     input.setVisible(false);
                     guardarnewButton.setVisible(false);
@@ -138,46 +147,50 @@ public class AdministracionView extends Composite<VerticalLayout> {
 
         // Agregar el botón de editar dentro del ítem del acordeón
         Button editarButton = new Button("Editar");
-       // Agregar el botón de editar dentro del ítem del acordeón
-            editarButton.addClickListener(editEvent -> {
-                // Obtener el texto actual del panel
-                Text descripcionText = (Text) panelContent.getComponentAt(0);
-                String descripcion = descripcionText.getText();
+        // Agregar el botón de editar dentro del ítem del acordeón
+        editarButton.addClickListener(editEvent -> {
+            // Obtener el texto actual del panel
+            Text descripcionText = (Text) panelContent.getComponentAt(0);
+            String descripcion = descripcionText.getText();
 
-                // Crear un cuadro de diálogo para la edición
-                Dialog dialog = new Dialog();
-                dialog.setCloseOnOutsideClick(false);
+            // Crear un cuadro de diálogo para la edición
+            Dialog dialog = new Dialog();
+            dialog.setCloseOnOutsideClick(false);
 
-                // Crear el contenido del diálogo
-                VerticalLayout dialogLayout = new VerticalLayout();
-                dialogLayout.add(new Text("Editar " + descripcion));
+            // Crear el contenido del diálogo
+            VerticalLayout dialogLayout = new VerticalLayout();
+            dialogLayout.add(new Text("Editar " + descripcion));
 
-                // Crear el campo de texto para la nueva descripción
-                TextField nuevaDescripcionField = new TextField();
-                nuevaDescripcionField.setLabel("Nueva Descripción");
-                dialogLayout.add(nuevaDescripcionField);
+            // Crear el campo de texto para la nueva descripción
+            TextField nuevaDescripcionField = new TextField();
+            nuevaDescripcionField.setLabel("Nueva Descripción");
+            dialogLayout.add(nuevaDescripcionField);
 
-                // Crear el botón de guardar
-                Button guardarEditButton = new Button("Guardar", event -> {
-                    String nuevaDescripcion = nuevaDescripcionField.getValue();
-                    // Realizar la lógica para guardar los cambios
-                    // Aquí puedes utilizar el servicio nomencladoraService para actualizar la descripción
-                    if (!nuevaDescripcion.isEmpty() && nomencladoraService.actualizarDescripcionNomencladora(tipo.toString(), descripcion, nuevaDescripcion)) {
-                        Notification.show("Nomencladora actualizada correctamente").addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                        descripcionText.setText(nuevaDescripcion);
-                    } else {
-                        Notification.show("Error al actualizar la nomencladora").addThemeVariants(NotificationVariant.LUMO_ERROR);
-                    } 
-                    dialog.close();
-                });
-                dialogLayout.add(guardarEditButton);
-
-                // Agregar el contenido al diálogo
-                dialog.add(dialogLayout);
-
-                // Abrir el diálogo
-                dialog.open();
+            // Crear el botón de guardar
+            Button guardarEditButton = new Button("Guardar", event -> {
+                String nuevaDescripcion = nuevaDescripcionField.getValue();
+                // Realizar la lógica para guardar los cambios
+                // Aquí puedes utilizar el servicio nomencladoraService para actualizar la
+                // descripción
+                if (!nuevaDescripcion.isEmpty() && nomencladoraService
+                        .actualizarDescripcionNomencladora(tipo.toString(), descripcion, nuevaDescripcion)) {
+                    Notification.show("Nomencladora actualizada correctamente")
+                            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                    descripcionText.setText(nuevaDescripcion);
+                } else {
+                    Notification.show("Error al actualizar la nomencladora")
+                            .addThemeVariants(NotificationVariant.LUMO_ERROR);
+                }
+                dialog.close();
             });
+            dialogLayout.add(guardarEditButton);
+
+            // Agregar el contenido al diálogo
+            dialog.add(dialogLayout);
+
+            // Abrir el diálogo
+            dialog.open();
+        });
 
         panelContent.add(editarButton);
 

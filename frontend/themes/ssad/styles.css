@@ -2,7 +2,7 @@
 @import url('./views/fichas-view.css');
 @import url('./views/intervenir-view.css');
 @import url('./views/administracion-view.css');    html {
-      --lumo-primary-color: hsla(282, 100%, 17%, 1);
+      --lumo-primary-color: #3d0057;
       --lumo-primary-color-50pct: hsla(282, 100%, 17%, 0.5);
       --lumo-primary-color-10pct: hsla(282, 100%, 17%, 0.1);
       --lumo-primary-text-color: hsl(130, 100%, 14%);
@@ -48,3 +48,27 @@
       --lumo-success-text-color: hsl(159, 61%, 40%);
 
     }
+
+    .menu-common {
+      display: flex;
+      align-items: center;
+      gap: var(--lumo-space-s);
+  }
+  
+  .menu-item {
+      padding: var(--lumo-space-m);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: var(--lumo-space-s);
+  }
+  
+  .menu-item:hover {
+      background-color: var(--lumo-primary-color-10pct);
+  }
+
+  .active {
+    font-weight: bold; /* Ajusta el estilo según tus necesidades */
+    background-color: #f0f0f0; /* Color de fondo para el ítem activo */
+    border-radius: 4px; /* Esquinas redondeadas opcionales */
+}

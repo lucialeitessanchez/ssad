@@ -4,7 +4,6 @@ import ar.gov.santafe.miydh.smgyd.data.Educacion;
 import ar.gov.santafe.miydh.smgyd.data.EducacionRepository;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.data.Persona;
-import ar.gov.santafe.miydh.smgyd.data.Trabajo;
 
 import java.util.Optional;
 
@@ -18,8 +17,6 @@ public class EducacionService {
 
     @Autowired
     private EducacionRepository er;
-    @Autowired
-    private NomencladoraService ns;
 
     public Optional<Educacion> obtenerPorIdEducacion(long id){
         Optional<Educacion> result =er.findById(id);

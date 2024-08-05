@@ -4,12 +4,9 @@ import ar.gov.santafe.miydh.smgyd.data.ArchivoAdjunto;
 import ar.gov.santafe.miydh.smgyd.data.ArchivoAdjuntoDTO;
 import ar.gov.santafe.miydh.smgyd.data.Educacion;
 import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
-import ar.gov.santafe.miydh.smgyd.data.Trabajo;
 import ar.gov.santafe.miydh.smgyd.services.ArchivoAdjuntoService;
 import ar.gov.santafe.miydh.smgyd.services.EducacionService;
-import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
-import ar.gov.santafe.miydh.smgyd.services.TrabajoService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
 import jakarta.annotation.security.RolesAllowed;
@@ -19,8 +16,6 @@ import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
 
 import com.vaadin.componentfactory.ToggleButton;
 import com.vaadin.flow.component.Composite;
@@ -47,7 +42,6 @@ import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.component.upload.receivers.MultiFileMemoryBuffer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.StreamRegistration;
 import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.server.VaadinSession;
@@ -58,13 +52,12 @@ import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
 @RolesAllowed("USER")
 public class EducaciónView extends Composite<VerticalLayout> {
 
-    private final FichaService fichaService;
+    // private final FichaService fichaService;
     private final EducacionService educacionService;
     private final NomencladoraService nomencladoraService;
-    private final ArchivoAdjuntoService aas;
-
     private Span ventana;
     private Educacion educacionView;
+    private final ArchivoAdjuntoService aas;
 
     // componentes
     private ToggleButton cursaActualmente = new ToggleButton();
@@ -76,20 +69,20 @@ public class EducaciónView extends Composite<VerticalLayout> {
     private TextField tallerCual = new TextField("Cual Taller");
     private ToggleButton sabeDelEmpa = new ToggleButton();
     private TextField obsEmpa = new TextField("Observaciones EEMPA");
+    private Upload upload;
 
     private ComboBox<Nomencladora> comboBoxNivelEstudio = new ComboBox<Nomencladora>("Nivel de estudio");
     private ComboBox<Nomencladora> comboBoxNivelMaxEstudio = new ComboBox<>("Maximo nivel de estudio");
-
-    private Upload upload;
     private Grid<ArchivoAdjuntoDTO> gridAdjuntos;
 
-    public EducaciónView(FichaService fichaS, EducacionService educacionS, NomencladoraService nomecladoraS,
+    public EducaciónView(/* FichaService fichaS, */EducacionService educacionS, NomencladoraService nomecladoraS,
             ArchivoAdjuntoService aaService) {
 
-        fichaService = fichaS;
+        // fichaService = fichaS;
         educacionService = educacionS;
         nomencladoraService = nomecladoraS;
         aas = aaService;
+
         try {
             fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
             // LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
@@ -107,7 +100,6 @@ public class EducaciónView extends Composite<VerticalLayout> {
             dialog.setHeader("No existe una ficha asociada a la sesión");
             dialog.setText(
                     "Asegúrate de elegir una en la pestaña de ''Fichas''");
-            RouterLink link = new RouterLink("Ir a Fichas", FichasView.class); // se crea el link a fichas
 
             dialog.setConfirmText("Ir a ficha");
             dialog.addConfirmListener(event -> {
@@ -123,20 +115,17 @@ public class EducaciónView extends Composite<VerticalLayout> {
         HorizontalLayout horiz1 = new HorizontalLayout();
         H5 fichaH5 = new H5("Ficha número: ");
         TextField fichaTextField = new TextField();
-        // fichaTextField.setEnabled(false);
-        fichaTextField.setReadOnly(true);
+        fichaTextField.getStyle().setBackgroundColor("#d2b4de"); // color
+        fichaTextField.setReadOnly(true); // reborde
         horiz1.add(fichaH5, fichaTextField);
         horiz1.setWidthFull();
         fichaTextField.setValue(String.valueOf(fichaId));
-        fichaTextField.getStyle().setBackgroundColor("#d2b4de");
-        fichaTextField.getStyle().setFontSize("18px");
         getContent().setFlexGrow(1.0, horiz1);
         horiz1.addClassName(Gap.MEDIUM);
         horiz1.setWidth("100%");
         horiz1.setHeight("min-content");
         horiz1.setAlignItems(Alignment.CENTER);
         horiz1.setJustifyContentMode(JustifyContentMode.END);
-
         getContent().add(horiz1);
 
         cursaActualmente.setLabel("Cursa actualmente?");
@@ -161,38 +150,13 @@ public class EducaciónView extends Composite<VerticalLayout> {
             }
         });
 
-        // poblar campos con los datos que hay en la base de datos
-        educacionView = educacionService.obtenerPorFicha(fichaId);
-        inicializarGrid();
-        poblarComponentes();
-
-        formLayout.add(comboBoxNivelEstudio, tallerCual, cursaActualmente, comboBoxNivelMaxEstudio, sabeDelEmpa,
-                obsEmpa, observaciones);
-        getContent().add(formLayout);
-
-        // actualizar datos
-        buttonPrimary.addClickListener(event -> {
-            // Obtener los valores de los campos del formulario
-            this.actualizarEducacion();
-        });
-      
-        HorizontalLayout renglon8 = new HorizontalLayout();
-        renglon8.addClassName(Gap.MEDIUM);
-        renglon8.setWidth("100%");
-        renglon8.setJustifyContentMode(JustifyContentMode.END);
-        renglon8.add(buttonPrimary);
-        getContent().add(renglon8);
-
-            // archivos adjuntos
+        // Aquí agregamos el componente de carga de archivos
         MultiFileMemoryBuffer archivo = new MultiFileMemoryBuffer();
         upload = new Upload(archivo);
         upload.setUploadButton(new Button("Subir Archivo"));
-        // upload.setWidthFull();
-        upload.setWidth("25%");
+        upload.setWidthFull();
         upload.setMaxFileSize(10 * 1024 * 1024);
-        upload.setAcceptedFileTypes(".pdf");
-
-        // js para que cambie el label del drop
+        upload.setAcceptedFileTypes(".pdf","image/*");
         upload.getElement().executeJs("setTimeout(() => {" +
                 "const upload = document.querySelector('vaadin-upload');" +
                 "if (upload) {" +
@@ -202,7 +166,6 @@ public class EducaciónView extends Composite<VerticalLayout> {
                 "   }" +
                 "}" +
                 "}, 0);");
-
         upload.addSucceededListener(event -> {
             String fileName = event.getFileName();
             InputStream inputStream = archivo.getInputStream(fileName);
@@ -216,7 +179,7 @@ public class EducaciónView extends Composite<VerticalLayout> {
                 byte[] fileData = inputStream.readAllBytes();
                 Long ownerId = educacionView.getId();
 
-                boolean success = aas.crearArchivo(ownerId, fileName, fileData, uploadDateTime, tamanio, mimeType);
+                boolean success = aas.crearArchivo(ownerId, fileName,"Educación", fileData, uploadDateTime, tamanio, mimeType);
                 if (success) {
                     Notification.show("Archivo cargado con éxito");
                     refreshGrid();
@@ -228,64 +191,33 @@ public class EducaciónView extends Composite<VerticalLayout> {
             }
         });
 
-        getContent().add(upload);
-        getContent().add(gridAdjuntos);
-    }
+        if (fichaId != 0) {
+            // poblar campos con los datos que hay en la base de datos
+            educacionView = educacionService.obtenerPorFicha(fichaId);
+            inicializarGrid(); // datos adjuntos
+            refreshGrid(); // grilla datos ajuntos
+            poblarComponentes();
 
-    private void poblarComponentes() {
-        List<Nomencladora> listNomencladoras;
+            formLayout.add(comboBoxNivelEstudio, tallerCual, cursaActualmente, comboBoxNivelMaxEstudio, sabeDelEmpa,
+                    obsEmpa, observaciones, upload);
+            getContent().add(formLayout);
 
-        // NIVEL DE EDUCACION
-        listNomencladoras = nomencladoraService.obtenerPorTipo("NIVEL_EDUCACION");
-
-        comboBoxNivelEstudio.setItems(listNomencladoras);
-        comboBoxNivelEstudio.setItemLabelGenerator(Nomencladora::getDescripcion);
-        comboBoxNivelEstudio.setValue(educacionView.getNivelEstudiosNomencladora());// pone el valor de la db, si no lo
-                                                                                    // tenía no pone nada.
-
-        // NIVEL MAX DE EDUCACION
-        List<Nomencladora> listNomencladoras2;
-        listNomencladoras2 = nomencladoraService.obtenerPorTipo("NIVEL_EDUCACION");
-
-        comboBoxNivelMaxEstudio.setItems(listNomencladoras2);
-        comboBoxNivelMaxEstudio.setItemLabelGenerator(Nomencladora::getDescripcion);
-        comboBoxNivelMaxEstudio.setValue(educacionView.getNivelEstudiosNomencladora());// pone el valor de la db, si no
-                                                                                       // lo tenía no pone nada.
-
-        // si son nulos los lleno con nada para que no se rompa la vista
-        cursaActualmente
-                .setValue(educacionView.getCursaActualmente() != null ? educacionView.getCursaActualmente() : false);
-        tallerCual.setValue(educacionView.getTallerCual() != null ? educacionView.getTallerCual() : "");
-        observaciones.setValue(educacionView.getObservaciones() != null ? educacionView.getObservaciones() : "");
-        sabeDelEmpa.setValue(educacionView.getSabeDelEempa() != null ? educacionView.getSabeDelEempa() : false);
-        obsEmpa.setValue(educacionView.getObservacionesEempa() != null ? educacionView.getObservacionesEempa() : "");
-        refreshGrid();
-    }
-
-    public void actualizarEducacion() {
-        // viviendaView Es el objeto de vivienda
-
-        if (!this.fichaEditable) {
-            Notification.show("No tiene permiso para modificar esta ficha");
-            return;
-        } else {
-
-            educacionView.setNivelEstudiosNomencladora(comboBoxNivelEstudio.getValue());
-            educacionView.setTallerCual(tallerCual.getValue());
-            educacionView.setCursaActualmente(cursaActualmente.getValue());
-            educacionView.setMaxNivelEstudiosNomencladora(comboBoxNivelMaxEstudio.getValue());
-            educacionView.setObservaciones(observaciones.getValue());
-            educacionView.setSabeDelEempa(sabeDelEmpa.getValue());
-            educacionView.setObservacionesEempa(obsEmpa.getValue());
-            educacionService.actualizarEducacion(this.educacionView);
-
-            // Mostrar notificación de que se guardaron los datos correctamente
-            Notification notification = new Notification("Los datos se guardaron correctamente", 3000,
-                    Position.TOP_CENTER);
-            notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
-            notification.open();
-            return;
+            // actualizar datos
+            buttonPrimary.addClickListener(event -> {
+                // Obtener los valores de los campos del formulario
+                this.actualizarEducacion();
+            });
+            getContent().add(formLayout, buttonPrimary, gridAdjuntos);
         }
+    }
+
+    private void refreshGrid() {
+        List<ArchivoAdjuntoDTO> adjuntos = aas.obtenerPorArchivoOwnerYOrigen(this.educacionView.getId(),"Educación");
+        gridAdjuntos.setItems(adjuntos);
+    }
+
+    private StreamResource createStreamResource(ArchivoAdjunto archivo) {
+        return new StreamResource(archivo.getNombreArchivo(), () -> new ByteArrayInputStream(archivo.getData()));
     }
 
     private void inicializarGrid() {
@@ -324,6 +256,7 @@ public class EducaciónView extends Composite<VerticalLayout> {
                 } else {
                     Notification.show("No se pudo borrar el archivo.");
                 }
+
             });
 
             // si no tiene permiso para editar solo poner el de ver.
@@ -331,12 +264,60 @@ public class EducaciónView extends Composite<VerticalLayout> {
             return buttonLayout;
         }).setHeader("Acciones");
     }
-    private void refreshGrid() {
-        List<ArchivoAdjuntoDTO> adjuntos = aas.obtenerPorArchivoOwner(this.educacionView.getId());
-        gridAdjuntos.setItems(adjuntos);
+
+    private void poblarComponentes() {
+        List<Nomencladora> listNomencladoras;
+
+        // NIVEL DE EDUCACION
+        listNomencladoras = nomencladoraService.obtenerPorTipo("NIVEL_EDUCACION");
+
+        comboBoxNivelEstudio.setItems(listNomencladoras);
+        comboBoxNivelEstudio.setItemLabelGenerator(Nomencladora::getDescripcion);
+        comboBoxNivelEstudio.setValue(educacionView.getNivelEstudiosNomencladora());// pone el valor de la db, si no lo
+                                                                                    // tenía no pone nada.
+
+        // NIVEL MAX DE EDUCACION
+        List<Nomencladora> listNomencladoras2;
+        listNomencladoras2 = nomencladoraService.obtenerPorTipo("NIVEL_EDUCACION");
+
+        comboBoxNivelMaxEstudio.setItems(listNomencladoras2);
+        comboBoxNivelMaxEstudio.setItemLabelGenerator(Nomencladora::getDescripcion);
+        comboBoxNivelMaxEstudio.setValue(educacionView.getNivelEstudiosNomencladora());// pone el valor de la db, si no
+                                                                                       // lo tenía no pone nada.
+
+        // si son nulos los lleno con nada para que no se rompa la vista
+        cursaActualmente
+                .setValue(educacionView.getCursaActualmente() != null ? educacionView.getCursaActualmente() : false);
+        tallerCual.setValue(educacionView.getTallerCual() != null ? educacionView.getTallerCual() : "");
+        observaciones.setValue(educacionView.getObservaciones() != null ? educacionView.getObservaciones() : "");
+        sabeDelEmpa.setValue(educacionView.getSabeDelEempa() != null ? educacionView.getSabeDelEempa() : false);
+        obsEmpa.setValue(educacionView.getObservacionesEempa() != null ? educacionView.getObservacionesEempa() : "");
+
     }
 
-    private StreamResource createStreamResource(ArchivoAdjunto archivo) {
-        return new StreamResource(archivo.getNombreArchivo(), () -> new ByteArrayInputStream(archivo.getData()));
+    public void actualizarEducacion() {
+        // viviendaView Es el objeto de vivienda
+
+        if (!this.fichaEditable) {
+            Notification.show("No tiene permiso para modificar esta ficha");
+            return;
+        } else {
+
+            educacionView.setNivelEstudiosNomencladora(comboBoxNivelEstudio.getValue());
+            educacionView.setTallerCual(tallerCual.getValue());
+            educacionView.setCursaActualmente(cursaActualmente.getValue());
+            educacionView.setMaxNivelEstudiosNomencladora(comboBoxNivelMaxEstudio.getValue());
+            educacionView.setObservaciones(observaciones.getValue());
+            educacionView.setSabeDelEempa(sabeDelEmpa.getValue());
+            educacionView.setObservacionesEempa(obsEmpa.getValue());
+            educacionService.actualizarEducacion(this.educacionView);
+
+            // Mostrar notificación de que se guardaron los datos correctamente
+            Notification notification = new Notification("Los datos se guardaron correctamente", 3000,
+                    Position.TOP_CENTER);
+            notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
+            notification.open();
+            return;
+        }
     }
 }

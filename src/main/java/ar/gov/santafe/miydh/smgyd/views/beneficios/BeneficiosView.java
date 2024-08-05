@@ -10,7 +10,6 @@ import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
-import jakarta.annotation.PostConstruct;
 import jakarta.annotation.security.RolesAllowed;
 
 import java.io.ByteArrayInputStream;
@@ -18,11 +17,7 @@ import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.format.annotation.DateTimeFormat;
 
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.UI;
@@ -32,8 +27,6 @@ import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.dialog.Dialog;
-import com.vaadin.flow.component.formlayout.FormLayout;
-import com.vaadin.flow.component.formlayout.FormLayout.ResponsiveStep;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H5;
@@ -41,6 +34,8 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.Notification.Position;
+import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
@@ -52,10 +47,10 @@ import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.component.upload.receivers.MultiFileMemoryBuffer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.StreamRegistration;
 import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.server.VaadinSession;
+import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
 
 @PageTitle("Beneficios")
 @Route(value = "beneficios", layout = MainLayout.class)
@@ -68,7 +63,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
     private final ArchivoAdjuntoService aas;
 
     private Integer fichaId;
-    private Boolean fichaEditable;
+    // private Boolean fichaEditable;
 
     private Beneficio beneficiosView;
 
@@ -96,17 +91,17 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         aas = aaService;
         try {
             fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
-            fichaEditable = (boolean) VaadinSession.getCurrent().getAttribute("editable");
+            // fichaEditable = (boolean)
+            // VaadinSession.getCurrent().getAttribute("editable");
 
         } catch (Exception e) {
             fichaId = 0;
-            fichaEditable = false;
+            // fichaEditable = false;
             ventana = new Span();
             ventana.setVisible(false);
             ConfirmDialog dialog = new ConfirmDialog();
             dialog.setHeader("No existe una ficha asociada a la sesión");
             dialog.setText("Asegúrate de elegir una en la pestaña de ''Fichas''");
-            RouterLink link = new RouterLink("Ir a Fichas", FichasView.class);
             dialog.setConfirmText("Ir a ficha");
             dialog.addConfirmListener(event -> UI.getCurrent().navigate(FichasView.class));
             dialog.open();
@@ -115,29 +110,22 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         getContent().setWidth("100%");
         getContent().getStyle().set("flex-grow", "1");
 
-        HorizontalLayout layoutRow = new HorizontalLayout();
-        H5 h5 = new H5();
-        h5.setText("Ficha número:");
-        layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
-        h5.setWidth("max-content");
-        TextField field = new TextField();
-        // field.setEnabled(false);
-        field.setReadOnly(true);
-        field.setValue(String.valueOf(fichaId));
-        layoutRow.setWidthFull();
-        layoutRow.setHeight("min-content");
-        layoutRow.setAlignItems(Alignment.CENTER);
-        layoutRow.setJustifyContentMode(JustifyContentMode.END);
-        layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
-        // h5.setWidth("max-content");
-        field.setLabel("");
-        field.setWidth("min-content");
-        // field.setHeight("30px");
-        field.getStyle().setBackgroundColor("#d2b4de");
-        field.getStyle().setFontSize("18px");
+        HorizontalLayout horiz1 = new HorizontalLayout();
+        H5 fichaH5 = new H5("Ficha número: ");
+        TextField fichaTextField = new TextField();
+        fichaTextField.getStyle().setBackgroundColor("#d2b4de"); // color
+        fichaTextField.setReadOnly(true); // reborde
+        horiz1.add(fichaH5, fichaTextField);
+        horiz1.setWidthFull();
+        fichaTextField.setValue(String.valueOf(fichaId));
+        getContent().setFlexGrow(1.0, horiz1);
+        horiz1.addClassName(Gap.MEDIUM);
+        horiz1.setWidth("100%");
+        horiz1.setHeight("min-content");
+        horiz1.setAlignItems(Alignment.CENTER);
+        horiz1.setJustifyContentMode(JustifyContentMode.END);
+        getContent().add(horiz1);
 
-        layoutRow.add(h5, field);
-        getContent().add(layoutRow);
         inicializarComponentes();
 
     }
@@ -190,7 +178,8 @@ public class BeneficiosView extends Composite<VerticalLayout> {
                 .setHeader("Tipo Beneficio");
         grid.addColumn(Beneficio::getBeneficioSino).setHeader("Estado");
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        //String fInicioCobro = beneficio -> beneficio.getTipoBeneficioNomencladora().format(formatter);
+        // String fInicioCobro = beneficio ->
+        // beneficio.getTipoBeneficioNomencladora().format(formatter);
         grid.addColumn(beneficio -> beneficio.getFechaInicioCobro().format(formatter)).setHeader("Fecha inicio cobro");
 
         grid.addComponentColumn(item -> {
@@ -200,7 +189,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
             editButton.getElement().setAttribute("title", "Editar beneficio");// cartelito de ayuda
             editButton.addClickListener(e -> openEditDialog(item));
 
-            Button adjuntarButton = new Button(new Icon(VaadinIcon.PLUS));
+            Button adjuntarButton = new Button(new Icon(VaadinIcon.PAPERCLIP));
             adjuntarButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
             adjuntarButton.getElement().setAttribute("title", "Adjuntar Archivo");// cartelito de ayuda
             adjuntarButton.addClickListener(e -> openAdjuntarDialog(item));
@@ -308,7 +297,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         Dialog dialog = new Dialog();
         dialog.setCloseOnOutsideClick(false);
         dialog.setCloseOnEsc(false);
-        //dialog.setWidth("800px");
+        // dialog.setWidth("800px");
         VerticalLayout dialogLayout = new VerticalLayout();
         dialogLayout.setPadding(true);
         dialogLayout.setSpacing(true);
@@ -396,7 +385,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         dialog.setCloseOnOutsideClick(false);
         dialog.setCloseOnEsc(false);
         dialog.setWidth("1000px");
-        //dialog.setHeight("500px");
+        // dialog.setHeight("500px");
 
         VerticalLayout dialogLayout = new VerticalLayout();
         dialogLayout.setPadding(true);
@@ -415,7 +404,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         // upload.setWidthFull();
         upload.setWidth("100%");
         upload.setMaxFileSize(10 * 1024 * 1024);
-        upload.setAcceptedFileTypes(".pdf");
+        upload.setAcceptedFileTypes(".pdf","image/*");
 
         // js para que cambie el label del drop
         upload.getElement().executeJs("setTimeout(() => {" +
@@ -443,7 +432,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
                 // fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
                 // Long ownerId = fichaId;
 
-                boolean success = aas.crearArchivo(ownerId, fileName, fileData, uploadDateTime, tamanio, mimeType);
+                boolean success = aas.crearArchivo(ownerId, fileName, "Beneficio", fileData, uploadDateTime, tamanio, mimeType);
                 if (success) {
                     Notification.show("Archivo cargado con éxito");
                     refreshGridAdjuntos();
@@ -457,13 +446,13 @@ public class BeneficiosView extends Composite<VerticalLayout> {
 
         // Botón de cancelar
         Button cancelButton = new Button("Cerrar", event -> dialog.close());
-        dialogLayout.add(tipoBeneficioComboBox,upload,gridAdjuntos);
-        
+        dialogLayout.add(tipoBeneficioComboBox, upload, gridAdjuntos);
+
         // Agregar el botón a un diseño horizontal
         HorizontalLayout buttonLayout = new HorizontalLayout(cancelButton);
         buttonLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
         dialog.add(dialogLayout, buttonLayout);
-     
+
         refreshGridAdjuntos();
         dialog.open();
     }
@@ -472,7 +461,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         Dialog dialog = new Dialog();
         dialog.setCloseOnOutsideClick(false);
         dialog.setCloseOnEsc(false);
-        
+
         VerticalLayout dialogLayout = new VerticalLayout();
         dialogLayout.setPadding(true);
         dialogLayout.setSpacing(true);
@@ -489,9 +478,8 @@ public class BeneficiosView extends Composite<VerticalLayout> {
 
         DatePicker fechaInicioCobroPicker = new DatePicker("Fecha Inicio Cobro");
         fechaInicioCobroPicker.setValue(
-            aBeneficio.getFechaInicioCobro() != null ? aBeneficio.getFechaInicioCobro() : LocalDate.now());
+                aBeneficio.getFechaInicioCobro() != null ? aBeneficio.getFechaInicioCobro() : LocalDate.now());
 
-        
         TextField observaciones = new TextField("Observaciones");
         observaciones.setValue(aBeneficio.getObservaciones() != null ? aBeneficio.getObservaciones() : "");
 
@@ -506,7 +494,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
             // Guarda solo la fecha de baja
             aBeneficio.setFechaBaja(fechaBajaPicker.getValue() != null ? fechaBajaPicker.getValue() : LocalDate.now());
             aBeneficio.setBeneficioSino("Dado de baja");
-            beneficioService.actualizarBeneficio(aBeneficio);//llama al servicio para que 
+            beneficioService.actualizarBeneficio(aBeneficio);// llama al servicio para que
             // Actualizar la grid después de editar
             refreshGrid();
 
@@ -521,7 +509,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         dialogLayout.add(tipoBeneficioComboBox, beneficioComboBox, fechaInicioCobroPicker, fechaBajaPicker,
                 observaciones);
         dialog.add(dialogLayout);
-        dialog.add(saveButton,cancelButton);
+        dialog.add(saveButton, cancelButton);
         dialog.open();
     }
 
@@ -558,9 +546,15 @@ public class BeneficiosView extends Composite<VerticalLayout> {
                 aas.borrarArchivo(item.getId());
                 if (aas.borrarArchivo(item.getId())) {
                     refreshGridAdjuntos();
-                    Notification.show("Archivo borrado con éxito.");
+                    Notification notification = new Notification("Archivo borrado con éxito.", 3000,
+                            Position.TOP_CENTER);
+                    notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
+                    notification.open();
                 } else {
-                    Notification.show("No se pudo borrar el archivo.");
+                    Notification notification = new Notification("No se pudo borrar el archivo.", 3000,
+                            Position.TOP_CENTER);
+                    notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
+                    notification.open();
                 }
             });
 
@@ -571,7 +565,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
     }
 
     private void refreshGridAdjuntos() {
-        List<ArchivoAdjuntoDTO> adjuntos = aas.obtenerPorArchivoOwner(this.beneficiosView.getId());
+        List<ArchivoAdjuntoDTO> adjuntos = aas.obtenerPorArchivoOwnerYOrigen(this.beneficiosView.getId(),"Beneficio");
         gridAdjuntos.setItems(adjuntos);
     }
 

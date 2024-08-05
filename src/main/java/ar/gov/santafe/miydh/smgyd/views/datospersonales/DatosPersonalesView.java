@@ -30,7 +30,6 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.formlayout.FormLayout.ResponsiveStep;
 import com.vaadin.flow.component.grid.Grid;
-import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.H4;
 import com.vaadin.flow.component.html.H5;
@@ -52,7 +51,6 @@ import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.component.upload.receivers.MultiFileMemoryBuffer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.StreamRegistration;
 import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.server.VaadinSession;
@@ -73,8 +71,8 @@ import java.util.List;
 @RolesAllowed("USER")
 @Uses(Icon.class)
 public class DatosPersonalesView extends Composite<VerticalLayout> {
-    private final NomencladoraService nomencladoraService; //inyeccion de dependencia
-    private final PersonaService personaService; 
+    private final NomencladoraService nomencladoraService; // inyeccion de dependencia
+    private final PersonaService personaService;
     private final LocalidadService localidadService;
     private final PersonaConvivienteService personaConvivienteService;
     private final FichaService fichaService;
@@ -85,7 +83,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
     private Ficha fichaView;
     private Persona personaView;
 
-    //componentes
+    // componentes
     private TextField nombreT;
     private TextField apellidoT;
     private DatePicker fechaNacT;
@@ -93,7 +91,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
     private TextField dniT;
     private EmailField correoE;
     private Upload upload;
-    private ComboBox<Nomencladora> comboBoxGenero; 
+    private ComboBox<Nomencladora> comboBoxGenero;
     private ComboBox<Nomencladora> comboBoxOrientacion;
     private ToggleButton cambioRegistral;
     private ComboBox<String> comboBoxEstadocivil;
@@ -108,14 +106,14 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
     private TextField codigoAreaT;
     private TextField telefonoT;
     private TextField empresaTelfT;
-    private TextField codigoAreaAlT ;
+    private TextField codigoAreaAlT;
     private TextField telefonoAlT;
     private TextField empresaTelfAlT;
     private NumberField edadContacto;
     private TextField cbuT;
 
-    //componentes convivientes
-    private VerticalLayout convivienteAreaVerticalLayout;// aca va todo lo de conviviente 
+    // componentes convivientes
+    private VerticalLayout convivienteAreaVerticalLayout;// aca va todo lo de conviviente
 
     private HorizontalLayout tituloConvivientesHorizontal;
     private H3 tituloConvivientesH3;
@@ -124,12 +122,12 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
 
     private Dialog newConvivienteDialog;
     private VerticalLayout dialogVerticalLayout;
-    private TextField dniConvivienteTextField,nombreConvivienteTextField,apellidoConvivienteTextField;
+    private TextField dniConvivienteTextField, nombreConvivienteTextField, apellidoConvivienteTextField;
     private ComboBox<String> vinculoComboBox;
     private Button agregarConvivienteButton;
     private Button cancelarAgregarConvivienteButton;
 
-    //componentes de personas convivientes
+    // componentes de personas convivientes
     private Dialog personaConvivienteDialog;
     private TextField nombreConviviente;
     private TextField apellidoConviviente;
@@ -137,88 +135,78 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
     private TextField cuilConviviente;
     private TextField dniConviviente;
     private FormLayout convivienteFormLayout;
-    private Button salirDialogConvivienteButton;//si se ingresa en lectura y escritura 
+    private Button salirDialogConvivienteButton;// si se ingresa en lectura y escritura
     private Button actualizarConvivienteButton;// si se ingresa en escritura
 
     private List<PersonaConviviente> convivientesList;
 
     private Grid<ArchivoAdjuntoDTO> gridAdjuntos;
 
-    //atributos de sesión
+    // atributos de sesión
     private Integer fichaId;
     private Boolean fichaEditable;
 
-    public DatosPersonalesView(NomencladoraService nomencladoraS,PersonaService personaS,LocalidadService localidadS,FichaService fichaS,PersonaConvivienteService pcS,ArchivoAdjuntoService aaService) {
+    public DatosPersonalesView(NomencladoraService nomencladoraS, PersonaService personaS, LocalidadService localidadS,
+            FichaService fichaS, PersonaConvivienteService pcS, ArchivoAdjuntoService aaService) {
         nomencladoraService = nomencladoraS;
-        personaService=personaS;
-        localidadService=localidadS;
-        fichaService=fichaS;
-        personaConvivienteService=pcS;
-        aas=aaService;
-        convivientesList=new ArrayList<PersonaConviviente>();
-        //fin de inyección de dependencias
-        
-        try{        
-            fichaId= (int) VaadinSession.getCurrent().getAttribute("fichaId");
-            //LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
+        personaService = personaS;
+        localidadService = localidadS;
+        fichaService = fichaS;
+        personaConvivienteService = pcS;
+        aas = aaService;
+        convivientesList = new ArrayList<PersonaConviviente>();
+        // fin de inyección de dependencias
+
+        try {
+            fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
+            // LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
             fichaEditable = (boolean) VaadinSession.getCurrent().getAttribute("editable");
-            //buscar datos asociados a esta entidad mediante su servicio
-            } catch (Exception e ){
-                fichaId=0;
-                fichaEditable=false;
-                ventana = new Span(); //aviso de si no tiene ficha
-                ventana.setVisible(false);
-                ConfirmDialog dialog = new ConfirmDialog(); //ventana de dialogo
-                dialog.setHeader("No existe una ficha asociada a la sesión");
-                dialog.setText(
-                "Asegúrate de elegir una en la pestaña de ''Fichas''");
-                RouterLink link = new RouterLink("Ir a Fichas", FichasView.class); //se crea el link a fichas
-        
-                dialog.setConfirmText("Ir a ficha");
-                dialog.addConfirmListener(event -> {
-                   // setStatus("Saved");
-                    UI.getCurrent().navigate(FichasView.class); //se agrega al boton "ir a ficha" el link creado
-                });
-                dialog.open(); //se agrega a la vista la ventana 
-            }
-        
+            // buscar datos asociados a esta entidad mediante su servicio
+        } catch (Exception e) {
+            fichaId = 0;
+            fichaEditable = false;
+            ventana = new Span(); // aviso de si no tiene ficha
+            ventana.setVisible(false);
+            ConfirmDialog dialog = new ConfirmDialog(); // ventana de dialogo
+            dialog.setHeader("No existe una ficha asociada a la sesión");
+            dialog.setText(
+                    "Asegúrate de elegir una en la pestaña de ''Fichas''");
+            dialog.setConfirmText("Ir a ficha");
+            dialog.addConfirmListener(event -> {
+                // setStatus("Saved");
+                UI.getCurrent().navigate(FichasView.class); // se agrega al boton "ir a ficha" el link creado
+            });
+            dialog.open(); // se agrega a la vista la ventana
+        }
 
-        HorizontalLayout layoutRow = new HorizontalLayout();
-        layoutRow.setAlignItems(FlexComponent.Alignment.CENTER);
-        H5 h5 = new H5();
-        h5.setText("Ficha número:");
-        layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
-        h5.setWidth("max-content");
-        TextField field = new TextField();
-        //field.setEnabled(false);
-        field.setReadOnly(true);
-        field.setLabel("Ficha número");
-        field.setValue(Integer.toString(fichaId));
-        layoutRow.setWidthFull();
-        layoutRow.setHeight("min-content");
-        layoutRow.setAlignItems(Alignment.CENTER);
-        layoutRow.setJustifyContentMode(JustifyContentMode.END);
-        layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
-        h5.setWidth("max-content");
-        field.setLabel("");
-        field.setWidth("min-content");
-        field.getStyle().setBackgroundColor("#d2b4de");
-        field.getStyle().setFontSize("18px");
-      //  field.setHeight("30px");
-        layoutRow.add(h5, field);
-        getContent().add(layoutRow);
+        // ficha numero
+        HorizontalLayout horiz1 = new HorizontalLayout();
+        H5 fichaH5 = new H5("Ficha número: ");
+        TextField fichaTextField = new TextField();
+        fichaTextField.getStyle().setBackgroundColor("#d2b4de"); // color
+        fichaTextField.setReadOnly(true); // reborde
+        horiz1.add(fichaH5, fichaTextField);
+        horiz1.setWidthFull();
+        fichaTextField.setValue(String.valueOf(fichaId));
+        getContent().setFlexGrow(1.0, horiz1);
+        horiz1.addClassName(Gap.MEDIUM);
+        horiz1.setWidth("100%");
+        horiz1.setHeight("min-content");
+        horiz1.setAlignItems(Alignment.CENTER);
+        horiz1.setJustifyContentMode(JustifyContentMode.END);
+        getContent().add(horiz1);
 
-        //formulario
+        // formulario
         FormLayout formLayout = new FormLayout();
         getContent().setWidth("100%");
         getContent().getStyle().set("flex-grow", "1");
         getContent().setAlignItems(Alignment.CENTER);
-        
+
         this.inicializarComponentes();
-        personaView=new Persona();
-        if(fichaId!=0){
-            fichaView=fichaS.obtenerPorId(fichaId);
-            personaView=fichaView.getPersonaPersona();
+        personaView = new Persona();
+        if (fichaId != 0) {
+            fichaView = fichaService.obtenerPorId(fichaId);
+            personaView = fichaView.getPersonaPersona();
             this.poblarComponentes();
         }
 
@@ -228,31 +216,30 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         upload.setWidthFull();
         upload.setMaxFileSize(10 * 1024 * 1024);
         upload.setAcceptedFileTypes(".pdf");
-        //js para que cambie el label del drop
+        // js para que cambie el label del drop
         upload.getElement().executeJs("setTimeout(() => {" +
-        "const upload = document.querySelector('vaadin-upload');" +
-        "if (upload) {" +
-        "   const dropArea = upload.shadowRoot.querySelector('[part=drop-label]');" +
-        "   if (dropArea) {" +
-        "       dropArea.textContent = 'Soltar Archivo';" +
-        "   }" +
-        "}" +
-        "}, 0);");
+                "const upload = document.querySelector('vaadin-upload');" +
+                "if (upload) {" +
+                "   const dropArea = upload.shadowRoot.querySelector('[part=drop-label]');" +
+                "   if (dropArea) {" +
+                "       dropArea.textContent = 'Soltar Archivo';" +
+                "   }" +
+                "}" +
+                "}, 0);");
         upload.addSucceededListener(event -> {
             String fileName = event.getFileName();
             InputStream inputStream = archivo.getInputStream(fileName);
-            String mimeType=event.getMIMEType();
-            Double tamanioMb=((event.getContentLength()/1024.0)/1024.0);
-            String tamanio=Double.toString(tamanioMb).substring(0, 5)+" Mb";
+            String mimeType = event.getMIMEType();
+            Double tamanioMb = ((event.getContentLength() / 1024.0) / 1024.0);
+            String tamanio = Double.toString(tamanioMb).substring(0, 5) + " Mb";
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm - dd/MM/yyyy");
             String uploadDateTime = LocalDateTime.now().format(formatter);
-
 
             try {
                 byte[] fileData = inputStream.readAllBytes();
                 Long ownerId = personaView.getId();
 
-                boolean success = aas.crearArchivo(ownerId, fileName, fileData,uploadDateTime,tamanio,mimeType);
+                boolean success = aas.crearArchivo(ownerId, fileName, "Datos personales", fileData, uploadDateTime, tamanio, mimeType);
                 if (success) {
                     Notification.show("Archivo cargado con éxito");
                     refreshGrid();
@@ -263,67 +250,55 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
                 Notification.show("Error al procesar el archivo: " + e.getMessage());
             }
         });
-    
+
         HorizontalLayout layoutButton = new HorizontalLayout();
-        Button  buttonPrimary = new Button();
+        Button buttonPrimary = new Button();
         layoutButton.addClassName(Gap.MEDIUM);
         layoutButton.setWidth("100%");
         layoutButton.setJustifyContentMode(JustifyContentMode.END);
         buttonPrimary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         buttonPrimary.setText("Actualizar Datos");
-     
+
         layoutButton.add(buttonPrimary);
-    
 
         buttonPrimary.addClickListener(e -> {
             this.actualizarPersona();
         });
+        H4 domicilioLegal = new H4("Domicilio Legal");
+        H4 domicilioReal = new H4("Domicilio Real");
+        H4 telfPrincipal = new H4("Teléfono principal");
+        H4 telfSecundario = new H4("Teléfono secundario");
 
-        
-        
-        //accion de la subida del archivo va aca
-        upload.addSucceededListener(event -> {
-            String fileName = event.getFileName();
-            InputStream inputStream = archivo.getInputStream(fileName);
-
-            // Do something with the file data
-            // processFile(inputStream, fileName);
-        });
-        H4 domicilioLegal=new H4("Domicilio Legal");
-        H4 domicilioReal=new H4("Domicilio Real");
-        H4 telfPrincipal=new H4("Teléfono principal");
-        H4 telfSecundario=new H4("Teléfono secundario");
-
-        //centro los elementos
+        // centro los elementos
         getContent().setAlignItems(Alignment.CENTER);
-        formLayout.add(apellidoT,nombreT,dniT,
-            cuilT,fechaNacT,correoE,
-            comboBoxGenero,comboBoxOrientacion,cambioRegistral,
-            comboBoxEstadocivil,edadContacto,cbuT,
-            domicilioLegal,
-            comboBoxLocalidadDoc,new HorizontalLayout(),new HorizontalLayout(),
-            calleLegalT,alturaLegalT,departamentoLegalT,
-            domicilioReal,
-            comboBoxLocalidadReal,new HorizontalLayout(),new HorizontalLayout(),
-            calleResidenciaT,alturaResidenciaT,departamentoRealT,
-            telfPrincipal,
-            codigoAreaT,telefonoT,empresaTelfT,
-            telfSecundario,
-            codigoAreaAlT,telefonoAlT,empresaTelfAlT);
+        formLayout.add(apellidoT, nombreT, dniT,
+                cuilT, fechaNacT, correoE,
+                comboBoxGenero, comboBoxOrientacion, cambioRegistral,
+                comboBoxEstadocivil, edadContacto, cbuT,
+                domicilioLegal,
+                comboBoxLocalidadDoc, new HorizontalLayout(), new HorizontalLayout(),
+                calleLegalT, alturaLegalT, departamentoLegalT,
+                domicilioReal,
+                comboBoxLocalidadReal, new HorizontalLayout(), new HorizontalLayout(),
+                calleResidenciaT, alturaResidenciaT, departamentoRealT,
+                telfPrincipal,
+                codigoAreaT, telefonoT, empresaTelfT,
+                telfSecundario,
+                codigoAreaAlT, telefonoAlT, empresaTelfAlT);
         formLayout.setResponsiveSteps(new ResponsiveStep("0", 3));
         formLayout.setColspan(domicilioLegal, 3);
         formLayout.setColspan(domicilioReal, 3);
         formLayout.setColspan(telfPrincipal, 3);
         formLayout.setColspan(telfSecundario, 3);
         upload.setWidth("97%");
-        H3 archAdjun=new H3("Archivos adjuntos");
-        getContent().add(formLayout,layoutButton,convivienteAreaVerticalLayout,archAdjun,upload,gridAdjuntos);
+        H3 archAdjun = new H3("Archivos adjuntos");
+        getContent().add(formLayout, layoutButton, convivienteAreaVerticalLayout, archAdjun, upload, gridAdjuntos);
     }
 
-    public void poblarComponentes(){
+    public void poblarComponentes() {
         nombreT.setValue(personaView.getNombre() != null ? personaView.getNombre() : "");
         apellidoT.setValue(personaView.getApellido() != null ? personaView.getApellido() : "");
-        fechaNacT.setValue(personaView.getFNac() != null ? personaView.getFNac() : LocalDate.of(1980,01,01));
+        fechaNacT.setValue(personaView.getFNac() != null ? personaView.getFNac() : LocalDate.of(1980, 01, 01));
         cuilT.setValue(personaView.getCuil() != null ? personaView.getCuil() : "");
         dniT.setValue(personaView.getNrodoc());
         correoE.setValue(personaView.getMail() != null ? personaView.getMail() : "");
@@ -332,18 +307,31 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         comboBoxEstadocivil.setValue(personaView.getEstadoCivil());
         comboBoxLocalidadDoc.setValue(personaView.getLocalidadDni());
         calleLegalT.setValue(personaView.getCalleLegal() != null ? personaView.getCalleLegal() : "");
-        alturaLegalT.setValue(personaView.getNroLegal() != null ? (double) personaView.getNroLegal() : 0); // Assuming it's a Double type
+        alturaLegalT.setValue(personaView.getNroLegal() != null ? (double) personaView.getNroLegal() : 0); // Assuming
+                                                                                                           // it's a
+                                                                                                           // Double
+                                                                                                           // type
         comboBoxLocalidadReal.setValue(personaView.getLocalidadReal());
         calleResidenciaT.setValue(personaView.getCalleResidencia() != null ? personaView.getCalleResidencia() : "");
-        alturaResidenciaT.setValue(personaView.getNroResidencia() != null ? (double) personaView.getNroResidencia() : 0); // Assuming it's a Double type
+        alturaResidenciaT
+                .setValue(personaView.getNroResidencia() != null ? (double) personaView.getNroResidencia() : 0); // Assuming
+                                                                                                                 // it's
+                                                                                                                 // a
+                                                                                                                 // Double
+                                                                                                                 // type
         codigoAreaT.setValue(personaView.getCodArea() != null ? personaView.getCodArea() : "");
         telefonoT.setValue(personaView.getTelefono() != null ? personaView.getTelefono() : "");
         codigoAreaAlT.setValue(personaView.getCodAreaOtro() != null ? personaView.getCodAreaOtro() : "");
         telefonoAlT.setValue(personaView.getTelefonoOtro() != null ? personaView.getTelefonoOtro() : "");
-        edadContacto.setValue(personaView.getEdad1erContacto() != null ? (double)personaView.getEdad1erContacto() : 0); // Assuming it's a Double type
+        edadContacto.setValue(personaView.getEdad1erContacto() != null ? (double) personaView.getEdad1erContacto() : 0); // Assuming
+                                                                                                                         // it's
+                                                                                                                         // a
+                                                                                                                         // Double
+                                                                                                                         // type
         comboBoxGenero.setValue(personaView.getGeneroNomencladora());
         comboBoxOrientacion.setValue(personaView.getOrientacionSexualNomencladora());
-        departamentoLegalT.setValue(personaView.getDeptoInternoLegal() != null ? personaView.getDeptoInternoLegal() : "");
+        departamentoLegalT
+                .setValue(personaView.getDeptoInternoLegal() != null ? personaView.getDeptoInternoLegal() : "");
         departamentoRealT.setValue(personaView.getDeptoInternoReal() != null ? personaView.getDeptoInternoReal() : "");
         empresaTelfT.setValue(personaView.getEmpresaTelf() != null ? personaView.getEmpresaTelf() : "");
         empresaTelfAlT.setValue(personaView.getEmpresaTelfAlt() != null ? personaView.getEmpresaTelfAlt() : "");
@@ -359,10 +347,10 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         dniT = new TextField("DNI");
         dniT.setEnabled(false);
         correoE = new EmailField("Correo Electrónico");
-        cbuT=new TextField("CBU");
+        cbuT = new TextField("CBU");
         cambioRegistral = new ToggleButton("Cambio registral?");
         comboBoxEstadocivil = new ComboBox<String>("Estado civil");
-        comboBoxEstadocivil.setItems(List.of("Casada/o/e","En pareja","Soltera/o/e","Viuda/o/e"));
+        comboBoxEstadocivil.setItems(List.of("Casada/o/e", "En pareja", "Soltera/o/e", "Viuda/o/e"));
         comboBoxLocalidadDoc = new ComboBox<String>("Localidad documento");
         comboBoxLocalidadDoc.setItems(localidadService.obtenerNombresLocalidades());
         comboBoxLocalidadDoc.setAllowCustomValue(true);// por si en el dni figura en otra prov
@@ -372,8 +360,8 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         departamentoLegalT = new TextField("Departamento/interno documento");
 
         List<Localidad> listLocalidades;
-        listLocalidades=localidadService.traerTodas();
-        comboBoxLocalidadReal = new ComboBox<Localidad>("Localidad real"); //es el de residencia
+        listLocalidades = localidadService.traerTodas();
+        comboBoxLocalidadReal = new ComboBox<Localidad>("Localidad real"); // es el de residencia
         comboBoxLocalidadReal.setItems(listLocalidades);
         comboBoxLocalidadReal.setItemLabelGenerator(Localidad::getLocalidad);
 
@@ -383,54 +371,54 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         codigoAreaT = new TextField("Código de Area");
         codigoAreaT.setHelperText("sin 0");
         telefonoT = new TextField("Teléfono");
-        empresaTelfT= new TextField("Empresa telefónica");
+        empresaTelfT = new TextField("Empresa telefónica");
         codigoAreaAlT = new TextField("Código de Area");
         codigoAreaAlT.setHelperText("sin 0");
         telefonoAlT = new TextField("Teléfono");
-        empresaTelfAlT= new TextField("Empresa telefónica");
+        empresaTelfAlT = new TextField("Empresa telefónica");
         edadContacto = new NumberField("Edad en el primer contacto");
 
         List<Nomencladora> listNomencladoras;
 
-        listNomencladoras=nomencladoraService.obtenerPorTipo(TipoNomecladora.TIPO_GENERO.toString());
+        listNomencladoras = nomencladoraService.obtenerPorTipo(TipoNomecladora.TIPO_GENERO.toString());
         comboBoxGenero = new ComboBox<>("Género");
         comboBoxGenero.setItems(listNomencladoras);
         comboBoxGenero.setItemLabelGenerator(Nomencladora::getDescripcion);
 
-        listNomencladoras=nomencladoraService.obtenerPorTipo(TipoNomecladora.TIPO_ORIENTACION.toString());
+        listNomencladoras = nomencladoraService.obtenerPorTipo(TipoNomecladora.TIPO_ORIENTACION.toString());
         comboBoxOrientacion = new ComboBox<>("Orientación sexual");
         comboBoxOrientacion.setItems(listNomencladoras);
         comboBoxOrientacion.setItemLabelGenerator(Nomencladora::getDescripcion);
 
-        //seccion convivientes
-        convivienteAreaVerticalLayout=new VerticalLayout();
-        tituloConvivientesHorizontal=new HorizontalLayout();
+        // seccion convivientes
+        convivienteAreaVerticalLayout = new VerticalLayout();
+        tituloConvivientesHorizontal = new HorizontalLayout();
         tituloConvivientesHorizontal.setAlignItems(FlexComponent.Alignment.CENTER);
-        tituloConvivientesH3=new H3("Convivientes:  ");
-        newConvivienteButton=new Button("");
+        tituloConvivientesH3 = new H3("Convivientes:  ");
+        newConvivienteButton = new Button("");
         newConvivienteButton.setIcon(VaadinIcon.PLUS.create());
-        newConvivienteButton.addClickListener(e->{
+        newConvivienteButton.addClickListener(e -> {
             newConvivienteDialog.open();
         });
-        tituloConvivientesHorizontal.add(tituloConvivientesH3,newConvivienteButton);
-        
-        gridConvivientes= new Grid<PersonaConviviente>(PersonaConviviente.class);
+        tituloConvivientesHorizontal.add(tituloConvivientesH3, newConvivienteButton);
+
+        gridConvivientes = new Grid<PersonaConviviente>(PersonaConviviente.class);
         gridConvivientes.removeAllColumns();
-        gridConvivientes.addColumn(conviviente -> conviviente.getPersona().getNombre()).setHeader("Nombres");
-        gridConvivientes.addColumn(conviviente -> conviviente.getPersona().getApellido()).setHeader("Apellidos");
+        gridConvivientes.addColumn(PersonaConviviente::getNombres).setHeader("Nombres");
+        gridConvivientes.addColumn(PersonaConviviente::getApellidos).setHeader("Apellidos");
         gridConvivientes.addColumn(PersonaConviviente::getVinculo).setHeader("Vínculo");
         gridConvivientes.addComponentColumn(item -> {
-            Button buttonView=new Button("");
+            Button buttonView = new Button("");
             buttonView.setIcon(VaadinIcon.SEARCH.create());
-            buttonView.addClickListener(e->{
-                showViewConvivienteDialog(item.getPersona().getNrodoc(),item.getVinculo());
+            buttonView.addClickListener(e -> {
+                showViewConvivienteDialog(item.getPersona().getNrodoc(), item.getVinculo());
             });
-            Button buttonEdit=new Button("");
+            Button buttonEdit = new Button("");
             buttonEdit.setIcon(VaadinIcon.PENCIL.create());
-            buttonEdit.addClickListener(e->{
-                showEditConvivienteDialog(item.getPersona().getNrodoc(),item.getVinculo());
+            buttonEdit.addClickListener(e -> {
+                showEditConvivienteDialog(item.getPersona().getNrodoc(), item.getVinculo());
             });
-            Button removeConviviente=new Button("Desasociar");
+            Button removeConviviente = new Button("Desasociar");
             removeConviviente.setIcon(VaadinIcon.CLOSE_CIRCLE.create());
             removeConviviente.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
             removeConviviente.addClickListener(c -> {
@@ -438,27 +426,29 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
                 actualizarListaConvivientes();
             });
 
-            //si no tiene permiso para editar solo poner el de ver.
-            HorizontalLayout buttonLayout= new HorizontalLayout(buttonView,buttonEdit,removeConviviente);
+            // si no tiene permiso para editar solo poner el de ver.
+            HorizontalLayout buttonLayout = new HorizontalLayout(buttonView, buttonEdit, removeConviviente);
             return buttonLayout;
         });
-        convivienteAreaVerticalLayout.add(tituloConvivientesHorizontal,gridConvivientes);
-    
-        newConvivienteDialog=new Dialog("Agregar conviviente");
-        dialogVerticalLayout=new VerticalLayout();
-        dniConvivienteTextField=new TextField("DNI: ");
+        convivienteAreaVerticalLayout.add(tituloConvivientesHorizontal, gridConvivientes);
+
+        newConvivienteDialog = new Dialog("Agregar conviviente");
+        dialogVerticalLayout = new VerticalLayout();
+        dniConvivienteTextField = new TextField("DNI: ");
         nombreConvivienteTextField = new TextField("Nombres: ");
         apellidoConvivienteTextField = new TextField("Apellidos: ");
-        List<String> vinculosList=nomencladoraService.obtenerDescripcionesPorTipo("VINCULO");
+        List<String> vinculosList = nomencladoraService.obtenerDescripcionesPorTipo("VINCULO");
         vinculoComboBox = new ComboBox<String>("Vínculo: ");
         vinculoComboBox.setItems(vinculosList);
         vinculoComboBox.setAllowCustomValue(true);
-        agregarConvivienteButton= new Button("Agregar");
+        agregarConvivienteButton = new Button("Agregar");
         agregarConvivienteButton.addClickListener(e -> {
-            //nueva entrada tabla conviviente
-            if(personaConvivienteService.crearConviviente(fichaId, dniConvivienteTextField.getValue(),vinculoComboBox.getValue(),nombreConvivienteTextField.getValue(),apellidoConvivienteTextField.getValue())){
+            // nueva entrada tabla conviviente
+            if (personaConvivienteService.crearConviviente(fichaId, "",dniConvivienteTextField.getValue(),
+                    vinculoComboBox.getValue(), nombreConvivienteTextField.getValue(),
+                    apellidoConvivienteTextField.getValue())) {
                 Notification.show("Se asoció un conviviente con éxito");
-            }else {
+            } else {
                 Notification.show("Error no fue posible asociar conviviente");
             }
             newConvivienteDialog.close();
@@ -475,33 +465,36 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
             apellidoConvivienteTextField.setValue("");
         });
         cancelarAgregarConvivienteButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-        convivienteAreaVerticalLayout.add(tituloConvivientesHorizontal,gridConvivientes);
-        dialogVerticalLayout.add(dniConvivienteTextField,nombreConvivienteTextField,apellidoConvivienteTextField,vinculoComboBox);
+        convivienteAreaVerticalLayout.add(tituloConvivientesHorizontal, gridConvivientes);
+        dialogVerticalLayout.add(dniConvivienteTextField, nombreConvivienteTextField, apellidoConvivienteTextField,
+                vinculoComboBox);
         newConvivienteDialog.add(dialogVerticalLayout);
 
-        newConvivienteDialog.getFooter().add(cancelarAgregarConvivienteButton,agregarConvivienteButton);
+        newConvivienteDialog.getFooter().add(cancelarAgregarConvivienteButton, agregarConvivienteButton);
         inicializarGrid();
     }
 
     private void showViewConvivienteDialog(String nrodoc, String aVinculo) {
         personaConvivienteDialog = new Dialog(aVinculo);
-        Persona personaConviviente= personaService.obtenerCrearPersona(nrodoc);
-        nombreConviviente =new TextField("Nombre/s: ");
+        Persona personaConviviente = personaService.obtenerCrearPersona(nrodoc);
+        nombreConviviente = new TextField("Nombre/s: ");
         nombreConviviente.setValue(personaConviviente.getNombre() != null ? personaConviviente.getNombre() : "");
-        apellidoConviviente=new TextField("Apellido/s: ");
+        apellidoConviviente = new TextField("Apellido/s: ");
         apellidoConviviente.setValue(personaConviviente.getApellido() != null ? personaConviviente.getApellido() : "");
-        fechaNacConviviente=new DatePicker("Fecha de nacimiento: ");
-        fechaNacConviviente.setValue(personaConviviente.getFNac() != null ? personaConviviente.getFNac() : LocalDate.of(1990,01,01));
-        cuilConviviente=new TextField("CUIL: ");
+        fechaNacConviviente = new DatePicker("Fecha de nacimiento: ");
+        fechaNacConviviente.setValue(
+                personaConviviente.getFNac() != null ? personaConviviente.getFNac() : LocalDate.of(1990, 01, 01));
+        cuilConviviente = new TextField("CUIL: ");
         cuilConviviente.setValue(personaConviviente.getCuil() != null ? personaConviviente.getCuil() : "");
-        dniConviviente=new TextField("DNI: ");
+        dniConviviente = new TextField("DNI: ");
         dniConviviente.setValue(personaConviviente.getNrodoc() != null ? personaConviviente.getNrodoc() : "");
-        convivienteFormLayout=new FormLayout();
+        convivienteFormLayout = new FormLayout();
         convivienteFormLayout.setResponsiveSteps(new ResponsiveStep("0px", 2));
-        convivienteFormLayout.add(dniConviviente,cuilConviviente,nombreConviviente,apellidoConviviente,fechaNacConviviente);
+        convivienteFormLayout.add(dniConviviente, cuilConviviente, nombreConviviente, apellidoConviviente,
+                fechaNacConviviente);
         convivienteFormLayout.setEnabled(false);
-        salirDialogConvivienteButton=new Button("Cerrar");
-        salirDialogConvivienteButton.addClickListener(c->{
+        salirDialogConvivienteButton = new Button("Cerrar");
+        salirDialogConvivienteButton.addClickListener(c -> {
             personaConvivienteDialog.close();
         });
         personaConvivienteDialog.add(convivienteFormLayout);
@@ -511,28 +504,30 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
 
     private void showEditConvivienteDialog(String nrodoc, String aVinculo) {
         personaConvivienteDialog = new Dialog(aVinculo);
-        Persona personaConviviente= personaService.obtenerCrearPersona(nrodoc);
-        nombreConviviente =new TextField("Nombre/s: ");
+        Persona personaConviviente = personaService.obtenerCrearPersona(nrodoc);
+        nombreConviviente = new TextField("Nombre/s: ");
         nombreConviviente.setValue(personaConviviente.getNombre() != null ? personaConviviente.getNombre() : "");
-        apellidoConviviente=new TextField("Apellido/s: ");
+        apellidoConviviente = new TextField("Apellido/s: ");
         apellidoConviviente.setValue(personaConviviente.getApellido() != null ? personaConviviente.getApellido() : "");
-        fechaNacConviviente=new DatePicker("Fecha de nacimiento: ");
-        fechaNacConviviente.setValue(personaConviviente.getFNac() != null ? personaConviviente.getFNac() : LocalDate.of(1990,01,01));
-        cuilConviviente=new TextField("CUIL: ");
+        fechaNacConviviente = new DatePicker("Fecha de nacimiento: ");
+        fechaNacConviviente.setValue(
+                personaConviviente.getFNac() != null ? personaConviviente.getFNac() : LocalDate.of(1990, 01, 01));
+        cuilConviviente = new TextField("CUIL: ");
         cuilConviviente.setValue(personaConviviente.getCuil() != null ? personaConviviente.getCuil() : "");
-        dniConviviente=new TextField("DNI: ");
+        dniConviviente = new TextField("DNI: ");
         dniConviviente.setValue(personaConviviente.getNrodoc() != null ? personaConviviente.getNrodoc() : "");
         dniConviviente.setEnabled(false);
-        convivienteFormLayout=new FormLayout();
+        convivienteFormLayout = new FormLayout();
         convivienteFormLayout.setResponsiveSteps(new ResponsiveStep("0px", 2));
-        convivienteFormLayout.add(dniConviviente,cuilConviviente,nombreConviviente,apellidoConviviente,fechaNacConviviente);
-        
-        salirDialogConvivienteButton=new Button("Cerrar");
-        salirDialogConvivienteButton.addClickListener(c->{
+        convivienteFormLayout.add(dniConviviente, cuilConviviente, nombreConviviente, apellidoConviviente,
+                fechaNacConviviente);
+
+        salirDialogConvivienteButton = new Button("Cerrar");
+        salirDialogConvivienteButton.addClickListener(c -> {
             personaConvivienteDialog.close();
         });
-        actualizarConvivienteButton=new Button("Actualizar");
-        actualizarConvivienteButton.addClickListener(c->{
+        actualizarConvivienteButton = new Button("Actualizar");
+        actualizarConvivienteButton.addClickListener(c -> {
             personaConviviente.setNombre(nombreConviviente.getValue());
             personaConviviente.setApellido(apellidoConviviente.getValue());
             personaConviviente.setFechaBaja(fechaNacConviviente.getValue());
@@ -542,17 +537,17 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
             personaConvivienteDialog.close();
         });
         personaConvivienteDialog.add(convivienteFormLayout);
-        personaConvivienteDialog.getFooter().add(salirDialogConvivienteButton,actualizarConvivienteButton);
+        personaConvivienteDialog.getFooter().add(salirDialogConvivienteButton, actualizarConvivienteButton);
         personaConvivienteDialog.open();
     }
 
     private void actualizarListaConvivientes() {
-        convivientesList=personaConvivienteService.obtenerConvivientes(fichaId);
+        convivientesList = personaConvivienteService.obtenerConvivientes(fichaId);
         gridConvivientes.setItems(convivientesList);
     }
 
-    private void actualizarPersona(){
-        if(fichaEditable){
+    private void actualizarPersona() {
+        if (fichaEditable) {
             personaView.setNombre(nombreT.getValue());
             personaView.setApellido(apellidoT.getValue());
             personaView.setFNac(fechaNacT.getValue());
@@ -562,17 +557,17 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
             personaView.setEstadoCivil(comboBoxEstadocivil.getValue());
             personaView.setLocalidadDni(comboBoxLocalidadDoc.getValue());
             personaView.setCalleLegal(calleLegalT.getValue());
-            personaView.setNroLegal((int)Math.round(alturaLegalT.getValue()));
+            personaView.setNroLegal((int) Math.round(alturaLegalT.getValue()));
             personaView.setLocalidadReal(comboBoxLocalidadReal.getValue());
             personaView.setCalleResidencia(calleResidenciaT.getValue());
-            personaView.setNroResidencia((int)Math.round(alturaResidenciaT.getValue()));
+            personaView.setNroResidencia((int) Math.round(alturaResidenciaT.getValue()));
             personaView.setDeptoInternoLegal(departamentoLegalT.getValue());
             personaView.setDeptoInternoReal(departamentoRealT.getValue());
             personaView.setCodArea(codigoAreaT.getValue());
             personaView.setTelefono(telefonoT.getValue());
-            personaView.setCodAreaOtro(codigoAreaAlT.getValue()); 
+            personaView.setCodAreaOtro(codigoAreaAlT.getValue());
             personaView.setTelefonoOtro(telefonoAlT.getValue());
-            personaView.setEdad1erContacto((int)Math.round(edadContacto.getValue()));
+            personaView.setEdad1erContacto((int) Math.round(edadContacto.getValue()));
             personaView.setGeneroNomencladora(comboBoxGenero.getValue());
             personaView.setOrientacionSexualNomencladora(comboBoxOrientacion.getValue());
             personaView.setCbu(cbuT.getValue());
@@ -590,29 +585,30 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
     }
 
     private void inicializarGrid() {
-        gridAdjuntos=new Grid<ArchivoAdjuntoDTO>();
+        gridAdjuntos = new Grid<ArchivoAdjuntoDTO>();
         gridAdjuntos.removeAllColumns();
         gridAdjuntos.addColumn(item -> item.getNombreArchivo()).setHeader("Archivo");
         gridAdjuntos.addColumn(item -> item.getTamanioArchivo()).setHeader("Tamaño");
         gridAdjuntos.addColumn(item -> item.getFechaHoraSubida()).setHeader("Fecha");
         gridAdjuntos.addComponentColumn(item -> {
-            Button downloadButton=new Button("Descargar");
+            Button downloadButton = new Button("Descargar");
             downloadButton.setIcon(VaadinIcon.DOWNLOAD.create());
-            downloadButton.addClickListener(e->{
-                ArchivoAdjunto archivoDescarga=aas.obtenerArchivoPorId(item.getId());
+            downloadButton.addClickListener(e -> {
+                ArchivoAdjunto archivoDescarga = aas.obtenerArchivoPorId(item.getId());
                 if (archivoDescarga != null) {
-                StreamResource streamResource = createStreamResource(archivoDescarga);
-                // Register the resource and get its URL
-                StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(streamResource);
-                String resourceUrl = registration.getResourceUri().toString();
-                // Trigger the download by navigating to the resource URL
-                UI.getCurrent().getPage().executeJs("window.open($0)", resourceUrl);
+                    StreamResource streamResource = createStreamResource(archivoDescarga);
+                    // Register the resource and get its URL
+                    StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry()
+                            .registerResource(streamResource);
+                    String resourceUrl = registration.getResourceUri().toString();
+                    // Trigger the download by navigating to the resource URL
+                    UI.getCurrent().getPage().executeJs("window.open($0)", resourceUrl);
                 } else {
                     // Handle file not found case
                     Notification.show("File not found.");
                 }
             });
-            Button removeArchivo=new Button("");
+            Button removeArchivo = new Button("");
             removeArchivo.setIcon(VaadinIcon.CLOSE_CIRCLE.create());
             removeArchivo.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
             removeArchivo.addClickListener(c -> {
@@ -620,19 +616,20 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
                 refreshGrid();
             });
 
-            //si no tiene permiso para editar solo poner el de ver.
-            HorizontalLayout buttonLayout= new HorizontalLayout(downloadButton,removeArchivo);
+            // si no tiene permiso para editar solo poner el de ver.
+            HorizontalLayout buttonLayout = new HorizontalLayout(downloadButton, removeArchivo);
             return buttonLayout;
         }).setHeader("Acciones");
-        
+
     }
 
     private StreamResource createStreamResource(ArchivoAdjunto archivoDescarga) {
-        return new StreamResource(archivoDescarga.getNombreArchivo(), () -> new ByteArrayInputStream(archivoDescarga.getData()));
+        return new StreamResource(archivoDescarga.getNombreArchivo(),
+                () -> new ByteArrayInputStream(archivoDescarga.getData()));
     }
 
     private void refreshGrid() {
-        List<ArchivoAdjuntoDTO> adjuntos = aas.obtenerPorArchivoOwner(this.personaView.getId());
+        List<ArchivoAdjuntoDTO> adjuntos = aas.obtenerPorArchivoOwnerYOrigen(this.personaView.getId(),"Datos personales");
         gridAdjuntos.setItems(adjuntos);
     }
 }

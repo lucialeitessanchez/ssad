@@ -32,21 +32,6 @@ public class SituacionService {
         
     }
 
-    /*
-    public Beneficio obtenerPorFicha(Integer fichaId) { //esto es para beneficioService.obtenerFicha(fichaId)- this.poblarComponente(beneficioView)
-    Optional<Beneficio> beneficioOpt = br.findByFichaId(fichaId);
-    Beneficio result=new Beneficio();
-        try{
-            result=beneficioOpt.get();
-            return result;
-        } catch (Exception e){
-        Notification.show("No fue posible acceder a la información");
-        }
-
-        return result;
-    }
-    */
-
     public List<Situacion> obtenerSituacions(int idFicha){
         return sr.findAllByFichaId(idFicha);
     }
@@ -55,6 +40,12 @@ public class SituacionService {
     public void actualizarSituacion(Situacion s) {
         sr.saveAndFlush(s);
         
+    }
+
+    public boolean existeMotivoFicha(Ficha aFicha,Nomencladora motivo) {
+        if(sr.findByFichaAndMotivoContactoNomencladora(aFicha,  motivo).size()>0){
+            return true;
+        } else return false;
     }
     
 }

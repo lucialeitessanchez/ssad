@@ -11,33 +11,29 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Set;
-
 
 @Entity
 public class IntegranteEquipo {
 
     @Id
     @Column(nullable = false, updatable = false)
-    @SequenceGenerator(
-            name = "primary_sequence",
-            sequenceName = "primary_sequence",
-            allocationSize = 1,
-            initialValue = 10000
-    )
-    @GeneratedValue(
-            strategy = GenerationType.SEQUENCE,
-            generator = "primary_sequence"
-    )
+    /*@SequenceGenerator(name = "primary_sequence", sequenceName = "primary_sequence", allocationSize = 1, initialValue = 10000)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "primary_sequence")*/
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Integer integranteEquipoId;
 
     @Column
-    private LocalDate fechaAlta;
+    private LocalDateTime fechaAlta;
 
     @Column
-    private LocalDate fechaBaja;
+    private LocalDateTime fechaBaja;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @Column
+    private String nombres;
+
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "equipo_equipo_id")
     private Equipo equipoEquipo;
 
@@ -54,8 +50,21 @@ public class IntegranteEquipo {
     @OneToMany(mappedBy = "intervencionId")
     private Set<Intervencion> integranteEquipoIntegranteEquipoIntervencions;
 
-    @OneToMany(mappedBy = "usuarioId")
-    private Set<Usuario> integranteEquipoIntegranteEquipoUsuarios;
+   
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "user_id")
+    private User user;
+    public IntegranteEquipo() {
+
+    }
+
+    public IntegranteEquipo(String nombres, Equipo equipoEquipo, User userId) {
+        this.nombres = nombres;
+        this.equipoEquipo = equipoEquipo;
+        this.user = userId;
+        this.fechaAlta=LocalDateTime.now();
+
+    }
 
     public Integer getIntegranteEquipoId() {
         return integranteEquipoId;
@@ -65,20 +74,28 @@ public class IntegranteEquipo {
         this.integranteEquipoId = integranteEquipoId;
     }
 
-    public LocalDate getFechaAlta() {
+    public LocalDateTime getFechaAlta() {
         return fechaAlta;
     }
 
-    public void setFechaAlta(final LocalDate fechaAlta) {
+    public void setFechaAlta(final LocalDateTime fechaAlta) {
         this.fechaAlta = fechaAlta;
     }
 
-    public LocalDate getFechaBaja() {
+    public LocalDateTime getFechaBaja() {
         return fechaBaja;
     }
 
-    public void setFechaBaja(final LocalDate fechaBaja) {
+    public void setFechaBaja(final LocalDateTime fechaBaja) {
         this.fechaBaja = fechaBaja;
+    }
+
+    public String getNombres() {
+        return nombres;
+    }
+
+    public void setNombres(String nombres) {
+        this.nombres = nombres;
     }
 
     public Equipo getEquipoEquipo() {
@@ -123,14 +140,16 @@ public class IntegranteEquipo {
             final Set<Intervencion> integranteEquipoIntegranteEquipoIntervencions) {
         this.integranteEquipoIntegranteEquipoIntervencions = integranteEquipoIntegranteEquipoIntervencions;
     }
+    
 
-    public Set<Usuario> getIntegranteEquipoIntegranteEquipoUsuarios() {
-        return integranteEquipoIntegranteEquipoUsuarios;
+    public User getIntegranteEquipoIntegranteEquipoUsuarios() {
+        return user;
     }
 
-    public void setIntegranteEquipoIntegranteEquipoUsuarios(
-            final Set<Usuario> integranteEquipoIntegranteEquipoUsuarios) {
-        this.integranteEquipoIntegranteEquipoUsuarios = integranteEquipoIntegranteEquipoUsuarios;
+    public void setIntegranteEquipoIntegranteEquipoUsuarios(User integranteEquipoIntegranteEquipoUsuarios) {
+        this.user = integranteEquipoIntegranteEquipoUsuarios;
     }
+
+    
 
 }

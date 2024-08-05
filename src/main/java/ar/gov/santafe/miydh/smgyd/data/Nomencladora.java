@@ -18,7 +18,8 @@ import jakarta.persistence.SequenceGenerator;
 public class Nomencladora implements Serializable {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    //@GeneratedValue(strategy = GenerationType.SEQUENCE)
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
     @Column(nullable = false, updatable = false)
     private Integer nomencladoraId;
 

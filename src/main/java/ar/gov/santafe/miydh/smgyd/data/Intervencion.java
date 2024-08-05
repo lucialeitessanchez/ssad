@@ -17,7 +17,7 @@ public class Intervencion {
 
     @Id
     @Column(nullable = false, updatable = false)
-    @SequenceGenerator(
+    /*@SequenceGenerator(
             name = "primary_sequence",
             sequenceName = "primary_sequence",
             allocationSize = 1,
@@ -26,20 +26,21 @@ public class Intervencion {
     @GeneratedValue(
             strategy = GenerationType.SEQUENCE,
             generator = "primary_sequence"
-    )
+    )*/
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Integer intervencionId;
 
     @Column
     private LocalDate fechaIntervencion;
 
     @Column
-    private String descripcionSituacion;
-
-    @Column
     private String accionesASeguir;
 
     @Column
     private String observaciones;
+
+    @Column(length = 15)
+    private String tipo;
 
     @Column
     private Boolean estado;
@@ -50,11 +51,11 @@ public class Intervencion {
     @Column
     private LocalDate fechaBaja;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "equipo_id")
     private Equipo equipo;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "integrante_equipo_id")
     private IntegranteEquipo integranteEquipo;
 
@@ -68,6 +69,18 @@ public class Intervencion {
 
     public Intervencion(){
 
+    }
+
+    public Intervencion(LocalDate fechaIntervencion2, Situacion situacionView, String accionesAseguir2, String observaciones2, Equipo equipoUsr,
+            IntegranteEquipo integranteEquipoUsr, String aTipo) {
+                this.fechaIntervencion=fechaIntervencion2;
+                this.situacion=situacionView;
+                this.accionesASeguir=accionesAseguir2;
+                this.observaciones=observaciones2;
+                this.equipo=equipoUsr;
+                this.integranteEquipo=integranteEquipoUsr;
+                this.tipo=aTipo;
+                this.fechaAlta=LocalDate.now();
     }
 
     public Integer getIntervencionId() {
@@ -84,14 +97,6 @@ public class Intervencion {
 
     public void setFechaIntervencion(final LocalDate fechaIntervencion) {
         this.fechaIntervencion = fechaIntervencion;
-    }
-
-    public String getDescripcionSituacion() {
-        return descripcionSituacion;
-    }
-
-    public void setDescripcionSituacion(final String descripcionSituacion) {
-        this.descripcionSituacion = descripcionSituacion;
     }
 
     public String getAccionesASeguir() {
@@ -165,6 +170,14 @@ public class Intervencion {
 
     public void setTipoIntervencionNomencladora(final Nomencladora tipoIntervencionNomencladora) {
         this.tipoIntervencionNomencladora = tipoIntervencionNomencladora;
+    }
+
+    public String getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(String tipo) {
+        this.tipo = tipo;
     }
 
 }
