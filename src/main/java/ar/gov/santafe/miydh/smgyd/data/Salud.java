@@ -19,16 +19,6 @@ import java.util.Set;
 public class Salud{
     @Id
     @Column(nullable = false, updatable = false)
-    /*@SequenceGenerator(
-            name = "atributos_sequence",
-            sequenceName = "atributos_sequence",
-            allocationSize = 1,
-            initialValue = 100
-    )
-    @GeneratedValue(
-            strategy = GenerationType.SEQUENCE,
-            generator = "primary_sequence"
-    )*/
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Long Id;
     @Column

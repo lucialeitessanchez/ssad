@@ -61,11 +61,9 @@ public class SaludView extends Composite<VerticalLayout> {
     private Salud saludView;
 
     // componentes
-    private ComboBox<Nomencladora> comboBoxTratamientoRB = new ComboBox<Nomencladora>("Trat. de Hormonización?");
+    private ComboBox<Nomencladora> comboBoxTratamientoRB = new ComboBox<Nomencladora>("Cual cirugia de modificación?");
     private Integer fichaId;
     private Boolean fichaEditable;
-    // H5 h5 = new H5();
-    // TextField textField = new TextField();
     private TextField cual = new TextField();
     private ToggleButton obraSocialRB = new ToggleButton();
     private TextField causaAsistencia = new TextField();
@@ -103,8 +101,6 @@ public class SaludView extends Composite<VerticalLayout> {
             // poblar campos con los datos que hay en la base de datos
             saludView = saludService.obtenerPorFicha(fichaId);
 
-            // this.poblarComponentes();
-
         } catch (Exception e) {
             fichaId = 0;
             fichaEditable = false;
@@ -114,8 +110,6 @@ public class SaludView extends Composite<VerticalLayout> {
             dialog.setHeader("No existe una ficha asociada a la sesión");
             dialog.setText(
                     "Asegúrate de elegir una en la pestaña de ''Fichas''");
-            // RouterLink link = new RouterLink("Ir a Fichas", FichasView.class); // se crea
-            // el link a fichas
 
             dialog.setConfirmText("Ir a ficha");
             dialog.addConfirmListener(event -> {
@@ -124,7 +118,6 @@ public class SaludView extends Composite<VerticalLayout> {
             });
             dialog.open(); // se agrega a la vista la ventana
         }
-        // this.poblarComponentes();
 
         getContent().setWidth("100%");
         getContent().getStyle().set("flex-grow", "1");
@@ -159,20 +152,17 @@ public class SaludView extends Composite<VerticalLayout> {
         horiz1.setAlignItems(Alignment.CENTER);
         horiz1.setJustifyContentMode(JustifyContentMode.END);
         getContent().add(horiz1);
-        // radioButtom
-        // ToggleButton obraSocialRB = new ToggleButton();
-        obraSocialRB.setLabel("Obra Social");
-        cual.setLabel("Cuál obra social / Efector");
+
+        obraSocialRB.setLabel("Obra Social");// si no
+        cual.setLabel("Cuál obra social / Efector ?");// escribir
         cual.setWidth("300px");
 
         getContent().add(layoutRow);
         getContent().add(layoutRow2);
 
-        // TextField causaAsistencia = new TextField();
         causaAsistencia.setLabel("Causa de asistencia al efector");
         causaAsistencia.setWidth("430px");
 
-        // TextField profesionalReferencia = new TextField();
         profesionalReferencia.setLabel("Profesional de referencia");
         profesionalReferencia.setWidth("270px");
 
@@ -204,20 +194,17 @@ public class SaludView extends Composite<VerticalLayout> {
         layoutRow4.setWidth("100%");
         layoutRow4.getStyle().set("flex-grow", "1");
 
-        // ToggleButton discapacitadoRB = new ToggleButton();
-        discapacitadoRB.setLabel("Discapacitado?");
+        discapacitadoRB.setLabel("Persona con discapacidad?");
 
-        // TextField discapacidadCual = new TextField();
-        discapacidadCual.setLabel("Cuál?");
+        discapacidadCual.setLabel("Cuál discapacidad?");
         discapacidadCual.setWidth("300px");
 
-        // ToggleButton cudRB = new ToggleButton();
         cudRB.setLabel("Tiene CUD?");
 
-        // TextField nroCud = new TextField();
+
         nroCud.setLabel("Nro CUD");
         nroCud.setWidth("190px");
-        // TextField obsDiscapacidad = new TextField();
+
         obsDiscapacidad.setLabel("Observaciones sobre la discapacidad");
         obsDiscapacidad.setWidth("380px");
 
@@ -296,7 +283,7 @@ public class SaludView extends Composite<VerticalLayout> {
         });
         if (fichaId != 0) {
             // Agregar los componentes al formulario
-            formLayout.add(obraSocialRB, causaAsistencia, profesionalReferencia, controlMRB, comboBoxTratamientoRB,
+            formLayout.add(obraSocialRB, cual, causaAsistencia, profesionalReferencia, controlMRB, comboBoxTratamientoRB,
                     controlMRB, otrosTRB, tratCual,
                     medicoCabecera, discapacitadoRB, discapacidadCual, cudRB, nroCud,
                     obsDiscapacidad, saludMentalRB, profesionalSaludMental, consumoRB, tratamientoConsumoRB, obsConsumo,
