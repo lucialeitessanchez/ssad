@@ -404,8 +404,8 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
 
         gridConvivientes = new Grid<PersonaConviviente>(PersonaConviviente.class);
         gridConvivientes.removeAllColumns();
-        gridConvivientes.addColumn(conviviente -> conviviente.getPersona().getNombre()).setHeader("Nombres");
-        gridConvivientes.addColumn(conviviente -> conviviente.getPersona().getApellido()).setHeader("Apellidos");
+        gridConvivientes.addColumn(PersonaConviviente::getNombres).setHeader("Nombres");
+        gridConvivientes.addColumn(PersonaConviviente::getApellidos).setHeader("Apellidos");
         gridConvivientes.addColumn(PersonaConviviente::getVinculo).setHeader("Vínculo");
         gridConvivientes.addComponentColumn(item -> {
             Button buttonView = new Button("");
@@ -444,7 +444,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         agregarConvivienteButton = new Button("Agregar");
         agregarConvivienteButton.addClickListener(e -> {
             // nueva entrada tabla conviviente
-            if (personaConvivienteService.crearConviviente(fichaId, dniConvivienteTextField.getValue(),
+            if (personaConvivienteService.crearConviviente(fichaId, "",dniConvivienteTextField.getValue(),
                     vinculoComboBox.getValue(), nombreConvivienteTextField.getValue(),
                     apellidoConvivienteTextField.getValue())) {
                 Notification.show("Se asoció un conviviente con éxito");

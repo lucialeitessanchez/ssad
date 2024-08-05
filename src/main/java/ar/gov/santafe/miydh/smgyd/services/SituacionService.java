@@ -41,5 +41,11 @@ public class SituacionService {
         sr.saveAndFlush(s);
         
     }
+
+    public boolean existeMotivoFicha(Ficha aFicha,Nomencladora motivo) {
+        if(sr.findByFichaAndMotivoContactoNomencladora(aFicha,  motivo).size()>0){
+            return true;
+        } else return false;
+    }
     
 }
