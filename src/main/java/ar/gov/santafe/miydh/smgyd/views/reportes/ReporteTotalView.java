@@ -18,6 +18,7 @@ import com.lowagie.text.DocumentException;
 import com.lowagie.text.Font;
 import com.lowagie.text.FontFactory;
 import com.lowagie.text.Image;
+import com.lowagie.text.PageSize;
 import com.lowagie.text.Paragraph;
 import com.lowagie.text.Phrase;
 import com.lowagie.text.Rectangle;
@@ -135,7 +136,7 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
         // Generar PDF
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         try {
-            Document document = new Document();
+            Document document = new Document(PageSize.A4);
             PdfWriter.getInstance(document, baos);
             document.open();
             Font boldFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14); // conf de texto en negrita
