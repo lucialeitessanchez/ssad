@@ -41,9 +41,18 @@ public class PersonaConviviente {
     private Ficha ficha;
 
     //acá va la persona en sí, con los datos de su persona, no la del titular de ficha
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)//se deja por la clave fornánea 5/8/24 se cargaba cualquier perona y modificaba el resto, no siempre tienen el dni
     @JoinColumn(name = "persona_id")
     private Persona persona;
+
+    @Column(length = 10)
+    private String dni;
+
+    @Column
+    private String nombres;
+
+    @Column
+    private String apellidos;
 
     @Column
     private String vinculo;
@@ -95,10 +104,40 @@ public class PersonaConviviente {
     public void setVinculo(String vinculo) {
         this.vinculo = vinculo;
     }
+  
+    public String getDni() {
+        return dni;
+    }
 
-    public PersonaConviviente(Ficha ficha, Persona persona, String vinculo) {
+    public void setDni(String dni) {
+        this.dni = dni;
+    }
+
+    public String getNombres() {
+        return nombres;
+    }
+
+    public void setNombres(String nombres) {
+        this.nombres = nombres;
+    }
+
+    public String getApellidos() {
+        return apellidos;
+    }
+
+    public void setApellidos(String apellidos) {
+        this.apellidos = apellidos;
+    }
+
+    
+    public PersonaConviviente(String observaciones, Ficha ficha,
+            Persona persona, String dni, String nombres, String apellidos, String vinculo) {
+        this.observaciones = observaciones;
         this.ficha = ficha;
         this.persona = persona;
+        this.dni = dni;
+        this.nombres = nombres;
+        this.apellidos = apellidos;
         this.vinculo = vinculo;
     }
 

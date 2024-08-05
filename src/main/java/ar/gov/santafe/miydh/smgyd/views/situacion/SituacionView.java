@@ -371,7 +371,7 @@ public class SituacionView extends Composite<VerticalLayout> {
         listSituacionTittle = new H5("Lista de situaciones");
         gridSituacion = new Grid<Situacion>(Situacion.class);
         gridSituacion.removeAllColumns();
-        gridSituacion.addColumn(Situacion::getReferencia).setHeader("Acciones a seguir").setWidth("60%");
+        gridSituacion.addColumn(Situacion::getReferencia).setHeader("Referencia").setWidth("60%");
         gridSituacion.addColumn(situacion -> situacion.getFechaContacto().format(formatter)).setHeader("Fecha")
                 .setWidth("25%");
         gridSituacion.addItemClickListener(item -> {
@@ -497,6 +497,8 @@ public class SituacionView extends Composite<VerticalLayout> {
                         Position.TOP_CENTER);
                 notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                 notification.open();
+            } else if(situacionService.existeMotivoFicha(aFicha,comboMotivo.getValue())){
+                this.dialogCrearConMotivoExistente(aFicha);
             } else {
                 if(situacionService.crearSituacion(aFicha, fechaContactoDatePicker.getValue(),
                         referenciaTextField.getValue(),
@@ -533,6 +535,41 @@ public class SituacionView extends Composite<VerticalLayout> {
         layoutColListado.setWidth("58VW");
 
         actualizarGridSituaciones();
+    }
+
+    private void dialogCrearConMotivoExistente(Ficha aFicha) {
+        Dialog motivoExistenteDialog=new Dialog("Motivo existente");
+        H4 contenido=new H4("Ya existe una situación con este motivo asociado. ¿Desea cargarla?");
+        Button siCargar= new Button("Si");
+        Button noCargar= new Button("No");
+
+        motivoExistenteDialog.add(contenido);
+        motivoExistenteDialog.getFooter().add(siCargar,noCargar);
+        motivoExistenteDialog.open();
+
+        siCargar.addClickListener(e ->{
+            if(situacionService.crearSituacion(aFicha, fechaContactoDatePicker.getValue(),
+            referenciaTextField.getValue(),
+            descripcionSituacionTextArea.getValue(), observacionesTextArea.getValue(),
+            comboEquipo.getValue(), comboIntegEquipo.getValue(), comboTipoContacto.getValue(),
+            comboMotivo.getValue())){
+                Notification notification = new Notification("Situación cargada con éxito", 3000,
+            Position.TOP_CENTER);
+            notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+            notification.open();
+            }else {
+                Notification notification = new Notification("No fue posible cargar la situación comuníquese con informática", 3000,
+                Position.TOP_CENTER);
+            notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
+            notification.open();
+                }
+            actualizarGridSituaciones();
+            motivoExistenteDialog.close();
+        });
+        noCargar.addClickListener(e->{
+            motivoExistenteDialog.close();
+        });
+        
     }
 
     private void ventanaAdjuntos() {
