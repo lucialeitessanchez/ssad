@@ -30,6 +30,7 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.html.Pre;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.PageTitle;
@@ -355,14 +356,17 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
             if (salud.getEfectorObrasocial() != null) {
                 Phrase phrase = new Phrase();
                 phrase.add(new Chunk("Obra Social: ", boldiFont));
-                phrase.add(new Chunk(salud.getEfectorObrasocial() ? "Si" : "No"));
+                phrase.add(new Chunk(salud.getEfectorObrasocial() ? "Si " : "No"));
+                if(salud.getEfectorObrasocial()){ // si tiene obra social que muestre cual
+                phrase.add(new Chunk("- "+salud.getCual()));}
                 document.add(phrase);
                 document.add(new Paragraph("\n"));
             }
 
             if (salud.getCausaAsistencia() != null && !salud.getCausaAsistencia().isEmpty()) {
                 Phrase phrase = new Phrase();
-                phrase.add(new Chunk("Causa de asistencia al efector: ", boldiFont));
+                phrase.add(new Chunk(salud.getCualEfector()));
+                phrase.add(new Chunk(" Causa de asistencia al efector: ", boldiFont));
                 phrase.add(new Chunk(salud.getCausaAsistencia()));
                 document.add(phrase);
                 document.add(new Paragraph("\n"));
@@ -380,7 +384,7 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
                 salud.getTratHormonizacionNomencladora().getDescripcion() != null && 
                 !salud.getTratHormonizacionNomencladora().getDescripcion().isEmpty()) {
                 Phrase phrase = new Phrase();
-                phrase.add(new Chunk("Reasignación de sexo: ", boldiFont));
+                phrase.add(new Chunk("Cirugia de modificación corporal: ", boldiFont));
                 phrase.add(new Chunk(salud.getTratHormonizacionNomencladora().getDescripcion()));
                 document.add(phrase);
                 document.add(new Paragraph("\n"));
@@ -389,11 +393,78 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
             if (salud.getControlMedico() != null) {
                 Phrase phrase = new Phrase();
                 phrase.add(new Chunk("Se hizo control médico: ", boldiFont));
-                phrase.add(new Chunk(salud.getControlMedico() ? "si" : "no"));
+                phrase.add(new Chunk(salud.getControlMedico() ? "Si" : "No"));
                 document.add(phrase);
                 document.add(new Paragraph("\n"));
             }
-
+            if (salud.getControlMedico() != null) {
+                Phrase phrase = new Phrase();
+                phrase.add(new Chunk("Tratamiento de hormonizacion : ", boldiFont));
+                if(salud.getTratamientoSiNo()!= null){
+                phrase.add(new Chunk(salud.getTratamientoSiNo() ? "Si" : "No"));}
+                document.add(phrase);
+                document.add(new Paragraph("\n"));
+            }
+            if(salud.getOtrosTrat() != null && salud.getOtrosTrat()){
+                Phrase phrase = new Phrase();
+                phrase.add(new Chunk("Otro tratamiento : "+salud.getTratCual()));
+            }
+            if(salud.getMedicoCabecera() != null && !salud.getMedicoCabecera().isEmpty()) {
+                Phrase phrase = new Phrase();
+                phrase.add(new Chunk("Médico de cabecera: ", boldiFont));
+                phrase.add(new Chunk(salud.getMedicoCabecera()));
+                document.add(phrase);
+                document.add(new Paragraph("\n"));
+            }
+            if(salud.getDiscapacitado()){
+                Phrase phrase = new Phrase();
+                phrase.add(new Chunk("Discapacidad: "+salud.getDiscapacidadCual()));
+                document.add(phrase);
+            }
+            if(salud.getCertificadoCud()){
+                Phrase phrase = new Phrase();
+                phrase.add(new Chunk("N° de CUD: "+salud.getNroCud()));
+                document.add(phrase);
+            }
+            if(!salud.getObsDiscapacidad().isEmpty()){
+                Phrase phrase = new Phrase();
+                phrase.add(new Chunk("Observaciones discapacidad: "+salud.getNroCud()));
+                document.add(phrase);
+            }
+            if(salud.getAtencionSaludMental()){
+                Phrase phrase = new Phrase();
+                if(!salud.getProfesionalSaludMental().isEmpty() && salud.getProfesionalSaludMental() != null){
+                phrase.add(new Chunk("Atencioin salud mental por: "+salud.getProfesionalSaludMental()));
+                document.add(phrase);                                                                       }
+            }
+            if(salud.getConsumoSustancias()){
+                Phrase phrase = new Phrase();
+                phrase.add(new Chunk("Consumo de sustancias : ", boldiFont));
+                phrase.add(new Chunk(salud.getConsumoSustancias() ? "Si" : "No"));
+                document.add(phrase);
+                document.add(new Paragraph("\n"));
+            }
+            if(salud.getConsumoSustancias()){
+                Phrase phrase = new Phrase();
+                phrase.add(new Chunk("Tratamiento por consumo : ", boldiFont));
+                phrase.add(new Chunk(salud.getConsumoSustancias() ? "Si" : "No"));
+                document.add(phrase);
+                document.add(new Paragraph("\n"));
+            }
+            if(!salud.getObsConsumo().isEmpty() && salud.getObsConsumo()!=null){
+                Phrase phrase = new Phrase();
+                phrase.add(new Chunk("Observaciones sobre consumo : ", boldiFont));
+                phrase.add(new Chunk(salud.getObsConsumo()));
+                document.add(phrase);
+                document.add(new Paragraph("\n"));
+            }
+            if(!salud.getObservaciones().isEmpty() && salud.getObservaciones()!=null){
+                Phrase phrase = new Phrase();
+                phrase.add(new Chunk("Observaciones : ", boldiFont));
+                phrase.add(new Chunk(salud.getObservaciones()));
+                document.add(phrase);
+                document.add(new Paragraph("\n"));
+            }
             // Verificación de campos vacíos o null
             if ((salud.getEfectorObrasocial() == null) && 
                 (salud.getCausaAsistencia() == null || salud.getCausaAsistencia().isEmpty()) &&
@@ -409,7 +480,6 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
             Vivienda vivienda = new Vivienda(); //vivienda
             vivienda = viviendaService.obtenerPorFicha(selecciondOption.getFichaId());
             if (vivienda.getTipoViviendaNomencladora() != null) { // quiere
-                // vivienda
                 document.add(new Paragraph("\n"));
                 Paragraph datosViviendaHeader = new Paragraph("- Datos de Vivienda -", boldFont);
                 datosViviendaHeader.setAlignment(Element.ALIGN_CENTER);  // Centrar el texto
