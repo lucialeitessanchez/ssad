@@ -50,4 +50,8 @@ public class PersonaConvivienteService {
     public void borrar(PersonaConviviente personaConviviente) {
         pcr.delete(personaConviviente);
     }
+
+    public void actualizar(PersonaConviviente pc) {
+        pcr.saveAndFlush(pc);
+    }
 }
