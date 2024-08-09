@@ -341,11 +341,6 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
                 phrase.add(new Chunk(selecciondOption.getPersonaPersona().getTelefonoOtro()));
                 document.add(phrase);
             }
-            else{
-                Phrase phrase = new Phrase();
-                phrase.add(new Chunk("Sin Informacion de datos personales"));
-                document.add(phrase);
-            }
             // Salud
             Salud salud = saludService.obtenerPorFicha(selecciondOption.getFichaId());
             Paragraph datosSaludHeader = new Paragraph("- Datos de Salud -  ", boldFont);
@@ -356,127 +351,147 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
             if (salud.getEfectorObrasocial() != null) {
                 Phrase phrase = new Phrase();
                 phrase.add(new Chunk("Obra Social: ", boldiFont));
+                if(salud.getEfectorObrasocial() != null)
                 phrase.add(new Chunk(salud.getEfectorObrasocial() ? "Si " : "No"));
-                if(salud.getEfectorObrasocial()){ // si tiene obra social que muestre cual
-                phrase.add(new Chunk("- "+salud.getCual()));}
+                if(salud.getCual() != null && !salud.getCual().isEmpty()){ // si tiene obra social que muestre cual
+                phrase.add(new Chunk("- "+salud.getCual()));                            }
                 document.add(phrase);
                 document.add(new Paragraph("\n"));
             }
-
-            if (salud.getCausaAsistencia() != null && !salud.getCausaAsistencia().isEmpty()) {
+            if(salud.getCualEfector() != null && !salud.getCualEfector().isEmpty()){
                 Phrase phrase = new Phrase();
+                phrase.add(new Chunk("Efector: ", boldiFont));
                 phrase.add(new Chunk(salud.getCualEfector()));
-                phrase.add(new Chunk(" Causa de asistencia al efector: ", boldiFont));
+                document.add(phrase);
+            }
+            if(salud.getCausaAsistencia() != null && !salud.getCausaAsistencia().isEmpty()){
+                Phrase phrase = new Phrase();
+                phrase.add(new Chunk(" Casusa de Asistencia al Efector: ", boldiFont));
                 phrase.add(new Chunk(salud.getCausaAsistencia()));
                 document.add(phrase);
-                document.add(new Paragraph("\n"));
             }
-
-            if (salud.getProfesionalReferencia() != null && !salud.getProfesionalReferencia().isEmpty()) {
+            if(salud.getProfesionalReferencia() != null && !salud.getProfesionalReferencia().isEmpty()){
                 Phrase phrase = new Phrase();
-                phrase.add(new Chunk("Profesional de referencia: ", boldiFont));
+                phrase.add(new Chunk(" Profesional de referencia: ", boldiFont));
                 phrase.add(new Chunk(salud.getProfesionalReferencia()));
                 document.add(phrase);
-                document.add(new Paragraph("\n"));
             }
-
-            if (salud.getTratHormonizacionNomencladora() != null && 
-                salud.getTratHormonizacionNomencladora().getDescripcion() != null && 
-                !salud.getTratHormonizacionNomencladora().getDescripcion().isEmpty()) {
+            if(salud.getTratHormonizacionNomencladora() != null){
+                if(!salud.getTratHormonizacionNomencladora().getDescripcion().isEmpty()){
                 Phrase phrase = new Phrase();
-                phrase.add(new Chunk("Cirugia de modificación corporal: ", boldiFont));
+                phrase.add(new Chunk(" Cirugia de modificación corporal: ", boldiFont));
                 phrase.add(new Chunk(salud.getTratHormonizacionNomencladora().getDescripcion()));
+                document.add(phrase);}
+            }
+            if(salud.getControlMedico() != null){
+                Phrase phrase = new Phrase();
+                Boolean controlM = salud.getControlMedico();
+                phrase.add(new Chunk(" Control Médico: ", boldiFont));
+                if(controlM){
+                    phrase.add(new Chunk(" si "));
+                }
+                else{
+                    phrase.add(new Chunk(" no "));
+                }
                 document.add(phrase);
+            }
+            if(salud.getTratamientoSiNo() != null){
+                Phrase phrase = new Phrase();
+                Boolean controlM = salud.getTratamientoSiNo();
+                phrase.add(new Chunk(" Tratamiento de hormonizacion: ", boldiFont));
+                if(controlM){
+                    phrase.add(new Chunk(" si "));
+                    document.add(phrase);
+                }
+                else{
+                    phrase.add(new Chunk(" no "));
+                }
+            }
+            if(salud.getOtrosTrat() != null){ 
+                Phrase phrase = new Phrase();
+                phrase.add(new Chunk(" Tratamiento de hormonizacion: ", boldiFont));
+                Boolean otrosT = salud.getOtrosTrat();
+                if(otrosT){
+                    phrase.add(new Chunk(" si "));
+                    if(salud.getTratCual() != null && !salud.getTratCual().isEmpty()){
+                        phrase.add(new Chunk(salud.getTratCual()));
+                    } 
+                }
+                else{
+                    phrase.add(new Chunk(" no "));
+                }
+                document.add(phrase);
+            }
+            if(salud.getDiscapacitado() != null){
+                Phrase phrase = new Phrase();
+                if(salud.getDiscapacitado()){
+                    phrase.add(new Chunk(" Persona con discapacidad: ", boldiFont));
+                    phrase.add(new Chunk(" si "));
+                    if(salud.getDiscapacidadCual() != null && !salud.getDiscapacidadCual().isEmpty()){
+                        phrase.add(new Chunk("- "+salud.getDiscapacidadCual()+" -"));
+                    }
+                }
+                document.add(phrase);
+            }
+            if(salud.getCertificadoCud() != null){
+                Phrase phrase = new Phrase();
+                if(salud.getCertificadoCud()){
+                    phrase.add(new Chunk(" Certificado CUD: ", boldiFont));
+                    phrase.add(new Chunk(" si "));
+                    if(salud.getNroCud() != null && !salud.getNroCud().isEmpty()){
+                    phrase.add(new Chunk(" N° CUD: ", boldiFont));
+                    phrase.add(new Chunk(salud.getNroCud()));
+                    }
+                }
+                document.add(phrase);
+            }
+            if(salud.getObsDiscapacidad() != null && !salud.getObsDiscapacidad().isEmpty()){
+                Phrase phrase = new Phrase();
+                phrase.add(new Chunk(" Observaciones sobre discapacidad: ", boldiFont));
+                    phrase.add(new Chunk(salud.getObsDiscapacidad()));
+                    document.add(phrase);
+            }
+            if(salud.getAtencionSaludMental() != null && salud.getAtencionSaludMental()){
+                Phrase phrase = new Phrase();
+                phrase.add(new Chunk(" Atención por salud mental: ", boldiFont));
+                phrase.add(new Chunk(" si "));
+                if(salud.getProfesionalSaludMental() != null && !salud.getProfesionalSaludMental().isEmpty()){
+                    phrase.add(new Chunk(" Profesional: ", boldiFont));
+                    phrase.add(new Chunk(salud.getProfesionalSaludMental()));
+                }
+                document.add(phrase);
+            }
+            if(salud.getConsumoSustancias() != null){
+                Phrase phrase = new Phrase();
+                if(salud.getConsumoSustancias()){
+                phrase.add(new Chunk(" Consume sustancias: ", boldiFont));
+                phrase.add(new Chunk(" si "));
+                }
+                document.add(phrase);
+            }
+            if(salud.getConsumoTratamiento() != null){
+                Phrase phrase = new Phrase();
+                if(salud.getConsumoTratamiento()){
+                    phrase.add(new Chunk(" Tratamiento por consumo: ", boldiFont));
+                    phrase.add(new Chunk(" si "));
+                }
+                document.add(phrase);
+            }
+            if(salud.getObsConsumo() != null && !salud.getObsConsumo().isEmpty()){
+                Phrase phrase = new Phrase();
                 document.add(new Paragraph("\n"));
-            }
-
-            if (salud.getControlMedico() != null) {
-                Phrase phrase = new Phrase();
-                phrase.add(new Chunk("Se hizo control médico: ", boldiFont));
-                phrase.add(new Chunk(salud.getControlMedico() ? "Si" : "No"));
-                document.add(phrase);
-                document.add(new Paragraph("\n"));
-            }
-            if (salud.getControlMedico() != null) {
-                Phrase phrase = new Phrase();
-                phrase.add(new Chunk("Tratamiento de hormonizacion : ", boldiFont));
-                if(salud.getTratamientoSiNo()!= null){
-                phrase.add(new Chunk(salud.getTratamientoSiNo() ? "Si" : "No"));}
-                document.add(phrase);
-                document.add(new Paragraph("\n"));
-            }
-            if(salud.getOtrosTrat() != null && salud.getOtrosTrat()){
-                Phrase phrase = new Phrase();
-                phrase.add(new Chunk("Otro tratamiento : "+salud.getTratCual()));
-            }
-            if(salud.getMedicoCabecera() != null && !salud.getMedicoCabecera().isEmpty()) {
-                Phrase phrase = new Phrase();
-                phrase.add(new Chunk("Médico de cabecera: ", boldiFont));
-                phrase.add(new Chunk(salud.getMedicoCabecera()));
-                document.add(phrase);
-                document.add(new Paragraph("\n"));
-            }
-            if(salud.getDiscapacitado()){
-                Phrase phrase = new Phrase();
-                phrase.add(new Chunk("Discapacidad: "+salud.getDiscapacidadCual()));
-                document.add(phrase);
-            }
-            if(salud.getCertificadoCud()){
-                Phrase phrase = new Phrase();
-                phrase.add(new Chunk("N° de CUD: "+salud.getNroCud()));
-                document.add(phrase);
-            }
-            if(!salud.getObsDiscapacidad().isEmpty()){
-                Phrase phrase = new Phrase();
-                phrase.add(new Chunk("Observaciones discapacidad: "+salud.getNroCud()));
-                document.add(phrase);
-            }
-            if(salud.getAtencionSaludMental()){
-                Phrase phrase = new Phrase();
-                if(!salud.getProfesionalSaludMental().isEmpty() && salud.getProfesionalSaludMental() != null){
-                phrase.add(new Chunk("Atencioin salud mental por: "+salud.getProfesionalSaludMental()));
-                document.add(phrase);                                                                       }
-            }
-            if(salud.getConsumoSustancias()){
-                Phrase phrase = new Phrase();
-                phrase.add(new Chunk("Consumo de sustancias : ", boldiFont));
-                phrase.add(new Chunk(salud.getConsumoSustancias() ? "Si" : "No"));
-                document.add(phrase);
-                document.add(new Paragraph("\n"));
-            }
-            if(salud.getConsumoSustancias()){
-                Phrase phrase = new Phrase();
-                phrase.add(new Chunk("Tratamiento por consumo : ", boldiFont));
-                phrase.add(new Chunk(salud.getConsumoSustancias() ? "Si" : "No"));
-                document.add(phrase);
-                document.add(new Paragraph("\n"));
-            }
-            if(!salud.getObsConsumo().isEmpty() && salud.getObsConsumo()!=null){
-                Phrase phrase = new Phrase();
-                phrase.add(new Chunk("Observaciones sobre consumo : ", boldiFont));
+                phrase.add(new Chunk(" Observaciones sobre el consumo: ", boldiFont));
                 phrase.add(new Chunk(salud.getObsConsumo()));
                 document.add(phrase);
-                document.add(new Paragraph("\n"));
             }
-            if(!salud.getObservaciones().isEmpty() && salud.getObservaciones()!=null){
+            if(salud.getObservaciones() != null && !salud.getObservaciones().isEmpty()){
                 Phrase phrase = new Phrase();
-                phrase.add(new Chunk("Observaciones : ", boldiFont));
+                phrase.add(new Chunk(" Observaciones: ", boldiFont));
                 phrase.add(new Chunk(salud.getObservaciones()));
                 document.add(phrase);
-                document.add(new Paragraph("\n"));
             }
             // Verificación de campos vacíos o null
-            if ((salud.getEfectorObrasocial() == null) && 
-                (salud.getCausaAsistencia() == null || salud.getCausaAsistencia().isEmpty()) &&
-                (salud.getProfesionalReferencia() == null || salud.getProfesionalReferencia().isEmpty()) &&
-                (salud.getTratHormonizacionNomencladora() == null || 
-                salud.getTratHormonizacionNomencladora().getDescripcion() == null || 
-                salud.getTratHormonizacionNomencladora().getDescripcion().isEmpty()) &&
-                (salud.getControlMedico() == null)) {
-                document.add(new Paragraph("Sin Información acerca salud"));
-            }
 
-            
             Vivienda vivienda = new Vivienda(); //vivienda
             vivienda = viviendaService.obtenerPorFicha(selecciondOption.getFichaId());
             if (vivienda.getTipoViviendaNomencladora() != null) { // quiere

@@ -366,6 +366,10 @@ public class SaludView extends Composite<VerticalLayout> {
     }
 
     private void poblarComponentes() {
+
+        saludMentalRB.setValue(saludView.getAtencionSaludMental() != null ? saludView.getAtencionSaludMental() : false);
+        causaAsistencia.setValue(saludView.getCausaAsistencia() != null ? saludView.getCausaAsistencia() : " ");
+        cudRB.setValue(saludView.getCertificadoCud() != null ? saludView.getCertificadoCud() : false);
         List<Nomencladora> listNomencladoras;
 
         listNomencladoras = nomencladoraService.obtenerPorTipo("CIRUGIA_MOD_CORPORAL");
@@ -374,35 +378,29 @@ public class SaludView extends Composite<VerticalLayout> {
         comboBoxTratamientoRB.setItemLabelGenerator(Nomencladora::getDescripcion);
         comboBoxTratamientoRB.setValue(saludView.getCirugiaModCorporalNomencladora());// pone el valor de la db, si no
                                                                                       // lo tenía no pone nada.
-
-        // si esta vacio lo pone como falso a los SI-NO
-        profesionalReferencia
-                .setValue(saludView.getProfesionalReferencia() != null ? saludView.getProfesionalReferencia() : "");
+        consumoRB.setValue(saludView.getConsumoSustancias() != null ? saludView.getConsumoSustancias() : false);
+        tratamientoConsumoRB.setValue(saludView.getConsumoTratamiento() != null ? saludView.getConsumoTratamiento() : false);
         controlMRB.setValue(saludView.getControlMedico() != null ? saludView.getControlMedico() : false);
-
+        cual.setValue(saludView.getCual() != null ? saludView.getCual() : " ");
+        discapacidadCual.setValue(saludView.getDiscapacidadCual() != null ? saludView.getDiscapacidadCual() : " ");
+        discapacitadoRB.setValue(saludView.getDiscapacitado() != null ? saludView.getDiscapacitado() : false);
         // si son nulos los lleno con nada para que no se rompa la vista
         obraSocialRB.setValue(saludView.getEfectorObrasocial() != null ? saludView.getEfectorObrasocial() : false);
-        cual.setValue(saludView.getCual() != null ? saludView.getCual() : "");
-        cualEfector.setValue(saludView.getCualEfector() != null ? saludView.getCualEfector() : "");
-        tratH.setValue(saludView.getTratamientoSiNo() != null ? saludView.getTratamientoSiNo() : false);
-        comboBoxTratamientoRB.setValue(saludView.getTratHormonizacionNomencladora());
-        causaAsistencia.setValue(saludView.getCausaAsistencia() != null ? saludView.getCausaAsistencia() : "");
+        medicoCabecera.setValue(saludView.getMedicoCabecera() != null ? saludView.getMedicoCabecera() : " ");
+        nroCud.setValue(saludView.getNroCud() != null ? saludView.getNroCud() : " ");
+        obsConsumo.setValue(saludView.getObsConsumo() != null ? saludView.getObsConsumo() : " ");
+        obsDiscapacidad.setValue(saludView.getObsDiscapacidad() != null ? saludView.getObsDiscapacidad() : " ");
+        observaciones.setValue(saludView.getObservaciones() != null ? saludView.getObservaciones() : " ");
         otrosTRB.setValue(saludView.getOtrosTrat() != null ? saludView.getOtrosTrat() : false);
-        tratCual.setValue(saludView.getTratCual() != null ? saludView.getTratCual() : "");
-        medicoCabecera.setValue(saludView.getMedicoCabecera() != null ? saludView.getMedicoCabecera() : "");
-        discapacitadoRB.setValue(saludView.getDiscapacitado() != null ? saludView.getDiscapacitado() : false);
-        discapacidadCual.setValue(saludView.getDiscapacidadCual() != null ? saludView.getDiscapacidadCual() : "");
-        cudRB.setValue(saludView.getCertificadoCud() != null ? saludView.getCertificadoCud() : false);
-        nroCud.setValue(saludView.getNroCud() != null ? saludView.getNroCud() : "");
-        obsDiscapacidad.setValue(saludView.getObsDiscapacidad() != null ? saludView.getObsDiscapacidad() : "");
-        saludMentalRB.setValue(saludView.getAtencionSaludMental() != null ? saludView.getAtencionSaludMental() : false);
-        profesionalSaludMental
-                .setValue(saludView.getProfesionalSaludMental() != null ? saludView.getProfesionalSaludMental() : "");
-        consumoRB.setValue(saludView.getConsumoSustancias() != null ? saludView.getConsumoSustancias() : false);
-        tratamientoConsumoRB
-                .setValue(saludView.getConsumoTratamiento() != null ? saludView.getConsumoTratamiento() : false);
-        obsConsumo.setValue(saludView.getObsConsumo() != null ? saludView.getObsConsumo() : "");
-        observaciones.setValue(saludView.getObservaciones() != null ? saludView.getObservaciones() : "");
+        // si esta vacio lo pone como falso a los SI-NO
+        profesionalReferencia.setValue(saludView.getProfesionalReferencia() != null ? saludView.getProfesionalReferencia() : " ");
+        profesionalSaludMental.setValue(saludView.getProfesionalSaludMental() != null ? saludView.getProfesionalSaludMental() : " ");
+        tratCual.setValue(saludView.getTratCual() != null ? saludView.getTratCual() : " ");
+        comboBoxTratamientoRB.setValue(saludView.getTratHormonizacionNomencladora());
+        tratH.setValue(saludView.getTratamientoSiNo() != null ? saludView.getTratamientoSiNo() : false);
+        cualEfector.setValue(saludView.getCualEfector() != null ? saludView.getCualEfector() : "");
+        
+        
 
     }
 
