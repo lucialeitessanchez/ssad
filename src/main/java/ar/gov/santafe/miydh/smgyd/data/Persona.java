@@ -29,7 +29,7 @@ public class Persona{
     )*/
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Long Id;
-    
+   
     @Column
     private String apellido;
 

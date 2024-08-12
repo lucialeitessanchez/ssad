@@ -45,7 +45,7 @@ public class Situacion {
     @Column
     private LocalDate fechaAlta;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "ficha_id")
     private Ficha ficha;
 
