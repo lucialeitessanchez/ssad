@@ -305,10 +305,16 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                 // Notification.show(" " + busqueda.getChildren().toArray().length);
                 Notification.show(" " + Pficha);
                 Notification.show(" " + busquedaSituacionesDTO.getFicha());
+                Notification.show(" " + busquedaSituacionesDTO.getMotivoContactoNomencladora());
                 List<Situacion> situaciones = situacionService.obtenerPorParametros(busquedaSituacionesDTO);
                 Notification.show(String.valueOf(situaciones.size()));
                  gridSituacion.setItems(situaciones);
 
         }
+        public interface SituacionRepositoryCustom {
+                List<Situacion> findByParametros(Integer ficha, Integer equipo, String nrodoc, 
+                                                 Integer motivoContactoNomencladora, LocalDate fechaDesde, 
+                                                 LocalDate fechaHasta, Integer localidad);
+            }
 
 }

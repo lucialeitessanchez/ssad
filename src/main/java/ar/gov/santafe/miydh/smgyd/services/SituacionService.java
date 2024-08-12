@@ -53,37 +53,70 @@ public class SituacionService {
     }
 
     public List<Situacion> obtenerPorParametros(BusquedaSituacionesDTO busquedaSituacionesDTO) {
-        String Param = " 1 ";
-    
-        if (busquedaSituacionesDTO.getFicha() != null) {
-            Param += " and s.ficha_id = " + busquedaSituacionesDTO.getFicha();
-        }
-        if (busquedaSituacionesDTO.getEquipo() != null) {
-            Param += " and s.equipo_id = " + busquedaSituacionesDTO.getEquipo();
-        }
-        if (busquedaSituacionesDTO.getNrodoc() != "") {
-            Param += " and p.nrodoc = " + busquedaSituacionesDTO.getNrodoc();
-        }
-        if (busquedaSituacionesDTO.getMotivoContactoNomencladora() != null) {
-            Param += " and s.motivo_contacto_nomencladora = " + busquedaSituacionesDTO.getMotivoContactoNomencladora();
-        }
-        if (busquedaSituacionesDTO.getFechaDesde() != null && busquedaSituacionesDTO.getFechaHasta() != null) {
-
-            Param += " and s.fecha_contacto between " + busquedaSituacionesDTO.getFechaDesde() + " and "
-                    + busquedaSituacionesDTO.getFechaHasta();
-        } 
-        if (busquedaSituacionesDTO.getLocalidad()!=null){
-            Param += " and p.localidad_real_id= "+busquedaSituacionesDTO.getLocalidad();
-        }
+                 
+          return sr.findByParametros(
+          busquedaSituacionesDTO.getFicha().intValue(),
+          busquedaSituacionesDTO.getEquipo().intValue(),
+          busquedaSituacionesDTO.getNrodoc(),
+          busquedaSituacionesDTO.getMotivoContactoNomencladora().intValue(),
+          busquedaSituacionesDTO.getFechaDesde(),
+          busquedaSituacionesDTO.getFechaHasta(),
+          busquedaSituacionesDTO.getLocalidad().intValue());
         
-        Notification.show(" " + Param);
-      //  List<Situacion> result = new ArrayList<Situacion>();
-        //List<Situacion>findByParametros(String Param);
-         List<Situacion> situacionFiltrado = sr.findByParametros(Param);
-        return situacionFiltrado;
-
     }
 
+    /*
+     * public List<Situacion> obtenerPorParametros(BusquedaSituacionesDTO
+     * busquedaSituacionesDTO) {
+     * // Llama al método del repositorio con los parámetros necesarios
+     * return sr.findByParametros(
+     * busquedaSituacionesDTO.getFicha().intValue(),
+     * busquedaSituacionesDTO.getEquipo().intValue(),
+     * busquedaSituacionesDTO.getNrodoc(),
+     * busquedaSituacionesDTO.getMotivoContactoNomencladora().intValue(),
+     * busquedaSituacionesDTO.getFechaDesde(),
+     * busquedaSituacionesDTO.getFechaHasta(),
+     * busquedaSituacionesDTO.getLocalidad().intValue()
+     * );
+     * }
+     */
+    /*
+     * public List<Situacion> obtenerPorParametros(BusquedaSituacionesDTO
+     * busquedaSituacionesDTO) {
+     * String Param = " 1 ";
+     * 
+     * if (busquedaSituacionesDTO.getFicha() != null) {
+     * Param += " and s.ficha_id = " + busquedaSituacionesDTO.getFicha();
+     * }
+     * if (busquedaSituacionesDTO.getEquipo() != null) {
+     * Param += " and s.equipo_id = " + busquedaSituacionesDTO.getEquipo();
+     * }
+     * if (busquedaSituacionesDTO.getNrodoc() != "") {
+     * Param += " and p.nrodoc = " + busquedaSituacionesDTO.getNrodoc();
+     * }
+     * if (busquedaSituacionesDTO.getMotivoContactoNomencladora() != null) {
+     * Param += " and s.motivo_contacto_nomencladora = " +
+     * busquedaSituacionesDTO.getMotivoContactoNomencladora();
+     * }
+     * if (busquedaSituacionesDTO.getFechaDesde() != null &&
+     * busquedaSituacionesDTO.getFechaHasta() != null) {
+     * 
+     * Param += " and s.fecha_contacto between " +
+     * busquedaSituacionesDTO.getFechaDesde() + " and "
+     * + busquedaSituacionesDTO.getFechaHasta();
+     * }
+     * if (busquedaSituacionesDTO.getLocalidad()!=null){
+     * Param += " and p.localidad_real_id= "+busquedaSituacionesDTO.getLocalidad();
+     * }
+     * 
+     * Notification.show(" " + Param);
+     * // List<Situacion> result = new ArrayList<Situacion>();
+     * //List<Situacion>findByParametros(String Param);
+     * List<Situacion> situacionFiltrado = sr.findByParametros(Param);
+     * return situacionFiltrado;
+     * 
+     * }
+     */
     // int PfichaId =
     // busquedaSituacionesDTO.getFichaId()==0?0:busquedaSituacionesDTO.getFichaId();
     // int PmotivoId =
