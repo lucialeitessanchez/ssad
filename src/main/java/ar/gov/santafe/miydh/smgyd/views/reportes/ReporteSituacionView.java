@@ -69,7 +69,6 @@ import ar.gov.santafe.miydh.smgyd.data.Localidad;
 import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
 import ar.gov.santafe.miydh.smgyd.data.Persona;
 import ar.gov.santafe.miydh.smgyd.data.Situacion;
-import ar.gov.santafe.miydh.smgyd.dto.BusquedaSituacionesDTO;
 import ar.gov.santafe.miydh.smgyd.services.BeneficioService;
 import ar.gov.santafe.miydh.smgyd.services.EducacionService;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
@@ -284,6 +283,7 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
         }
 
         private void actualizarGridSituaciones() {
+                /*
                 Integer Pficha = comboFichas.getValue() == null ? null : comboFichas.getValue().getFichaId();
                 Integer Pequipo = comboEquipo.getValue() == null ? null : comboEquipo.getValue().getEquipoId();
                 Integer PmotivoId = comboMotivo.getValue() == null ? null : comboMotivo.getValue().getNomencladoraId();
@@ -309,6 +309,7 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                 List<Situacion> situaciones = situacionService.obtenerPorParametros(busquedaSituacionesDTO);
                 Notification.show(String.valueOf(situaciones.size()));
                  gridSituacion.setItems(situaciones);
+                 */
 
         }
         public interface SituacionRepositoryCustom {
