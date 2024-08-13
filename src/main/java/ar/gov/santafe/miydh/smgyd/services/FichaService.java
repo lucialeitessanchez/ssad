@@ -7,6 +7,7 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import ar.gov.santafe.miydh.smgyd.data.Equipo;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.data.FichaRepository;
 import ar.gov.santafe.miydh.smgyd.data.IntegranteEquipo;
@@ -35,6 +36,11 @@ public class FichaService {
         return result;
     }
 
+    /*public List<Ficha> buscarPorDNIyEquipo(String value,IntegranteEquipo integranteEquipo) {
+        List<Ficha> result = fr.findByNroDocEquipo(value,integranteEquipo);
+        return result;
+    }
+*/
     public List<Ficha> buscarPorApellido(String value) {
         List<Ficha> result = fr.findByApellidoContaining(value);
         return result;
@@ -83,4 +89,5 @@ public class FichaService {
         return fr.findAll();
     }
 
+   
 }

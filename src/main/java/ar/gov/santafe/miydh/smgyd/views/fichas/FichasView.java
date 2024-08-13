@@ -73,7 +73,7 @@ public class FichasView extends Composite<VerticalLayout> {
         HorizontalLayout horiz2 = new HorizontalLayout();
         VerticalLayout nuevaFichaVerticalLayout = new VerticalLayout();
         tipoBusquedaRBG = new RadioButtonGroup<String>("Tipo de búsqueda");
-        tipoBusquedaRBG.setItems(List.of("Documento", "Apellidos", "ID de ficha"));
+        tipoBusquedaRBG.setItems(List.of("Documento", "Apellidos", "Nro de ficha"));
         tipoBusquedaRBG.setValue("Documento");
         tipoBusquedaRBG.setWidth("800px");
         Grid<Ficha> gridFichas = new Grid<>();
@@ -94,8 +94,13 @@ public class FichasView extends Composite<VerticalLayout> {
         VerticalLayout busquedasVerticalLayout = new VerticalLayout(horiz1, horiz2);
 
         // busqueda de fichas preexistentes
-        gridFichas.addColumn(Ficha::getFichaId).setHeader("ID");
+        gridFichas.addColumn(Ficha::getFichaId).setHeader("Nro Ficha");
+        gridFichas.addColumn(ficha -> ficha.getEquipoEquipo().getNombreEquipo()).setHeader("Equipo");
         gridFichas.addColumn(ficha -> ficha.getPersonaPersona().getNrodoc()).setHeader("DNI");
+        gridFichas.addColumn(ficha -> ficha.getPersonaPersona().getApellido() + ", "
+                                + ficha.getPersonaPersona().getNombre())
+                                .setHeader("Titular")
+                                .setWidth("20%");
         gridFichas.addComponentColumn(ficha -> {
             Button selectButton = new Button("Seleccionar");
             selectButton.addClickListener(e -> {
@@ -119,6 +124,7 @@ public class FichasView extends Composite<VerticalLayout> {
 
         buscarButton.addClickListener(e -> {
             nuevaFichaVerticalLayout.setVisible(false);// oculta el del crear
+          
             List<Ficha> fichasObtenidas;
             if (tipoBusquedaRBG.getValue().equals("Documento")) {// buscar por documento
                 fichasObtenidas = fs.buscarPorDNI(textoBusquedaField.getValue());
@@ -214,4 +220,6 @@ public class FichasView extends Composite<VerticalLayout> {
         User loggedUser = us.buscarPorUsername(username);
         return ies.obtenerPorUser(loggedUser);
     }
+
+    
 }
