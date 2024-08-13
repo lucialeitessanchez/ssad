@@ -53,14 +53,7 @@ public class SituacionService {
 /*
     public List<Situacion> obtenerPorParametros(BusquedaSituacionesDTO busquedaSituacionesDTO) {
                  
-          return sr.findByParametros(
-          busquedaSituacionesDTO.getFicha().intValue(),
-          busquedaSituacionesDTO.getEquipo().intValue(),
-          busquedaSituacionesDTO.getNrodoc(),
-          busquedaSituacionesDTO.getMotivoContactoNomencladora().intValue(),
-          busquedaSituacionesDTO.getFechaDesde(),
-          busquedaSituacionesDTO.getFechaHasta(),
-          busquedaSituacionesDTO.getLocalidad().intValue());
+          return sr.findByParametros(busquedaSituacionesDTO);
         
     }
 */
