@@ -10,7 +10,7 @@ import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
 import ar.gov.santafe.miydh.smgyd.views.redafectiva.RedAfectivaView;
 import ar.gov.santafe.miydh.smgyd.views.reportes.ReportesView;
 import ar.gov.santafe.miydh.smgyd.views.reportes.ReporteSituacionView;
-
+import ar.gov.santafe.miydh.smgyd.views.reportes.ReporteTotalView;
 import ar.gov.santafe.miydh.smgyd.views.salud.SaludView;
 import ar.gov.santafe.miydh.smgyd.views.situacion.SituacionView;
 import ar.gov.santafe.miydh.smgyd.views.trabajo.TrabajoView;
@@ -172,8 +172,9 @@ public class MainLayout extends AppLayout {
         reportes.getElement().getStyle().set("color", "#3d0057");  // Cambia el color del texto
         
         SubMenu reporteSubMenu = reportes.getSubMenu();
-        reporteSubMenu.addItem(new RouterLink("Reporte de Fichas", ReportesView.class));
+        reporteSubMenu.addItem(new RouterLink("Reporte por pestaña", ReportesView.class));
         reporteSubMenu.addItem(new RouterLink("Reporte de Situaciones", ReporteSituacionView.class));
+        reporteSubMenu.addItem(new RouterLink("Reporte de Ficha", ReporteTotalView.class));
         reporteSubMenu.getItems().forEach(item -> {
             item.getElement().getStyle().set("color", "#3d0057");  // Cambia el color del texto en los subelementos
         });

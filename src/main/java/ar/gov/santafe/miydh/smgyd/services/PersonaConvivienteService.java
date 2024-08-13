@@ -19,10 +19,11 @@ public class PersonaConvivienteService {
     @Autowired
     private PersonaService ps;
     
-    public boolean crearConviviente(int idFicha, String dni, String vinculo,String nombre, String apellido){
+    public boolean crearConviviente(int idFicha,String observaciones, String dni, String vinculo,String nombre, String apellido){
         Ficha ficha=fs.obtenerPorId(idFicha);
-        Persona persona=ps.obtenerCrearPersona(dni);
+        Persona persona=ps.obtenerCrearPersona("0");
 
+        /* 5/8/24
         //traer nombres y apellidos y actualizar la persona esa con esos datos.
         if(persona.getNombre() == null){
             persona.setNombre(nombre);
@@ -31,8 +32,9 @@ public class PersonaConvivienteService {
             persona.setApellido(apellido);
         }
         ps.actualizarPersona(persona);
+        */
         
-        PersonaConviviente pConviviente=new PersonaConviviente(ficha,persona,vinculo);
+        PersonaConviviente pConviviente=new PersonaConviviente(observaciones,ficha,persona,dni,nombre,apellido,vinculo);
         PersonaConviviente pConvivienteGuardada=pcr.save(pConviviente);
         if(pConvivienteGuardada.getPersonaConvivienteId()>0){
             return true;
@@ -47,5 +49,9 @@ public class PersonaConvivienteService {
 
     public void borrar(PersonaConviviente personaConviviente) {
         pcr.delete(personaConviviente);
+    }
+
+    public void actualizar(PersonaConviviente pc) {
+        pcr.saveAndFlush(pc);
     }
 }

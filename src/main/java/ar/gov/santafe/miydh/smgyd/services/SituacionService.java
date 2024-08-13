@@ -17,7 +17,6 @@ import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
 import ar.gov.santafe.miydh.smgyd.data.Situacion;
 import ar.gov.santafe.miydh.smgyd.data.Localidad;
 import ar.gov.santafe.miydh.smgyd.data.SituacionRepository;
-import ar.gov.santafe.miydh.smgyd.dto.BusquedaSituacionesDTO;
 
 @Service
 public class SituacionService {
@@ -51,12 +50,17 @@ public class SituacionService {
     public List<Situacion> obtenerAllSituaciones() {
         return sr.findAll();
     }
-
+/*
     public List<Situacion> obtenerPorParametros(BusquedaSituacionesDTO busquedaSituacionesDTO) {
                  
           return sr.findByParametros(busquedaSituacionesDTO);
         
-    }  
-     
-
+    }
+*/
+    public boolean existeMotivoFicha(Ficha aFicha,Nomencladora motivo) {
+        if(sr.findByFichaAndMotivoContactoNomencladora(aFicha,  motivo).size()>0){
+            return true;
+        } else return false;
+    }
+    
 }

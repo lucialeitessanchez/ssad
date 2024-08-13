@@ -31,7 +31,7 @@ public class LoginView extends LoginOverlay implements BeforeEnterObserver {
         i18n.getForm().setSubmit("Ingresar");
         i18n.setHeader(new LoginI18n.Header());
         i18n.getHeader().setTitle("SSAD - Sistema de Seguimiento y Atención a Diversidades");
-        i18n.getHeader().setDescription("Log utilizando user/user o admin/admin");
+        i18n.getHeader().setDescription("Ingrese sus credenciales");
         i18n.setAdditionalInformation(null);
         setI18n(i18n);
 
