@@ -43,7 +43,7 @@ public class SituacionRepositoryCustomImpl implements SituacionRepositoryCustom 
         }
 
         if (busquedaSituacionesDTO.getEquipo() != null) {
-            predicates.add(cb.equal(situacion.get("equipoId"), busquedaSituacionesDTO.getEquipo().intValue()));
+            predicates.add(cb.equal(situacion.get("equipo"), busquedaSituacionesDTO.getEquipo()));
         }
 
         if (busquedaSituacionesDTO.getNrodoc() != null && !busquedaSituacionesDTO.getNrodoc().isEmpty()) {
@@ -51,7 +51,7 @@ public class SituacionRepositoryCustomImpl implements SituacionRepositoryCustom 
         }
        
         if (busquedaSituacionesDTO.getMotivoContactoNomencladora() != null) {
-            predicates.add(cb.equal(situacion.get("motivoContactoNomencladora"), busquedaSituacionesDTO.getMotivoContactoNomencladora().intValue()));
+            predicates.add(cb.equal(situacion.get("motivoContactoNomencladora"), busquedaSituacionesDTO.getMotivoContactoNomencladora()));
         }
 
         if (busquedaSituacionesDTO.getFechaDesde() != null && busquedaSituacionesDTO.getFechaHasta() != null) {
@@ -59,7 +59,7 @@ public class SituacionRepositoryCustomImpl implements SituacionRepositoryCustom 
         }
 
         if (busquedaSituacionesDTO.getLocalidad() != null) {
-            predicates.add(cb.equal(personaJoin.get("localidadRealId"), busquedaSituacionesDTO.getLocalidad().intValue()));
+            predicates.add(cb.equal(personaJoin.get("localidadReal"), busquedaSituacionesDTO.getLocalidad()));
         }
 
         query.where(cb.and(predicates.toArray(new Predicate[0])));

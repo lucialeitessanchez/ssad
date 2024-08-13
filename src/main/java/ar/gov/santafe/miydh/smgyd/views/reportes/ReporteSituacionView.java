@@ -144,20 +144,18 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                 this.situacionService = situacionService;
                 // Title
                 H1 title = new H1("Reporte de situaciones");
-                Icon icon = new Icon(VaadinIcon.TOOLS);
-                icon.setSize("20px"); // Ajustar el tamaño del icono
-                H3 Texto = new H3("En desarrollo...");
+                //Icon icon = new Icon(VaadinIcon.TOOLS);
+                //icon.setSize("20px"); // Ajustar el tamaño del icono
 
-                H5 subT = new H5("Criterios de búsqueda");
+                H5 subT = new H5("Filtros para búsqueda");
                 H5 subTLista = new H5("Situaciones ingresadas");
 
                 // Content
                 HorizontalLayout titulo = new HorizontalLayout();
                 HorizontalLayout titulo2 = new HorizontalLayout();
-                titulo.add(title, icon, Texto);
+                titulo.add(title);
                 titulo.setWidth("100%");
                 titulo.getStyle().setColor("grey");
-                Texto.getStyle().setColor("grey");
 
                 busqueda.setWidth("60%");
                 busqueda.setPadding(false);
@@ -206,12 +204,15 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
 
                 HorizontalLayout layoutButton = new HorizontalLayout();
                 Button buttonPrimary = new Button();
+                Button buttonLimpiar = new Button();
                 layoutButton.addClassName(Gap.MEDIUM);
                 layoutButton.setWidth("80%");
                 layoutButton.setJustifyContentMode(JustifyContentMode.END);
 
                 buttonPrimary.setText("Consultar");
-                layoutButton.add(buttonPrimary);
+                buttonLimpiar.setText("Limpiar Filtros");
+                ;
+                layoutButton.add(buttonPrimary, buttonLimpiar);
 
                 r1.add(comboFichas, comboEquipo);
                 r2.add(nrodoc, comboMotivo);
@@ -230,12 +231,8 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                                         || nrodoc.getValue() != ""
                                         || comboLocalidad.getValue() != null) {
 
-                                // Notification.show(" " + busqueda.getChildren().toArray().length);
-
                                 actualizarGridSituaciones();
-
                         } else {
-
                                 Notification notification = new Notification(
                                                 "Debe ingresar al menos un parámetro de búsqueda", 3000,
                                                 Position.MIDDLE);
@@ -243,12 +240,21 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                                                                                                // verde
                                 notification.open();
                                 return;
-                                // Notification.show("debe ingresar al menos un paramétro de búsqueda");
                         }
+                });
+                buttonLimpiar.addClickListener(e -> {
+                        comboFichas.setValue(null);
+                        comboEquipo.setValue(null);
+                        nrodoc.setValue("");
+                        comboMotivo.setValue(null);
+                        fechaDesde.setValue(null);
+                        fechaHasta.setValue(null);
+                        comboLocalidad.setValue(null);
+
+                        inicializarGridSituaciones();
                 });
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yy");
                 gridSituacion = new Grid<Situacion>(Situacion.class);
-                // gridSituacion.setWidth("100%");
                 gridSituacion.removeAllColumns();
                 gridSituacion.addColumn(situacion -> situacion.getFechaContacto().format(formatter)).setHeader("Fecha")
                                 .setWidth("12%");
@@ -285,12 +291,12 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
 
         private void actualizarGridSituaciones() {
                 Ficha Pficha = comboFichas.getValue() == null ? null : comboFichas.getValue();
-                Integer Pequipo = comboEquipo.getValue() == null ? null : comboEquipo.getValue().getEquipoId();
-                Integer PmotivoId = comboMotivo.getValue() == null ? null : comboMotivo.getValue().getNomencladoraId();
+                Equipo Pequipo = comboEquipo.getValue() == null ? null : comboEquipo.getValue();
+                Nomencladora PmotivoId = comboMotivo.getValue() == null ? null : comboMotivo.getValue();
                 String Pnrodoc = nrodoc.getValue() == null ? "" : nrodoc.getValue();
                 LocalDate PfechaDesde = fechaDesde.getValue() == null ? null : fechaDesde.getValue();
                 LocalDate PfechaHasta = fechaHasta.getValue() == null ? null : fechaHasta.getValue();
-                Integer Ploc = comboLocalidad.getValue() == null ? null : comboLocalidad.getValue().getLocalidadId();
+                Localidad Ploc = comboLocalidad.getValue() == null ? null : comboLocalidad.getValue();
 
                 BusquedaSituacionesDTO busquedaSituacionesDTO = new BusquedaSituacionesDTO();
                 busquedaSituacionesDTO.setFicha(Pficha);
@@ -301,15 +307,9 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                 busquedaSituacionesDTO.setFechaHasta(PfechaHasta);
                 busquedaSituacionesDTO.setLocalidad(Ploc);
 
-                Notification.show("entrar a buscar + Pnrodoc" + Pnrodoc);
-                // Notification.show(" " + busqueda.getChildren().toArray().length);
-                Notification.show(" " + Pficha);
-                Notification.show(" " + busquedaSituacionesDTO.getFicha());
-                Notification.show(" " + busquedaSituacionesDTO.getMotivoContactoNomencladora());
                 List<Situacion> situaciones = situacionService.obtenerPorParametros(busquedaSituacionesDTO);
-                Notification.show(String.valueOf(situaciones.size()));
-                 gridSituacion.setItems(situaciones);
+                gridSituacion.setItems(situaciones);
 
         }
-    
+
 }

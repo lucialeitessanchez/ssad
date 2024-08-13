@@ -2,24 +2,27 @@ package ar.gov.santafe.miydh.smgyd.dto;
 
 import java.time.LocalDate;
 
+import ar.gov.santafe.miydh.smgyd.data.Equipo;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
+import ar.gov.santafe.miydh.smgyd.data.Localidad;
+import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
 
 public class BusquedaSituacionesDTO {
     private int situacionId;
     private Ficha ficha;
-    private Integer motivoContactoNomencladora;
+    private Nomencladora motivoContactoNomencladora;
     private LocalDate fechaDesde;
     private LocalDate fechaHasta;
-    private Integer localidad;
-    private Integer equipo;
+    private Localidad localidad;
+    private Equipo equipo;
     private String nrodoc;
 
     public BusquedaSituacionesDTO() {
 
     }
 
-    public BusquedaSituacionesDTO(int situacionId, Ficha ficha, Integer motivoContactoNomencladora, LocalDate fechaDesde,
-            LocalDate fechaHasta, Integer localidad, Integer equipo, String nrodoc) {
+    public BusquedaSituacionesDTO(int situacionId, Ficha ficha, Nomencladora motivoContactoNomencladora, LocalDate fechaDesde,
+            LocalDate fechaHasta, Localidad localidad, Equipo equipo, String nrodoc) {
         this.situacionId = situacionId;
         this.ficha = ficha;
         this.motivoContactoNomencladora = motivoContactoNomencladora;
@@ -48,11 +51,11 @@ public class BusquedaSituacionesDTO {
     }
 
   
-    public Integer getMotivoContactoNomencladora() {
+    public Nomencladora getMotivoContactoNomencladora() {
         return this.motivoContactoNomencladora;
     }
 
-    public void setMotivoContactoNomencladora(Integer motivoContactoNomencladora) {
+    public void setMotivoContactoNomencladora(Nomencladora motivoContactoNomencladora) {
         this.motivoContactoNomencladora = motivoContactoNomencladora;
     }
 
@@ -72,19 +75,19 @@ public class BusquedaSituacionesDTO {
         this.fechaHasta = fechaHasta;
     }
 
-    public Integer getLocalidad() {
+    public Localidad getLocalidad() {
         return this.localidad;
     }
 
-    public void setLocalidad(Integer localidad) {
+    public void setLocalidad(Localidad localidad) {
         this.localidad = localidad;
     }
 
-    public Integer getEquipo() {
+    public Equipo getEquipo() {
         return this.equipo;
     }
 
-    public void setEquipo(Integer equipo) {
+    public void setEquipo(Equipo equipo) {
         this.equipo = equipo;
     }
 
