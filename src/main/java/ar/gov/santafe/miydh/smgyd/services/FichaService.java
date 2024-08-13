@@ -11,6 +11,7 @@ import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.data.FichaRepository;
 import ar.gov.santafe.miydh.smgyd.data.IntegranteEquipo;
 import ar.gov.santafe.miydh.smgyd.data.Persona;
+import ar.gov.santafe.miydh.smgyd.data.Situacion;
 
 @Service
 public class FichaService {
@@ -75,6 +76,11 @@ public class FichaService {
     public Ficha obtenerPorId(Integer fichaId) {
         Optional<Ficha> result = fr.findById(Long.valueOf(fichaId));
         return result.get();
+    }
+
+      public List<Ficha> obtenerAllFichas(){
+        
+        return fr.findAll();
     }
 
 }

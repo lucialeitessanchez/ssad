@@ -777,7 +777,7 @@ public class ReportesView extends Composite<VerticalLayout> {
                                     if (!beneficio.getNroExpte5110().isEmpty()) { // si no es vacio el nro expediente,
                                         // lo tiene
                                         Phrase phrase3 = new Phrase();
-                                        phrase3.add(new Chunk(" N° expediente: ", boldiFont));
+                                        phrase3.add(new Chunk(" N° expedactualizarGridSituaciones()iente: ", boldiFont));
                                         phrase3.add(new Chunk(beneficio.getNroExpte5110()));
                                         document.add(phrase3);
                                         
