@@ -179,7 +179,7 @@ public class EducaciónView extends Composite<VerticalLayout> {
                 byte[] fileData = inputStream.readAllBytes();
                 Long ownerId = educacionView.getId();
 
-                boolean success = aas.crearArchivo(ownerId, fileName, fileData, uploadDateTime, tamanio, mimeType);
+                boolean success = aas.crearArchivo(ownerId, fileName,"Educación", fileData, uploadDateTime, tamanio, mimeType);
                 if (success) {
                     Notification.show("Archivo cargado con éxito");
                     refreshGrid();
@@ -212,7 +212,7 @@ public class EducaciónView extends Composite<VerticalLayout> {
     }
 
     private void refreshGrid() {
-        List<ArchivoAdjuntoDTO> adjuntos = aas.obtenerPorArchivoOwner(this.educacionView.getId());
+        List<ArchivoAdjuntoDTO> adjuntos = aas.obtenerPorArchivoOwnerYOrigen(this.educacionView.getId(),"Educación");
         gridAdjuntos.setItems(adjuntos);
     }
 

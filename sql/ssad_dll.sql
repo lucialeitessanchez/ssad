@@ -50,6 +50,7 @@ CREATE TABLE `archivo_adjunto` (
   `data` mediumblob,
   `fecha_hora_subida` varchar(25) COLLATE latin1_spanish_ci DEFAULT NULL,
   `id_owner` bigint DEFAULT NULL,
+  `origen` varchar(35) COLLATE latin1_spanish_ci DEFAULT NULL,
   `mime_type` varchar(60) COLLATE latin1_spanish_ci DEFAULT NULL,
   `nombre_archivo` varchar(255) COLLATE latin1_spanish_ci DEFAULT NULL,
   `tamanio_archivo` varchar(15) COLLATE latin1_spanish_ci DEFAULT NULL

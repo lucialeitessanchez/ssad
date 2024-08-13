@@ -17,13 +17,14 @@ public class ArchivoAdjuntoService {
     @Autowired
     private ArchivoAdjuntoRepository aar;
 
-    public boolean crearArchivo(Long id_owner, String fileName, byte[] somedata,String aDate, String aSize, String aMimeType){
+    public boolean crearArchivo(Long id_owner, String fileName, String origen, byte[] somedata,String aDate, String aSize, String aMimeType){
         ArchivoAdjunto aGuardar=new ArchivoAdjunto();
         aGuardar.setId_owner(id_owner);
         aGuardar.setNombreArchivo(fileName);
         aGuardar.setData(somedata);
         aGuardar.setFechaHoraSubida(aDate);
         aGuardar.setTamanioArchivo(aSize);
+        aGuardar.setOrigen(origen);
         aGuardar.setMimeType(aMimeType);
         ArchivoAdjunto guardada=aar.save(aGuardar);
         if(guardada.getId()>0L){
@@ -55,15 +56,15 @@ public class ArchivoAdjuntoService {
         return result;
     }
 
-    public List<String> obtenerNombresArchivos(Long anIdOwner){
-        return aar.findNombresByOwnerId(anIdOwner);
+    public List<String> obtenerNombresArchivos(Long anIdOwner,String origen){
+        return aar.findNombresByOwnerIdAndOrigen(anIdOwner,origen);
     }
 
     public ArchivoAdjunto obtenerArchivoByNombreAndOwner(String item, Long id) {
         return aar.findByNombreAndOwner(item,id);
     }
 
-    public List<ArchivoAdjuntoDTO> obtenerPorArchivoOwner(Long id) {
-        return aar.findByIdOwnerWithoutData(id);
+    public List<ArchivoAdjuntoDTO> obtenerPorArchivoOwnerYOrigen(Long id,String origen) {
+        return aar.findByIdOwnerAndOrigenWithoutData(id,origen);
     }
 }

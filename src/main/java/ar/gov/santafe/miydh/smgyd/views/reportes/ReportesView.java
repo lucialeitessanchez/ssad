@@ -124,7 +124,7 @@ public class ReportesView extends Composite<VerticalLayout> {
             comboBoxOptions = new ComboBox<>();
             comboBoxOptions.setPlaceholder("Seleccione una pestaña");
             comboBoxOptions.setWidth("230px"); // Opción 1: Ajustar el ancho del ComboBox
-            comboBoxOptions.setItems("Datos personales", "Salud", "Vivienda", "Beneficios", "Educación", "Trabajo","Completo");
+            comboBoxOptions.setItems("Datos personales", "Salud", "Vivienda", "Beneficios", "Educación", "Trabajo");
             comboBoxOptions.addValueChangeListener(e -> selectedOption = e.getValue());
 
             horiLa.add(comboBoxOptions, exportButton);
@@ -399,6 +399,12 @@ public class ReportesView extends Composite<VerticalLayout> {
                                 String tiene = "Si";
                                 phrase.add(new Chunk(tiene));
                                 document.add(phrase);
+                                if(saludService.obtenerPorFicha(ficha.getFichaId()).getCual() != null ){
+                                    phrase.add(new Chunk(" - ", boldiFont));
+                                    phrase.add(
+                                    new Chunk((saludService.obtenerPorFicha(ficha.getFichaId()).getCual())));
+                                    document.add(phrase);
+                                }
 
                             } else {
                                 Phrase phrase = new Phrase();
@@ -443,14 +449,126 @@ public class ReportesView extends Composite<VerticalLayout> {
                                 phrase.add(new Chunk("Se hizo control médico: ", boldiFont));
                                 phrase.add(new Chunk("si"));
                                 document.add(phrase);
+
                             } else {
                                 Phrase phrase = new Phrase();
                                 phrase.add(new Chunk("Se hizo control médico: ", boldiFont));
                                 phrase.add(new Chunk("no"));
                                 document.add(phrase);
                             }
-                            document.add(new Paragraph("\n"));
-
+                            if(saludService.obtenerPorFicha(ficha.getFichaId()).getTratamientoSiNo() != null){
+                                Boolean tratamientoSN = saludService.obtenerPorFicha(ficha.getFichaId()).getTratamientoSiNo();
+                                if(tratamientoSN){
+                                Phrase phrase = new Phrase();
+                                phrase.add(new Chunk("Tratamiento de horminización: ", boldiFont));
+                                phrase.add(new Chunk("si"));
+                                document.add(phrase);}
+                                else{
+                                    Phrase phrase = new Phrase();
+                                phrase.add(new Chunk("Tratamiento de horminización: ", boldiFont));
+                                phrase.add(new Chunk("no"));
+                                document.add(phrase);
+                                }
+                            }
+                            if(saludService.obtenerPorFicha(ficha.getFichaId()).getOtrosTrat() != null){
+                                Boolean otrostratamiento = saludService.obtenerPorFicha(ficha.getFichaId()).getOtrosTrat();
+                                if(otrostratamiento){
+                                Phrase phrase = new Phrase();
+                                phrase.add(new Chunk("Tratamiento: ", boldiFont));
+                                if(saludService.obtenerPorFicha(ficha.getFichaId()).getTratCual() != null && !saludService.obtenerPorFicha(ficha.getFichaId()).getTratCual().isEmpty()){
+                                phrase.add(new Chunk(saludService.obtenerPorFicha(ficha.getFichaId()).getTratCual()));
+                                document.add(phrase);}}
+                                else{
+                                Phrase phrase = new Phrase();
+                                document.add(phrase);
+                                }
+                            }
+                            if(saludService.obtenerPorFicha(ficha.getFichaId()).getMedicoCabecera() != null && !saludService.obtenerPorFicha(ficha.getFichaId()).getMedicoCabecera().isEmpty()){
+                                Phrase phrase = new Phrase();
+                                phrase.add(new Chunk("Médico de cabecera: ", boldiFont));
+                                phrase.add(new Chunk(saludService.obtenerPorFicha(ficha.getFichaId()).getMedicoCabecera()));
+                                document.add(phrase);
+                            }
+                            if(saludService.obtenerPorFicha(ficha.getFichaId()).getDiscapacitado() != null){
+                                Boolean discapacidad = saludService.obtenerPorFicha(ficha.getFichaId()).getDiscapacitado();
+                                if(discapacidad){
+                                    Phrase phrase = new Phrase();
+                                    phrase.add(new Chunk(" - Es una persona con discapacidad - ",italicFont));
+                                    if(saludService.obtenerPorFicha(ficha.getFichaId()).getDiscapacidadCual() != null && !saludService.obtenerPorFicha(ficha.getFichaId()).getDiscapacidadCual().isEmpty()){
+                                        phrase.add(new Chunk(saludService.obtenerPorFicha(ficha.getFichaId()).getDiscapacidadCual()));
+                                    }
+                                    document.add(phrase);
+                                }
+                                else{
+                                    Phrase phrase = new Phrase();
+                                    phrase.add(new Chunk(" - No es una persona con discapacidad - ",italicFont));
+                                    document.add(phrase);
+                                }
+                                
+                            }
+                            if(saludService.obtenerPorFicha(ficha.getFichaId()).getCertificadoCud() != null){
+                                Boolean tieneCUD=saludService.obtenerPorFicha(ficha.getFichaId()).getCertificadoCud();
+                                Phrase phrase = new Phrase();
+                                if(tieneCUD){
+                                    phrase.add(new Chunk(" - Tiene CUD - ",italicFont));
+                                    if(saludService.obtenerPorFicha(ficha.getFichaId()).getNroCud() != null && !saludService.obtenerPorFicha(ficha.getFichaId()).getNroCud().isEmpty() ){
+                                        phrase.add(new Chunk(" Nro CUD: ",boldiFont));
+                                        phrase.add(new Chunk(saludService.obtenerPorFicha(ficha.getFichaId()).getNroCud()));
+                                    }
+                                }
+                                document.add(phrase);
+                            }
+                            if(saludService.obtenerPorFicha(ficha.getFichaId()).getObsDiscapacidad() != null && !saludService.obtenerPorFicha(ficha.getFichaId()).getObsDiscapacidad().isEmpty()){
+                                Phrase phrase = new Phrase();
+                                phrase.add(new Chunk(" Observaciones discapacidad: ",boldiFont));
+                                phrase.add(new Chunk(saludService.obtenerPorFicha(ficha.getFichaId()).getObsDiscapacidad() ));
+                                document.add(phrase);
+                            }
+                            if(saludService.obtenerPorFicha(ficha.getFichaId()).getAtencionSaludMental() != null){
+                                Boolean atencionSM = saludService.obtenerPorFicha(ficha.getFichaId()).getAtencionSaludMental();
+                                Phrase phrase = new Phrase();
+                                if(atencionSM){
+                                    
+                                    phrase.add(new Chunk(" Tuvo asistencia por salud mental ",boldiFont));
+                                }
+                                if(saludService.obtenerPorFicha(ficha.getFichaId()).getProfesionalSaludMental() != null && !saludService.obtenerPorFicha(ficha.getFichaId()).getProfesionalSaludMental().isEmpty()){
+                                    phrase.add(new Chunk(" Profesional de salud mental: ",boldiFont));
+                                    phrase.add(new Chunk(saludService.obtenerPorFicha(ficha.getFichaId()).getProfesionalSaludMental()));
+                                }
+                                document.add(phrase);
+                            }
+                            if(saludService.obtenerPorFicha(ficha.getFichaId()).getConsumoSustancias() != null){
+                                Phrase phrase = new Phrase();
+                                Boolean consumoSi = saludService.obtenerPorFicha(ficha.getFichaId()).getConsumoSustancias() ;
+                                if(consumoSi){
+                                    phrase.add(new Chunk(" Consumo de sustancias: ",boldiFont));
+                                    phrase.add(new Chunk(" Si "));
+                                }
+                            }
+                            if(saludService.obtenerPorFicha(ficha.getFichaId()).getConsumoTratamiento() != null){
+                                Boolean tratamientoConsumo = saludService.obtenerPorFicha(ficha.getFichaId()).getConsumoTratamiento();
+                                Phrase phrase = new Phrase();
+                                if(tratamientoConsumo){
+                                    phrase.add(new Chunk(" Tratamiento por consumo de sustancias: ",boldiFont));
+                                    phrase.add(new Chunk(" Si "));
+                                }
+                                else{
+                                    phrase.add(new Chunk(" Tratamiento por consumo de sustancias: ",boldiFont));
+                                    phrase.add(new Chunk(" No "));
+                                }
+                                document.add(phrase);
+                            }
+                            //ACA deje 
+                            if(saludService.obtenerPorFicha(ficha.getFichaId()).getObsConsumo() != null && !saludService.obtenerPorFicha(ficha.getFichaId()).getObsConsumo().isEmpty()){
+                                Phrase phrase = new Phrase();
+                                phrase.add(new Chunk(" Observaciones sobre el consumo: ",boldiFont));
+                                phrase.add(new Chunk(saludService.obtenerPorFicha(ficha.getFichaId()).getObsConsumo()));
+                            }
+                            if(saludService.obtenerPorFicha(ficha.getFichaId()).getObservaciones() !=null && !saludService.obtenerPorFicha(ficha.getFichaId()).getObservaciones().isEmpty()){
+                                Phrase phrase = new Phrase();
+                                phrase.add(new Chunk(" Observaciones : ",boldiFont));
+                                phrase.add(new Chunk(saludService.obtenerPorFicha(ficha.getFichaId()).getObservaciones()));
+                            }
                         } else {
                             document.add(new Paragraph("Sin Información acerca salud"));
                         }

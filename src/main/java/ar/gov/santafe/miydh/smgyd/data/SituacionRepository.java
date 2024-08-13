@@ -13,6 +13,7 @@ import org.springframework.data.repository.query.Param;
 public interface SituacionRepository extends JpaRepository<Situacion, Long>, JpaSpecificationExecutor<Situacion> {
     @Query("SELECT s FROM Situacion s  WHERE s.ficha.id = :fichaId")
     List<Situacion> findAllByFichaId(@Param("fichaId") int fichaId);
+    List<Situacion> findByFichaAndMotivoContactoNomencladora(Ficha aFicha, Nomencladora nomen);
 
     /*
      * @Query(value = "SELECT s.* FROM situacion s " +

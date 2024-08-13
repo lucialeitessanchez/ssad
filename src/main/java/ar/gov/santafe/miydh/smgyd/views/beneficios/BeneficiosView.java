@@ -432,7 +432,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
                 // fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
                 // Long ownerId = fichaId;
 
-                boolean success = aas.crearArchivo(ownerId, fileName, fileData, uploadDateTime, tamanio, mimeType);
+                boolean success = aas.crearArchivo(ownerId, fileName, "Beneficio", fileData, uploadDateTime, tamanio, mimeType);
                 if (success) {
                     Notification.show("Archivo cargado con éxito");
                     refreshGridAdjuntos();
@@ -565,7 +565,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
     }
 
     private void refreshGridAdjuntos() {
-        List<ArchivoAdjuntoDTO> adjuntos = aas.obtenerPorArchivoOwner(this.beneficiosView.getId());
+        List<ArchivoAdjuntoDTO> adjuntos = aas.obtenerPorArchivoOwnerYOrigen(this.beneficiosView.getId(),"Beneficio");
         gridAdjuntos.setItems(adjuntos);
     }
 
