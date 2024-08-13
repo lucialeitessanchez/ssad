@@ -7,13 +7,18 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import ar.gov.santafe.miydh.smgyd.dto.BusquedaSituacionesDTO;
+
+
 
 //import ar.gov.santafe.miydh.smgyd.dto.BusquedaSituacionesDTO;
 
-public interface SituacionRepository extends JpaRepository<Situacion, Long>, JpaSpecificationExecutor<Situacion> {
+public interface SituacionRepository extends JpaRepository<Situacion, Long>, SituacionRepositoryCustom{
     @Query("SELECT s FROM Situacion s  WHERE s.ficha.id = :fichaId")
     List<Situacion> findAllByFichaId(@Param("fichaId") int fichaId);
 
+
+    List<Situacion>findByParametros(BusquedaSituacionesDTO busquedaSituacionesDTO);
     /*
      * @Query(value = "SELECT s.* FROM situacion s " +
      * "LEFT JOIN ficha f ON f.ficha_id = s.ficha_id " +
@@ -41,7 +46,7 @@ public interface SituacionRepository extends JpaRepository<Situacion, Long>, Jpa
      * +
      * "AND (:localidad IS NULL OR p.localidad_real_id = :localidad)")
      */
-    @Query(value = "SELECT s.* FROM situacion s " +
+    /*@Query(value = "SELECT s.* FROM situacion s " +
             "LEFT JOIN ficha f ON f.ficha_id = s.ficha_id " +
             "LEFT JOIN persona p ON f.persona_id = p.id " +
             "LEFT JOIN equipo e ON s.equipo_id = e.equipo_id " +
@@ -63,5 +68,5 @@ public interface SituacionRepository extends JpaRepository<Situacion, Long>, Jpa
             @Param("fechaDesde") LocalDate fechaDesde,
             @Param("fechaHasta") LocalDate fechaHasta,
             @Param("localidad") Integer localidad);
-
+*/
 }

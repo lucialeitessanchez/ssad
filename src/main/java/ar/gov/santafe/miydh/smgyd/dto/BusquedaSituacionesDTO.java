@@ -2,9 +2,11 @@ package ar.gov.santafe.miydh.smgyd.dto;
 
 import java.time.LocalDate;
 
+import ar.gov.santafe.miydh.smgyd.data.Ficha;
+
 public class BusquedaSituacionesDTO {
     private int situacionId;
-    private Integer ficha=null;
+    private Ficha ficha;
     private Integer motivoContactoNomencladora;
     private LocalDate fechaDesde;
     private LocalDate fechaHasta;
@@ -16,7 +18,7 @@ public class BusquedaSituacionesDTO {
 
     }
 
-    public BusquedaSituacionesDTO(int situacionId, Integer ficha, Integer motivoContactoNomencladora, LocalDate fechaDesde,
+    public BusquedaSituacionesDTO(int situacionId, Ficha ficha, Integer motivoContactoNomencladora, LocalDate fechaDesde,
             LocalDate fechaHasta, Integer localidad, Integer equipo, String nrodoc) {
         this.situacionId = situacionId;
         this.ficha = ficha;
@@ -36,12 +38,12 @@ public class BusquedaSituacionesDTO {
         this.situacionId = situacionId;
     }
 
-    public Integer getFicha() {
+    public Ficha getFicha() {
 
         return this.ficha;
     }
 
-    public void setFicha(Integer ficha) {
+    public void setFicha(Ficha ficha) {
         this.ficha = ficha;
     }
 

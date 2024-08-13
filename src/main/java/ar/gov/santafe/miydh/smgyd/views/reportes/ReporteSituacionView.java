@@ -284,7 +284,7 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
         }
 
         private void actualizarGridSituaciones() {
-                Integer Pficha = comboFichas.getValue() == null ? null : comboFichas.getValue().getFichaId();
+                Ficha Pficha = comboFichas.getValue() == null ? null : comboFichas.getValue();
                 Integer Pequipo = comboEquipo.getValue() == null ? null : comboEquipo.getValue().getEquipoId();
                 Integer PmotivoId = comboMotivo.getValue() == null ? null : comboMotivo.getValue().getNomencladoraId();
                 String Pnrodoc = nrodoc.getValue() == null ? "" : nrodoc.getValue();
@@ -311,10 +311,5 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                  gridSituacion.setItems(situaciones);
 
         }
-        public interface SituacionRepositoryCustom {
-                List<Situacion> findByParametros(Integer ficha, Integer equipo, String nrodoc, 
-                                                 Integer motivoContactoNomencladora, LocalDate fechaDesde, 
-                                                 LocalDate fechaHasta, Integer localidad);
-            }
-
+    
 }
