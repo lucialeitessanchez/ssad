@@ -9,6 +9,7 @@ import ar.gov.santafe.miydh.smgyd.services.UserService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import jakarta.annotation.security.RolesAllowed;
 
+import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,9 +45,7 @@ import com.vaadin.flow.server.VaadinSession;
 public class FichasView extends Composite<VerticalLayout> {
     @Autowired
     private FichaService fs;
-    @Autowired 
     private UserService us;
-    @Autowired
     private IntegranteEquipoService ies;
     private final RadioButtonGroup<String> tipoBusquedaRBG;
     private final Button buscarButton, crearNuevaButton;
@@ -54,8 +53,9 @@ public class FichasView extends Composite<VerticalLayout> {
     private Integer fichaViewId;
     private TextField idFichafield;
 
-    public FichasView() {
-
+    public FichasView(UserService userService, IntegranteEquipoService integranteEquipoService) {
+        this.us = userService;
+        this.ies = integranteEquipoService;
         HorizontalLayout layoutRow = new HorizontalLayout();
         H5 h5 = new H5();
         h5.setText("Ficha número:");
@@ -73,7 +73,7 @@ public class FichasView extends Composite<VerticalLayout> {
         HorizontalLayout horiz2 = new HorizontalLayout();
         VerticalLayout nuevaFichaVerticalLayout = new VerticalLayout();
         tipoBusquedaRBG = new RadioButtonGroup<String>("Tipo de búsqueda");
-        tipoBusquedaRBG.setItems(List.of("Documento", "Apellidos", "ID de ficha"));
+        tipoBusquedaRBG.setItems(List.of("Documento", "Apellidos", "Nro de ficha"));
         tipoBusquedaRBG.setValue("Documento");
         tipoBusquedaRBG.setWidth("800px");
         Grid<Ficha> gridFichas = new Grid<>();
@@ -94,8 +94,13 @@ public class FichasView extends Composite<VerticalLayout> {
         VerticalLayout busquedasVerticalLayout = new VerticalLayout(horiz1, horiz2);
 
         // busqueda de fichas preexistentes
-        gridFichas.addColumn(Ficha::getFichaId).setHeader("ID");
+        gridFichas.addColumn(Ficha::getFichaId).setHeader("Nro Ficha");
+        gridFichas.addColumn(ficha -> ficha.getEquipoEquipo().getNombreEquipo()).setHeader("Equipo");
         gridFichas.addColumn(ficha -> ficha.getPersonaPersona().getNrodoc()).setHeader("DNI");
+        gridFichas.addColumn(ficha -> ficha.getPersonaPersona().getApellido() + ", "
+                + ficha.getPersonaPersona().getNombre())
+                .setHeader("Titular")
+                .setWidth("20%");
         gridFichas.addComponentColumn(ficha -> {
             Button selectButton = new Button("Seleccionar");
             selectButton.addClickListener(e -> {
@@ -117,11 +122,20 @@ public class FichasView extends Composite<VerticalLayout> {
         }).setHeader(" ");
         gridFichas.setVisible(false);// se oculta hasta que se efectue búsqueda
 
+        IntegranteEquipo integranteEquipoLog = this.obtenerIntegranteEquipo();
+        User rolUser = this.obtenerPoUser();
+
         buscarButton.addClickListener(e -> {
             nuevaFichaVerticalLayout.setVisible(false);// oculta el del crear
+
             List<Ficha> fichasObtenidas;
             if (tipoBusquedaRBG.getValue().equals("Documento")) {// buscar por documento
-                fichasObtenidas = fs.buscarPorDNI(textoBusquedaField.getValue());
+                if (rolUser.getRoles().toString().contains("USER")) {
+                    fichasObtenidas = fs.buscarPorDNIandEquipo(textoBusquedaField.getValue(),
+                            integranteEquipoLog.getEquipoEquipo());
+                } else {
+                    fichasObtenidas = fs.buscarPorDNI(textoBusquedaField.getValue());
+                }
                 if (fichasObtenidas.size() <= 0) {// no se encontraron
                     gridFichas.setVisible(false);// se vuelve a ocultar la grilla
                     Notification.show("No se encontraron fichas.");
@@ -130,7 +144,12 @@ public class FichasView extends Composite<VerticalLayout> {
                     gridFichas.setItems(fichasObtenidas);
                 }
             } else if (tipoBusquedaRBG.getValue().equals("Apellidos")) {// por ID de ficha
-                fichasObtenidas = fs.buscarPorApellido(textoBusquedaField.getValue());
+                if (rolUser.getRoles().toString().contains("USER")) {
+                    fichasObtenidas = fs.buscarPorApellidoAndEquipo(textoBusquedaField.getValue(),
+                            integranteEquipoLog.getEquipoEquipo());
+                } else {
+                    fichasObtenidas = fs.buscarPorApellido(textoBusquedaField.getValue());
+                }
                 if (fichasObtenidas.size() <= 0) {// no se encontraron
                     gridFichas.setVisible(false);// se vuelve a ocultar la grilla
                     Notification.show("No se encontraron fichas.");
@@ -172,7 +191,7 @@ public class FichasView extends Composite<VerticalLayout> {
 
                 informaCreacion.setConfirmText("Aceptar");
 
-                if (fs.crearFicha(dniTextField.getValue(),this.obtenerIntegranteEquipo())) {
+                if (fs.crearFicha(dniTextField.getValue(), this.obtenerIntegranteEquipo())) {
                     informaCreacion.setHeader("Ficha creada con éxito");
                     informaCreacion.open();
                 } else {
@@ -213,5 +232,12 @@ public class FichasView extends Composite<VerticalLayout> {
         String username = auth.getName();
         User loggedUser = us.buscarPorUsername(username);
         return ies.obtenerPorUser(loggedUser);
+    }
+
+    private User obtenerPoUser() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String username = auth.getName();
+        User loggedUser = us.buscarPorUsername(username);
+        return loggedUser;
     }
 }
