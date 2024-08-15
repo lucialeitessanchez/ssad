@@ -279,7 +279,7 @@ public class SituacionView extends Composite<VerticalLayout> {
 
         fechaContactoDatePicker = new DatePicker("Fecha de contacto");
         fechaContactoDatePicker.setWidth("50%");
-        referenciaTextField = new TextField("Referencia");
+        referenciaTextField = new TextField("Motivo de consulta");
         referenciaTextField.setWidthFull();
 
         List<Nomencladora> listNomencladoras;
