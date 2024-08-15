@@ -49,7 +49,7 @@ import java.util.List;
 
 @PageTitle("Salud")
 @Route(value = "salud", layout = MainLayout.class)
-@RolesAllowed("USER")
+@RolesAllowed({"USER","ADMIN"})
 public class SaludView extends Composite<VerticalLayout> {
 
     // private final FichaService fichaService;

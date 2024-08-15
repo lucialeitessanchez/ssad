@@ -51,7 +51,7 @@ import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
 
 @PageTitle("Vivienda")
 @Route(value = "vivienda", layout = MainLayout.class)
-@RolesAllowed("USER")
+@RolesAllowed({"USER","ADMIN"})
 
 public class ViviendaView extends Composite<VerticalLayout> {
     private final NomencladoraService nomencladoraService; // inyeccion de dependencia

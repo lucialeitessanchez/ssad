@@ -54,7 +54,7 @@ import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
 
 @PageTitle("Beneficios")
 @Route(value = "beneficios", layout = MainLayout.class)
-@RolesAllowed("USER")
+@RolesAllowed({"USER","ADMIN"})
 public class BeneficiosView extends Composite<VerticalLayout> {
 
     private final NomencladoraService nomencladoraService;

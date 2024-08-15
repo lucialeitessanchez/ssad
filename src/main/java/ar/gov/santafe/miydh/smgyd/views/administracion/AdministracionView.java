@@ -30,7 +30,7 @@ import java.util.Map;
 
 @PageTitle("Administracion")
 @Route(value = "administracion", layout = MainLayout.class)
-@RolesAllowed("USER")
+@RolesAllowed("ADMIN")
 @Uses(Icon.class)
 
 public class AdministracionView extends Composite<VerticalLayout> {

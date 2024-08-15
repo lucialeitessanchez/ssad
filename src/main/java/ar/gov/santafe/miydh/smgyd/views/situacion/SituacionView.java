@@ -71,7 +71,7 @@ import com.vaadin.flow.data.value.ValueChangeMode;
 
 @PageTitle("Situacion")
 @Route(value = "situacion", layout = MainLayout.class)
-@RolesAllowed("USER")
+@RolesAllowed({"USER","ADMIN"})
 @Uses(Icon.class)
 
 public class SituacionView extends Composite<VerticalLayout> {

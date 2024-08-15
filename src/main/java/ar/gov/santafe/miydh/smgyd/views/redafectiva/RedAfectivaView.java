@@ -34,7 +34,7 @@ import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
 
 @PageTitle("Red Afectiva")
 @Route(value = "red_afectiva", layout = MainLayout.class)
-@RolesAllowed("USER")
+@RolesAllowed({"USER","ADMIN"})
 public class RedAfectivaView extends Composite<VerticalLayout> {
     private final RedAfectivaService ras;
 
