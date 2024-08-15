@@ -290,7 +290,8 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
                     phrase.add(new Chunk(" " + selecciondOption.getPersonaPersona().getNroLegal())); // esta es la del documento ?
                 }
                 if (selecciondOption.getPersonaPersona().getDeptoInternoLegal() != null && !selecciondOption.getPersonaPersona().getDeptoInternoLegal().isEmpty()) {
-                    phrase.add(new Chunk(" depto:  " + selecciondOption.getPersonaPersona().getDeptoInternoLegal()));
+                    phrase.add(new Chunk(" depto:  ",boldiFont)); 
+                    phrase.add(new Chunk( selecciondOption.getPersonaPersona().getDeptoInternoLegal()));
                 }
                 document.add(phrase);
                 document.add(new Paragraph("\n")); // Salto de línea
