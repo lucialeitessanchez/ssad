@@ -160,7 +160,7 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                 busqueda.setWidth("60%");
                 busqueda.setPadding(false);
                 busqueda.setJustifyContentMode(JustifyContentMode.CENTER);
-                resultado.setWidth("100%");
+                resultado.setWidthFull();
                 resultado.setPadding(false);
 
                 HorizontalLayout r1 = new HorizontalLayout();
@@ -257,12 +257,13 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                 gridSituacion = new Grid<Situacion>(Situacion.class);
                 gridSituacion.removeAllColumns();
                 gridSituacion.addColumn(situacion -> situacion.getFechaContacto().format(formatter)).setHeader("Fecha")
-                                .setWidth("12%");
+                .setAutoWidth(true);                
+                
                 gridSituacion.addColumn(situacion -> situacion.getEquipo().getNombreEquipo()).setHeader("Equipo")
-                                .setWidth("20%");
+                .setWidth("30%");
                 gridSituacion.addColumn(situacion -> situacion.getMotivoContactoNomencladora().getDescripcion())
                                 .setHeader("Motivo contacto")
-                                .setWidth("20%");
+                                .setWidth("35%");
                 gridSituacion.addColumn(Situacion::getReferencia).setHeader("Referencia")
                                 .setWidth("30%");
                 gridSituacion.addColumn(situacion -> situacion.getFicha().getFichaId()).setHeader("Ficha")
@@ -271,7 +272,7 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                 gridSituacion.addColumn(situacion -> situacion.getFicha().getPersonaPersona().getApellido() + ", "
                                 + situacion.getFicha().getPersonaPersona().getNombre())
                                 .setHeader("Titular")
-                                .setWidth("20%");
+                                .setWidth("30%");
                 gridSituacion.addColumn(situacion -> situacion.getFicha().getPersonaPersona().getNrodoc())
                                 .setHeader("Nro Documento")
                                 .setWidth("20%");
