@@ -38,7 +38,7 @@ import jakarta.annotation.security.RolesAllowed;
 
 @PageTitle("Equipo")
 @Route(value = "equipo", layout = MainLayout.class)
-@RolesAllowed("USER")
+@RolesAllowed({"USER","ADMIN"})
 public class EquipoView extends Composite<VerticalLayout> {
 
     private final EquipoService equipoService;

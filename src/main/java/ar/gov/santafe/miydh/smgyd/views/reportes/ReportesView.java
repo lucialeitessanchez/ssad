@@ -62,7 +62,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 @PageTitle("Reportes")
 @Route(value = "reportes", layout = MainLayout.class)
-@RolesAllowed("USER")
+@RolesAllowed({"USER","ADMIN"})
 public class ReportesView extends Composite<VerticalLayout> {
 
     @Autowired

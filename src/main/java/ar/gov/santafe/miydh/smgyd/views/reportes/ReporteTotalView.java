@@ -58,7 +58,7 @@ import jakarta.annotation.security.RolesAllowed;
 
 @PageTitle("ReporteTotal")
 @Route(value = "reporteTotal", layout = MainLayout.class)
-@RolesAllowed("USER")
+@RolesAllowed({"USER","ADMIN"})
 public class ReporteTotalView extends Composite<VerticalLayout> {
     
     @Autowired

@@ -68,7 +68,7 @@ import java.util.List;
 
 @PageTitle("Datos Personales")
 @Route(value = "datos-personales", layout = MainLayout.class)
-@RolesAllowed("USER")
+@RolesAllowed({"USER","ADMIN"})
 @Uses(Icon.class)
 public class DatosPersonalesView extends Composite<VerticalLayout> {
     private final NomencladoraService nomencladoraService; // inyeccion de dependencia

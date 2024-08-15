@@ -42,7 +42,7 @@ import com.vaadin.flow.server.VaadinSession;
 @PageTitle("Fichas")
 @Route(value = "fichas", layout = MainLayout.class)
 @RouteAlias(value = "", layout = MainLayout.class)
-@RolesAllowed("USER")
+@RolesAllowed({"USER","ADMIN"})
 @Uses(Icon.class)
 public class FichasView extends Composite<VerticalLayout> {
     @Autowired
