@@ -60,6 +60,7 @@ public class FichaService {
         }
         return result;
     }
+    
 
     public Boolean crearFicha(String aDni,IntegranteEquipo integrante) {
         if (!buscarPorDNI(aDni).isEmpty()) {
