@@ -24,6 +24,8 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H5;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.Notification.Position;
+import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
@@ -138,7 +140,13 @@ public class FichasView extends Composite<VerticalLayout> {
                 }
                 if (fichasObtenidas.size() <= 0) {// no se encontraron
                     gridFichas.setVisible(false);// se vuelve a ocultar la grilla
-                    Notification.show("No se encontraron fichas.");
+                   // Notification.show("No se encontraron fichas.");
+                   Notification notification = new Notification(
+                            "No se encontraron fichas o no fueron ingresasas por  su equipo",
+                            3500,
+                            Position.TOP_CENTER);
+                    notification.addThemeVariants(NotificationVariant.LUMO_CONTRAST);
+                    notification.open();
                 } else {
                     gridFichas.setVisible(true);
                     gridFichas.setItems(fichasObtenidas);
@@ -152,7 +160,13 @@ public class FichasView extends Composite<VerticalLayout> {
                 }
                 if (fichasObtenidas.size() <= 0) {// no se encontraron
                     gridFichas.setVisible(false);// se vuelve a ocultar la grilla
-                    Notification.show("No se encontraron fichas.");
+                    // Notification.show("No se encontraron fichas.");
+                    Notification notification = new Notification(
+                            "No se encontraron fichas o no fueron ingresasas por  su equipo",
+                            3500,
+                            Position.TOP_CENTER);
+                    notification.addThemeVariants(NotificationVariant.LUMO_CONTRAST);
+                    notification.open();
                 } else {
                     gridFichas.setVisible(true);
                     gridFichas.setItems(fichasObtenidas);
@@ -170,8 +184,22 @@ public class FichasView extends Composite<VerticalLayout> {
                     gridFichas.setVisible(false);// se vuelve a ocultar la grilla
                     Notification.show("No se encontraron fichas.");
                 } else {
-                    gridFichas.setVisible(true);
-                    gridFichas.setItems(fichasObtenidas);
+                    if (rolUser.getRoles().toString().contains("USER")) {// pregunto rol de usuario
+                        // voy a preguntar por el equipo de la ficha
+                        if (fichasObtenidas.get(0).getEquipoEquipo()
+                                .getEquipoId() == (integranteEquipoLog.getEquipoEquipo().getEquipoId())) {
+                            gridFichas.setVisible(true);
+                            gridFichas.setItems(fichasObtenidas);
+                        } else {
+                            // Notification.show("La ficha no fue ingresada por su equipo.");
+                            Notification notification = new Notification("La ficha no fue ingresada por su equipo",
+                                    3500,
+                                    Position.TOP_CENTER);
+                            notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
+                            notification.open();
+                        }
+                    }
+
                 }
             }
         });
@@ -195,7 +223,11 @@ public class FichasView extends Composite<VerticalLayout> {
                     informaCreacion.setHeader("Ficha creada con éxito");
                     informaCreacion.open();
                 } else {
-                    informaCreacion.setHeader("Ya existe una ficha asociada a este DNI");
+                    List<Ficha> fichasControl;
+                    fichasControl = fs.buscarPorDNI(dniTextField.getValue());
+                    informaCreacion.setHeader("Ya existe una ficha asociada a este DNI<br> con el número: "
+                            + fichasControl.get(0).getFichaId() + "ingresada por el Equipo: "
+                            + fichasControl.get(0).getEquipoEquipo().getNombreEquipo());
                     informaCreacion.open();
                 }
 
