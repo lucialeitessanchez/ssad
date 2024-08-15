@@ -42,7 +42,7 @@ import com.vaadin.flow.server.VaadinSession;
 @PageTitle("Fichas")
 @Route(value = "fichas", layout = MainLayout.class)
 @RouteAlias(value = "", layout = MainLayout.class)
-@RolesAllowed({"USER","ADMIN"})
+@RolesAllowed({ "USER", "ADMIN" })
 @Uses(Icon.class)
 public class FichasView extends Composite<VerticalLayout> {
     @Autowired
@@ -140,8 +140,8 @@ public class FichasView extends Composite<VerticalLayout> {
                 }
                 if (fichasObtenidas.size() <= 0) {// no se encontraron
                     gridFichas.setVisible(false);// se vuelve a ocultar la grilla
-                   // Notification.show("No se encontraron fichas.");
-                   Notification notification = new Notification(
+                    // Notification.show("No se encontraron fichas.");
+                    Notification notification = new Notification(
                             "No se encontraron fichas o no fueron ingresasas por  su equipo",
                             3500,
                             Position.TOP_CENTER);
@@ -151,7 +151,7 @@ public class FichasView extends Composite<VerticalLayout> {
                     gridFichas.setVisible(true);
                     gridFichas.setItems(fichasObtenidas);
                 }
-            } else if (tipoBusquedaRBG.getValue().equals("Apellidos")) {// por ID de ficha
+            } else if (tipoBusquedaRBG.getValue().equals("Apellidos")) {// por apellidos
                 if (rolUser.getRoles().toString().contains("USER")) {
                     fichasObtenidas = fs.buscarPorApellidoAndEquipo(textoBusquedaField.getValue(),
                             integranteEquipoLog.getEquipoEquipo());
@@ -198,6 +198,9 @@ public class FichasView extends Composite<VerticalLayout> {
                             notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                             notification.open();
                         }
+                    } else {
+                        gridFichas.setVisible(true);
+                        gridFichas.setItems(fichasObtenidas);
                     }
 
                 }
