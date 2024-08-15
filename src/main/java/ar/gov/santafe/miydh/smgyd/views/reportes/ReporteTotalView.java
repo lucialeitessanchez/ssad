@@ -490,8 +490,8 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
                 phrase.add(new Chunk(salud.getObservaciones()));
                 document.add(phrase);
             }
-            // Verificación de campos vacíos o null
 
+            // Verificación de campos vacíos o null
             Vivienda vivienda = new Vivienda(); //vivienda
             vivienda = viviendaService.obtenerPorFicha(selecciondOption.getFichaId());
             if (vivienda.getTipoViviendaNomencladora() != null) { // quiere
