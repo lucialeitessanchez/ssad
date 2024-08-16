@@ -34,10 +34,12 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.datepicker.DatePicker;
+import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.H4;
 import com.vaadin.flow.component.html.H5;
 import com.vaadin.flow.component.html.Header;
 import com.vaadin.flow.component.icon.Icon;
@@ -64,6 +66,7 @@ import ar.gov.santafe.miydh.smgyd.data.ArchivoAdjuntoDTO;
 import ar.gov.santafe.miydh.smgyd.data.Beneficio;
 import ar.gov.santafe.miydh.smgyd.data.Educacion;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
+import ar.gov.santafe.miydh.smgyd.data.Intervencion;
 import ar.gov.santafe.miydh.smgyd.data.Equipo;
 import ar.gov.santafe.miydh.smgyd.data.Localidad;
 import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
@@ -80,6 +83,7 @@ import ar.gov.santafe.miydh.smgyd.services.TrabajoService;
 import ar.gov.santafe.miydh.smgyd.services.ViviendaService;
 import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
 import ar.gov.santafe.miydh.smgyd.services.SituacionService;
+import ar.gov.santafe.miydh.smgyd.services.IntervencionService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import jakarta.annotation.security.RolesAllowed;
 import oshi.jna.platform.windows.NtDll.PEB;
@@ -89,7 +93,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 @PageTitle("Reportes")
 @Route(value = "reporteSituacion", layout = MainLayout.class)
-@RolesAllowed({"USER","ADMIN"})
+@RolesAllowed({ "USER", "ADMIN" })
 public class ReporteSituacionView extends Composite<VerticalLayout> {
 
         @Autowired
@@ -103,6 +107,7 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
         private NomencladoraService nomencladoraService;
         private final LocalidadService localidadService;
         private SituacionService situacionService;
+        private IntervencionService intervencionService;
         private List<Checkbox> checkboxList = new ArrayList<>();
         private Button exportButton;
         private ComboBox<String> comboBoxOptions;
@@ -131,7 +136,7 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                         BeneficioService beneficioService, EducacionService educacionService,
                         TrabajoService trabajoService,
                         NomencladoraService nomencladoraService, LocalidadService localidadService,
-                        SituacionService situacionService) {
+                        SituacionService situacionService, IntervencionService intervencionService) {
                 this.fichaService = fichaService;
                 this.equipoService = equipoService;
                 this.saludService = saludService;
@@ -142,14 +147,15 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                 this.localidadService = localidadService;
                 this.nomencladoraService = nomencladoraService;
                 this.situacionService = situacionService;
+                this.intervencionService = intervencionService;
                 // Title
                 H1 title = new H1("Reporte de situaciones");
-                //Icon icon = new Icon(VaadinIcon.TOOLS);
-                //icon.setSize("20px"); // Ajustar el tamaño del icono
+                // Icon icon = new Icon(VaadinIcon.TOOLS);
+                // icon.setSize("20px"); // Ajustar el tamaño del icono
 
                 H5 subT = new H5("Filtros para búsqueda");
                 H5 subTLista = new H5("Situaciones ingresadas");
-
+               
                 // Content
                 HorizontalLayout titulo = new HorizontalLayout();
                 HorizontalLayout titulo2 = new HorizontalLayout();
@@ -257,10 +263,10 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                 gridSituacion = new Grid<Situacion>(Situacion.class);
                 gridSituacion.removeAllColumns();
                 gridSituacion.addColumn(situacion -> situacion.getFechaContacto().format(formatter)).setHeader("Fecha")
-                .setAutoWidth(true);                
-                
+                                .setAutoWidth(true);
+
                 gridSituacion.addColumn(situacion -> situacion.getEquipo().getNombreEquipo()).setHeader("Equipo")
-                .setWidth("30%");
+                                .setWidth("30%");
                 gridSituacion.addColumn(situacion -> situacion.getMotivoContactoNomencladora().getDescripcion())
                                 .setHeader("Motivo contacto")
                                 .setWidth("35%");
@@ -276,6 +282,10 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                 gridSituacion.addColumn(situacion -> situacion.getFicha().getPersonaPersona().getNrodoc())
                                 .setHeader("Nro Documento")
                                 .setWidth("20%");
+                gridSituacion.addItemClickListener(item -> {
+
+                        ventanaIntervencion(item.getItem());
+                });
 
                 inicializarGridSituaciones();
 
@@ -311,6 +321,41 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                 List<Situacion> situaciones = situacionService.obtenerPorParametros(busquedaSituacionesDTO);
                 gridSituacion.setItems(situaciones);
 
+        }
+
+        private void ventanaIntervencion(Situacion item) {
+                Dialog intervencionesDialog = new Dialog(
+                                "Situación: " + item.getReferencia() + " - "
+                                                + item.getFicha().getPersonaPersona().getApellido() + ", "
+                                                + item.getFicha().getPersonaPersona().getNombre());
+                Button salirButton = new Button("Cerrar");
+                intervencionesDialog.setWidth("60%");
+
+                Grid<Intervencion> intervencionesGrid = new Grid<Intervencion>(Intervencion.class);
+                intervencionesGrid.removeAllColumns();
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+                intervencionesGrid.addColumn(intervencion -> intervencion.getFechaIntervencion().format(formatter))
+                                .setHeader("Fecha")
+                                .setWidth("18%");
+                intervencionesGrid.addColumn(Intervencion::getAccionesASeguir).setHeader("Acciones a seguir")
+                                .setWidth("62%");
+                intervencionesGrid.addColumn(Intervencion::getObservaciones).setHeader("Observaciones")
+                                .setWidth("52%");
+                H4 tituloGrid = new H4();
+                if (intervencionService.obtenerPorSituacion(item).size() > 0) {
+                        
+                        tituloGrid.setText("Historial de intervenciones");
+                        intervencionesGrid.setItems(intervencionService.obtenerPorSituacion(item));
+                } else {
+                        tituloGrid = new H4("NO SE ENCONTRARON INTERVENCIONES");
+                }
+                salirButton.addClickListener(e -> {
+                        intervencionesDialog.close();
+                });
+                HorizontalLayout titulosGrid = new HorizontalLayout(tituloGrid);
+                intervencionesDialog.add(titulosGrid, intervencionesGrid);
+                intervencionesDialog.getFooter().add(salirButton);
+                intervencionesDialog.open();
         }
 
 }

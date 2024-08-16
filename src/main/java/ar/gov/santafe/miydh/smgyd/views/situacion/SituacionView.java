@@ -482,8 +482,8 @@ public class SituacionView extends Composite<VerticalLayout> {
                         Position.TOP_CENTER);
                 notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                 notification.open();
-            } else if (comboTipoContacto.getValue() == null) {
-                Notification notification = new Notification("Por favor seleccione el tipo de contacto", 3000,
+            } else if (comboTipoContacto.getValue() == null || fechaContactoDatePicker.getValue()==null) {
+                Notification notification = new Notification("Por favor ingrese fecha de contacto y/o seleccione el tipo de contacto", 3000,
                         Position.TOP_CENTER);
                 notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                 notification.open();
@@ -775,7 +775,7 @@ public class SituacionView extends Composite<VerticalLayout> {
         intervencionesGrid.addColumn(intervencion -> intervencion.getFechaIntervencion().format(formatter))
                 .setHeader("Fecha")
                 .setWidth("18%");
-        intervencionesGrid.addColumn(Intervencion::getAccionesASeguir).setHeader("Referencia")
+        intervencionesGrid.addColumn(Intervencion::getAccionesASeguir).setHeader("Acciones a seguir")
                 .setWidth("82%");
         actualizarGridIntervenciones(intervencionesGrid);
         intervencionesGrid.asSingleSelect().addValueChangeListener(e -> {// o el select
