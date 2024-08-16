@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
+import java.util.Set;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -33,6 +33,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.combobox.MultiSelectComboBox;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.notification.Notification;
@@ -78,6 +79,7 @@ public class ReportesView extends Composite<VerticalLayout> {
     private ComboBox<String> comboBoxOptions;
     private String selectedOption;
     private List<Beneficio> listaBeneficios;
+    private MultiSelectComboBox<Ficha> fichaMultiComboBox = new MultiSelectComboBox<>("Seleccione fichas");
 
     public ReportesView(FichaService fichaService, SaludService saludService, ViviendaService viviendaService,
             BeneficioService beneficioService, EducacionService educacionService, TrabajoService trabajoService) {
@@ -103,18 +105,22 @@ public class ReportesView extends Composite<VerticalLayout> {
         } else {
             
             // Lista de fichas con checkboxes
-            for (Ficha ficha : fichasObtenidas) {
-                Integer fichaId = ficha.getFichaId();
-                String nombreApellido = ficha.getPersonaPersona().getNombre() + " "
-                        + ficha.getPersonaPersona().getApellido();
-                String cuil = ficha.getPersonaPersona().getCuil();
+          // Lista de fichas en un ComboBox
+            // Lista de fichas en un MultiSelectComboBox
+            fichaMultiComboBox.setItems(fichasObtenidas);
+            fichaMultiComboBox.setItemLabelGenerator(ficha -> 
+                "Ficha nro " + ficha.getFichaId() + ": " + ficha.getPersonaPersona().getNombre() + " " + ficha.getPersonaPersona().getApellido()
+            );
+            fichaMultiComboBox.addValueChangeListener(e -> {
+                Set<Ficha> selectedFichas = e.getValue();
+                if (!selectedFichas.isEmpty()) {
+                    // Lógica a realizar cuando se seleccionan fichas
+                    updateExportButtonState(); // Actualizar el estado del botón de exportación
+                }
+            });
 
-                Checkbox checkbox = new Checkbox("Ficha nro " + fichaId);
-                checkbox.addValueChangeListener(e -> updateExportButtonState());
-                checkboxList.add(checkbox);
-                content.add(new HorizontalLayout(checkbox));
-            }
 
+            content.add(fichaMultiComboBox);
             // Botón para exportar a PDF
             exportButton = new Button("Exportar a PDF", e -> exportToPDF());
             exportButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
@@ -141,17 +147,19 @@ public class ReportesView extends Composite<VerticalLayout> {
             return;
         }
 
+        // Inicializa las listas donde almacenarás los IDs y las fichas seleccionadas
         List<Long> selectedFichaIds = new ArrayList<>();
         Map<Long, Ficha> selectedFichas = new HashMap<>();
-        for (Checkbox checkbox : checkboxList) {
-            if (checkbox.getValue()) {
-                String fichaText = checkbox.getLabel();
-                Long fichaId = Long.parseLong(fichaText.replace("Ficha nro ", ""));
-                selectedFichaIds.add(fichaId);
-                selectedFichas.put(fichaId, fichaService.obtenerPorId(fichaId.intValue()));
-            }
-        }
 
+        // Obtener las fichas seleccionadas desde el MultiSelectComboBox
+        Set<Ficha> selectedFichasSet = fichaMultiComboBox.getValue();
+
+        // Recorre las fichas seleccionadas para almacenar sus IDs y objetos Ficha
+        for (Ficha ficha : selectedFichasSet) {
+            Long fichaId = Long.valueOf(ficha.getFichaId());
+            selectedFichaIds.add(fichaId);
+            selectedFichas.put(fichaId, fichaService.obtenerPorId(ficha.getFichaId()));
+        }
         // Generar PDF
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         try {
