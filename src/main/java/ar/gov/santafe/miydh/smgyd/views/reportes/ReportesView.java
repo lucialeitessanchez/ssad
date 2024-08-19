@@ -79,7 +79,7 @@ public class ReportesView extends Composite<VerticalLayout> {
     private ComboBox<String> comboBoxOptions;
     private String selectedOption;
     private List<Beneficio> listaBeneficios;
-    private MultiSelectComboBox<Ficha> fichaMultiComboBox = new MultiSelectComboBox<>("Seleccione fichas");
+    private MultiSelectComboBox<Ficha> fichaMultiComboBox = new MultiSelectComboBox<>();
 
     public ReportesView(FichaService fichaService, SaludService saludService, ViviendaService viviendaService,
             BeneficioService beneficioService, EducacionService educacionService, TrabajoService trabajoService) {
@@ -104,41 +104,43 @@ public class ReportesView extends Composite<VerticalLayout> {
             Notification.show("No se encontraron fichas.");
         } else {
             
-            // Lista de fichas con checkboxes
-          // Lista de fichas en un ComboBox
-            // Lista de fichas en un MultiSelectComboBox
-            fichaMultiComboBox.setItems(fichasObtenidas);
-            fichaMultiComboBox.setItemLabelGenerator(ficha -> 
-                "Ficha nro " + ficha.getFichaId() + ": " + ficha.getPersonaPersona().getNombre() + " " + ficha.getPersonaPersona().getApellido()
-            );
-            fichaMultiComboBox.addValueChangeListener(e -> {
-                Set<Ficha> selectedFichas = e.getValue();
-                if (!selectedFichas.isEmpty()) {
-                    // Lógica a realizar cuando se seleccionan fichas
-                    updateExportButtonState(); // Actualizar el estado del botón de exportación
-                }
-            });
-
-
-            content.add(fichaMultiComboBox);
-            // Botón para exportar a PDF
-            exportButton = new Button("Exportar a PDF", e -> exportToPDF());
-            exportButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-            exportButton.setEnabled(false); // Inicialmente deshabilitado
-
-            // ComboBox para seleccionar la opción de exportación
-            comboBoxOptions = new ComboBox<>();
-            comboBoxOptions.setPlaceholder("Seleccione una pestaña");
-            comboBoxOptions.setWidth("230px"); // Opción 1: Ajustar el ancho del ComboBox
-            comboBoxOptions.setItems("Datos personales", "Salud", "Vivienda", "Beneficios", "Educación", "Trabajo");
-            comboBoxOptions.addValueChangeListener(e -> selectedOption = e.getValue());
-
-            horiLa.add(comboBoxOptions, exportButton);
+        // Lista de fichas en un MultiSelectComboBox
+        fichaMultiComboBox.setItems(fichasObtenidas);
+        fichaMultiComboBox.setItemLabelGenerator(ficha -> {
+            if (ficha.getPersonaPersona() != null) {
+            return "Ficha nro " + ficha.getFichaId() + ": " + ficha.getPersonaPersona().getNombre() + " " + ficha.getPersonaPersona().getApellido();
+        } else {
+            return "Ficha nro " + ficha.getFichaId();
         }
+        });
+        fichaMultiComboBox.addValueChangeListener(e -> {
+            Set<Ficha> selectedFichas = e.getValue();
+            if (!selectedFichas.isEmpty()) {
+                updateExportButtonState(); // Actualizar el estado del botón de exportación
+            }
+        });
+        fichaMultiComboBox.setPlaceholder("Seleccion fichas");
+        fichaMultiComboBox.setWidth("300px"); // Opción 1: Ajustar el ancho del ComboBox
+        content.add(fichaMultiComboBox);
 
-        // Add components to the view
-        getContent().add(content);
-        getContent().add(horiLa);
+        // Botón para exportar a PDF
+        exportButton = new Button("Exportar a PDF", e -> exportToPDF());
+        exportButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        exportButton.setEnabled(false); // Inicialmente deshabilitado
+
+        // ComboBox para seleccionar la opción de exportación
+        comboBoxOptions = new ComboBox<>();
+        comboBoxOptions.setPlaceholder("Seleccione una pestaña");
+        comboBoxOptions.setWidth("230px"); // Opción 1: Ajustar el ancho del ComboBox
+        comboBoxOptions.setItems("Datos personales", "Salud", "Vivienda", "Beneficios", "Educación", "Trabajo");
+        comboBoxOptions.addValueChangeListener(e -> selectedOption = e.getValue());
+
+        horiLa.add(fichaMultiComboBox,comboBoxOptions, exportButton);
+    }
+
+    // Add components to the view
+    
+    getContent().add(horiLa);
     }
 
     private void exportToPDF() {
@@ -146,52 +148,65 @@ public class ReportesView extends Composite<VerticalLayout> {
             Notification.show("Por favor, seleccione una opción antes de exportar.");
             return;
         }
-
+    
         // Inicializa las listas donde almacenarás los IDs y las fichas seleccionadas
         List<Long> selectedFichaIds = new ArrayList<>();
         Map<Long, Ficha> selectedFichas = new HashMap<>();
-
+    
+        // StringBuilder para almacenar los IDs seleccionados
+        StringBuilder selectedIdsBuilder = new StringBuilder();
+    
         // Obtener las fichas seleccionadas desde el MultiSelectComboBox
         Set<Ficha> selectedFichasSet = fichaMultiComboBox.getValue();
-
+    
         // Recorre las fichas seleccionadas para almacenar sus IDs y objetos Ficha
         for (Ficha ficha : selectedFichasSet) {
             Long fichaId = Long.valueOf(ficha.getFichaId());
             selectedFichaIds.add(fichaId);
             selectedFichas.put(fichaId, fichaService.obtenerPorId(ficha.getFichaId()));
+    
+            // Agrega el ID a selectedIdsBuilder, separado por comas
+            if (selectedIdsBuilder.length() > 0) {
+                selectedIdsBuilder.append(",");
+            }
+            selectedIdsBuilder.append(fichaId);
         }
+    
+        // Convertir StringBuilder a String
+        String selectedIds = selectedIdsBuilder.toString();
+    
         // Generar PDF
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         try {
             Document document = new Document();
             PdfWriter.getInstance(document, baos);
             document.open();
-            Font boldFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14); // conf de texto en negrita
-            Font boldiFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11); // conf de texto en negrita mas chica
-            Font italicFont = FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE, 10);
-
+            Font boldFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14); // Texto en negrita
+            Font boldiFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11); // Texto en negrita más pequeño
+            Font italicFont = FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE, 10); // Texto en cursiva
+    
             DateTimeFormatter formatter1 = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-            String creacionPdf = LocalDateTime.now().format(formatter1); // subt
-            
+            String creacionPdf = LocalDateTime.now().format(formatter1); // Fecha de creación del PDF
+    
             // Crear una tabla con una fila
             PdfPTable table = new PdfPTable(2); // Dos columnas
-
+    
             // Añadir la imagen a la primera celda
             try {
                 InputStream imagenStream = getClass().getResourceAsStream("/static/imagenes/logo.png");
                 if (imagenStream != null) {
                     byte[] imageBytes = imagenStream.readAllBytes();
                     Image logo = Image.getInstance(imageBytes);
-
+    
                     // Escalar la imagen
                     float maxWidth = 200; // Ancho máximo en puntos
                     float maxHeight = 80; // Alto máximo en puntos
                     logo.scaleToFit(maxWidth, maxHeight);
-
+    
                     PdfPCell imageCell = new PdfPCell();
                     imageCell.setBorder(Rectangle.NO_BORDER); // Sin borde
                     imageCell.addElement(logo);
-        
+    
                     table.addCell(imageCell);
                 } else {
                     // Si la imagen no está disponible, se pone el texto
@@ -202,7 +217,7 @@ public class ReportesView extends Composite<VerticalLayout> {
                 // Añadir una celda si ocurre un problema con la imagen
                 table.addCell(new PdfPCell(new Phrase("Secretaria de Mujeres, Género y Diversidad ")));
             }
-
+    
             // Añadir el texto a la segunda celda usando una tabla interna para alineación
             PdfPCell textCell = new PdfPCell();
             textCell.setBorder(Rectangle.NO_BORDER); // Sin borde
@@ -214,46 +229,41 @@ public class ReportesView extends Composite<VerticalLayout> {
             innerTable.addCell(innerCell);
             textCell.addElement(innerTable);
             table.addCell(textCell);
-
+    
             // Añadir la tabla al documento
             document.add(table);
             document.add(new Paragraph("____________________________________________________________________________"));
-
+    
             switch (selectedOption) {
-
                 case "Datos personales":
                     for (Long fichaId : selectedFichaIds) {
                         Ficha ficha = selectedFichas.get(fichaId);
-
+    
                         document.add(new Paragraph("\n"));
                         document.add(new Paragraph("Datos personales - Ficha n° " + fichaId + " - "
                                 + ficha.getPersonaPersona().getApellido() + ", "
                                 + ficha.getPersonaPersona().getNombre(), boldFont));
                         document.add(new Paragraph("\n")); // Salto de línea
-
+    
                         if (ficha.getPersonaPersona().getApellido() != null) {
-
                             String nombre = ficha.getPersonaPersona().getNombre();
                             String apellido = ficha.getPersonaPersona().getApellido();
                             String cuil = ficha.getPersonaPersona().getCuil();
-                            String details = String.format("Ficha nro %d", fichaId);
+    
                             if (nombre != null && !nombre.trim().isEmpty()) {
-                                // details += ", Nombre: " + nombre;
                                 Phrase phrase = new Phrase();
                                 phrase.add(new Chunk("Nombre: ", boldiFont));
                                 phrase.add(new Chunk(nombre));
                                 document.add(phrase);
                             }
                             if (apellido != null && !apellido.trim().isEmpty()) {
-                                // details += ", Apellido: " + apellido;
                                 Phrase phrase = new Phrase();
                                 phrase.add(new Chunk(" Apellido: ", boldiFont));
                                 phrase.add(new Chunk(apellido));
                                 document.add(phrase);
                             }
-
+    
                             if (ficha.getPersonaPersona().getFNac() != null) {
-                                // details += ", Fecha de nacimiento: " + ficha.getPersonaPersona().getFNac();
                                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
                                 String fechaNac = ficha.getPersonaPersona().getFNac().format(formatter);
                                 Phrase phrase = new Phrase();
@@ -261,42 +271,40 @@ public class ReportesView extends Composite<VerticalLayout> {
                                 phrase.add(new Chunk(fechaNac));
                                 document.add(phrase);
                             }
-
+    
                             if (cuil != null && !cuil.trim().isEmpty()) {
-                                // details += ", CUIL: " + cuil;
                                 Phrase phrase = new Phrase();
                                 phrase.add(new Chunk(" CUIL: ", boldiFont));
                                 phrase.add(new Chunk(cuil));
                                 document.add(phrase);
                                 document.add(new Paragraph("\n")); // Salto de línea
                             }
-
+    
                             if (ficha.getPersonaPersona().getMail() != null) {
-                                // details += ", Correo electronico: " + ficha.getPersonaPersona().getMail();
                                 Phrase phrase = new Phrase();
-                                phrase.add(new Chunk(" Correo electronico: ", boldiFont));
+                                phrase.add(new Chunk(" Correo electrónico: ", boldiFont));
                                 phrase.add(new Chunk(ficha.getPersonaPersona().getMail()));
                                 document.add(phrase);
                                 document.add(new Paragraph("\n")); // Salto de línea
                             }
-                            if (ficha.getPersonaPersona().getGeneroNomencladora().getDescripcion() != null) {
-
+    
+                            if (ficha.getPersonaPersona().getGeneroNomencladora() != null 
+                                    && ficha.getPersonaPersona().getGeneroNomencladora().getDescripcion() != null) {
                                 Phrase phrase = new Phrase();
-                                phrase.add(new Chunk(" Genero : ", boldiFont));
-                                phrase.add(
-                                        new Chunk(ficha.getPersonaPersona().getGeneroNomencladora().getDescripcion()));
+                                phrase.add(new Chunk(" Género: ", boldiFont));
+                                phrase.add(new Chunk(ficha.getPersonaPersona().getGeneroNomencladora().getDescripcion()));
                                 document.add(phrase);
                             }
-                            if (ficha.getPersonaPersona().getOrientacionSexualNomencladora().getDescripcion() != null) {
-
+    
+                            if (ficha.getPersonaPersona().getOrientacionSexualNomencladora() != null 
+                                    && ficha.getPersonaPersona().getOrientacionSexualNomencladora().getDescripcion() != null) {
                                 Phrase phrase = new Phrase();
-                                phrase.add(new Chunk(" Orientación sexual : ", boldiFont));
-                                phrase.add(new Chunk(
-                                        ficha.getPersonaPersona().getOrientacionSexualNomencladora().getDescripcion()));
+                                phrase.add(new Chunk(" Orientación sexual: ", boldiFont));
+                                phrase.add(new Chunk(ficha.getPersonaPersona().getOrientacionSexualNomencladora().getDescripcion()));
                                 document.add(phrase);
                             }
+    
                             if (ficha.getPersonaPersona().getCambioRegistral() != null) {
-                                // se fija si existe y como es un booleano verifica si es verdadero o falso
                                 Phrase phrase = new Phrase();
                                 if (ficha.getPersonaPersona().getCambioRegistral()) {
                                     phrase.add(new Chunk(" - Tiene cambio registral "));
@@ -306,13 +314,15 @@ public class ReportesView extends Composite<VerticalLayout> {
                                 document.add(phrase);
                                 document.add(new Paragraph("\n")); // Salto de línea
                             }
+    
                             if (ficha.getPersonaPersona().getEstadoCivil() != null) {
                                 Phrase phrase = new Phrase();
-                                phrase.add(new Chunk(" Estado civil : ", boldiFont));
+                                phrase.add(new Chunk(" Estado civil: ", boldiFont));
                                 phrase.add(new Chunk(ficha.getPersonaPersona().getEstadoCivil()));
                                 document.add(phrase);
                                 document.add(new Paragraph("\n")); // Salto de línea
                             }
+    
                             if (ficha.getPersonaPersona().getLocalidadDni() != null) {
                                 Phrase phrase = new Phrase();
                                 phrase.add(new Chunk(" Localidad documento : ", boldiFont));
@@ -351,14 +361,10 @@ public class ReportesView extends Composite<VerticalLayout> {
                                 Phrase phrase = new Phrase();
                                 phrase.add(new Chunk(" Domicilio real: ", boldiFont));
                                 phrase.add(new Chunk(ficha.getPersonaPersona().getCalleResidencia())); // esta es la del
-                                                                                                       // documento ?
+                                                                                                       // documento 
                                 if (ficha.getPersonaPersona().getNroResidencia() != null) { // si tiene altura lo pone
                                                                                             // al lado de la calle
-                                    phrase.add(new Chunk(" " + ficha.getPersonaPersona().getNroResidencia())); // esta
-                                                                                                               // es la
-                                                                                                               // del
-                                                                                                               // documento
-                                                                                                               // ?
+                                    phrase.add(new Chunk(" " + ficha.getPersonaPersona().getNroResidencia())); 
                                 }
                                 if (ficha.getPersonaPersona().getDeptoInternoReal() != null) {
                                     phrase.add(new Chunk(
@@ -388,6 +394,7 @@ public class ReportesView extends Composite<VerticalLayout> {
                         }
                     }
                     break;
+    
 
                 case "Salud":
                     for (Long fichaId : selectedFichaIds) {
@@ -898,7 +905,8 @@ public class ReportesView extends Composite<VerticalLayout> {
     }
 
     private void updateExportButtonState() {
-        boolean enableButton = checkboxList.stream().anyMatch(Checkbox::getValue);
+        // Verifica si hay alguna ficha seleccionada en el MultiSelectComboBox
+        boolean enableButton = !fichaMultiComboBox.getValue().isEmpty();
         exportButton.setEnabled(enableButton);
     }
 }
