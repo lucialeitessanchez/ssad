@@ -102,7 +102,7 @@ public class FichasView extends Composite<VerticalLayout> {
 
         // busqueda de fichas preexistentes
         gridFichas.addColumn(Ficha::getFichaId).setHeader("Nro Ficha");
-        gridFichas.addColumn(ficha -> ficha.getEquipoEquipo().getNombreEquipo()).setHeader("Equipo");
+        gridFichas.addColumn(ficha -> ficha.getEquipoEquipo().getNombreEquipo()).setHeader("Equipo que ingresó la Ficha");
         gridFichas.addColumn(ficha -> ficha.getPersonaPersona().getNrodoc()).setHeader("DNI");
         gridFichas.addColumn(ficha -> ficha.getPersonaPersona().getApellido() + ", "
                 + ficha.getPersonaPersona().getNombre())

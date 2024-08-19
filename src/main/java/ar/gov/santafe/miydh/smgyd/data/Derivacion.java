@@ -39,7 +39,7 @@ public class Derivacion {
     @JoinColumn(name = "equipo_id_origen_id")
     private Equipo equipoIdOrigen;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "equipo_id_destino_id")
     private Equipo equipoIdDestino;
 

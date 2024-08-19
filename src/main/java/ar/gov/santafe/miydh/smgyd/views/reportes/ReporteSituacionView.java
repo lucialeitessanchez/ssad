@@ -64,6 +64,7 @@ import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
 
 import ar.gov.santafe.miydh.smgyd.data.ArchivoAdjuntoDTO;
 import ar.gov.santafe.miydh.smgyd.data.Beneficio;
+import ar.gov.santafe.miydh.smgyd.data.Derivacion;
 import ar.gov.santafe.miydh.smgyd.data.Educacion;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.data.Intervencion;
@@ -84,6 +85,7 @@ import ar.gov.santafe.miydh.smgyd.services.ViviendaService;
 import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
 import ar.gov.santafe.miydh.smgyd.services.SituacionService;
 import ar.gov.santafe.miydh.smgyd.services.IntervencionService;
+import ar.gov.santafe.miydh.smgyd.services.DerivacionService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import jakarta.annotation.security.RolesAllowed;
 import oshi.jna.platform.windows.NtDll.PEB;
@@ -108,6 +110,7 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
         private final LocalidadService localidadService;
         private SituacionService situacionService;
         private IntervencionService intervencionService;
+        private DerivacionService derivacionService;
         private List<Checkbox> checkboxList = new ArrayList<>();
         private Button exportButton;
         private ComboBox<String> comboBoxOptions;
@@ -127,6 +130,8 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
         private DatePicker fechaHasta;
         private ComboBox<Localidad> comboLocalidad = new ComboBox<Localidad>("Localidad");
         private Grid<Situacion> gridSituacion;
+        private Integer totalItems;
+        private H5 subTLista = new H5();
         HorizontalLayout layoutRowContenedor = new HorizontalLayout();
         VerticalLayout busqueda = new VerticalLayout();
         VerticalLayout resultado = new VerticalLayout();
@@ -136,7 +141,8 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                         BeneficioService beneficioService, EducacionService educacionService,
                         TrabajoService trabajoService,
                         NomencladoraService nomencladoraService, LocalidadService localidadService,
-                        SituacionService situacionService, IntervencionService intervencionService) {
+                        SituacionService situacionService, IntervencionService intervencionService,
+                        DerivacionService derivacionService) {
                 this.fichaService = fichaService;
                 this.equipoService = equipoService;
                 this.saludService = saludService;
@@ -148,14 +154,15 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                 this.nomencladoraService = nomencladoraService;
                 this.situacionService = situacionService;
                 this.intervencionService = intervencionService;
+                this.derivacionService = derivacionService;
                 // Title
                 H1 title = new H1("Reporte de situaciones");
                 // Icon icon = new Icon(VaadinIcon.TOOLS);
                 // icon.setSize("20px"); // Ajustar el tamaño del icono
 
                 H5 subT = new H5("Filtros para búsqueda");
-                H5 subTLista = new H5("Situaciones ingresadas");
-               
+                // H5 subTLista = new H5("Situaciones ingresadas" + totalItems);
+
                 // Content
                 HorizontalLayout titulo = new HorizontalLayout();
                 HorizontalLayout titulo2 = new HorizontalLayout();
@@ -298,6 +305,9 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
         private void inicializarGridSituaciones() {
                 situacionesList = situacionService.obtenerAllSituaciones();
                 gridSituacion.setItems(situacionesList);
+                totalItems = this.situacionesList != null ? situacionesList.size() : 0;
+                subTLista.setText("Situaciones ingresadas " + totalItems);
+
         }
 
         private void actualizarGridSituaciones() {
@@ -320,10 +330,25 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
 
                 List<Situacion> situaciones = situacionService.obtenerPorParametros(busquedaSituacionesDTO);
                 gridSituacion.setItems(situaciones);
+                totalItems = situaciones != null ? situaciones.size() : 0;
+                subTLista.setText("Situaciones ingresadas " + totalItems);
 
         }
 
         private void ventanaIntervencion(Situacion item) {
+                // busco la ultima derivacion, para saber donde esta la situacion
+                List<Derivacion> derivacionList = derivacionService.obtenerDerivaciones(item);
+                H4 lastDerivacion = new H4();
+                if (derivacionList.size() > 0) {
+
+                        Derivacion lastItem = derivacionList.get(derivacionList.size() - 1);
+
+                        // lastDerivacion.setText("Ultima derivación:
+                        // "+lastItem.getEquipoIdDestino().getNombreEquipo());
+                        String destino = lastItem.getInstitucionDestino() != null ? lastItem.getInstitucionDestino()
+                                        : lastItem.getEquipoIdDestino().getNombreEquipo();
+                        lastDerivacion.setText("Ultima derivación: " + destino);
+                }
                 Dialog intervencionesDialog = new Dialog(
                                 "Situación: " + item.getReferencia() + " - "
                                                 + item.getFicha().getPersonaPersona().getApellido() + ", "
@@ -343,7 +368,7 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                                 .setWidth("52%");
                 H4 tituloGrid = new H4();
                 if (intervencionService.obtenerPorSituacion(item).size() > 0) {
-                        
+
                         tituloGrid.setText("Historial de intervenciones");
                         intervencionesGrid.setItems(intervencionService.obtenerPorSituacion(item));
                 } else {
@@ -353,7 +378,7 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                         intervencionesDialog.close();
                 });
                 HorizontalLayout titulosGrid = new HorizontalLayout(tituloGrid);
-                intervencionesDialog.add(titulosGrid, intervencionesGrid);
+                intervencionesDialog.add(lastDerivacion, titulosGrid, intervencionesGrid);
                 intervencionesDialog.getFooter().add(salirButton);
                 intervencionesDialog.open();
         }
