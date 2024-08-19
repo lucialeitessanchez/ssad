@@ -65,7 +65,8 @@ public class EquipoService {
     }
 
     public List<Equipo> traerTodos() {
-        return Er.findAll();
+      //  return Er.findAll();
+      return Er.findByFechaBajaIsNull();
     }
 
     public void actualizarEQ(Equipo EQ) {

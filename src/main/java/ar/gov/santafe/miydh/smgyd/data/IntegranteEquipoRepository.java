@@ -13,5 +13,7 @@ import ar.gov.santafe.miydh.smgyd.data.User;
 public interface IntegranteEquipoRepository extends JpaRepository<IntegranteEquipo, Long>, JpaSpecificationExecutor<IntegranteEquipo> {
 
     List<IntegranteEquipo> findByEquipoEquipo(Equipo equipoEquipo);
+    
+    List<IntegranteEquipo> findByEquipoEquipoAndFechaBajaIsNull(Equipo equipoEquipo);
     List<IntegranteEquipo> findOneByUser(User user);    
 }

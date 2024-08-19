@@ -17,10 +17,14 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import com.vaadin.flow.component.Composite;
+import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.charts.model.Label;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.dependency.Uses;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.grid.HeaderRow;
+import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H5;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.notification.Notification;
@@ -34,6 +38,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.splitlayout.SplitLayout;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouteAlias;
@@ -42,7 +47,7 @@ import com.vaadin.flow.server.VaadinSession;
 @PageTitle("Fichas")
 @Route(value = "fichas", layout = MainLayout.class)
 @RouteAlias(value = "", layout = MainLayout.class)
-@RolesAllowed({ "USER", "ADMIN" })
+@RolesAllowed({"USER","ADMIN"})
 @Uses(Icon.class)
 public class FichasView extends Composite<VerticalLayout> {
     @Autowired
@@ -97,7 +102,7 @@ public class FichasView extends Composite<VerticalLayout> {
 
         // busqueda de fichas preexistentes
         gridFichas.addColumn(Ficha::getFichaId).setHeader("Nro Ficha");
-        gridFichas.addColumn(ficha -> ficha.getEquipoEquipo().getNombreEquipo()).setHeader("Equipo");
+        gridFichas.addColumn(ficha -> ficha.getEquipoEquipo().getNombreEquipo()).setHeader("Equipo que ingresó la Ficha");
         gridFichas.addColumn(ficha -> ficha.getPersonaPersona().getNrodoc()).setHeader("DNI");
         gridFichas.addColumn(ficha -> ficha.getPersonaPersona().getApellido() + ", "
                 + ficha.getPersonaPersona().getNombre())
@@ -140,8 +145,8 @@ public class FichasView extends Composite<VerticalLayout> {
                 }
                 if (fichasObtenidas.size() <= 0) {// no se encontraron
                     gridFichas.setVisible(false);// se vuelve a ocultar la grilla
-                    // Notification.show("No se encontraron fichas.");
-                    Notification notification = new Notification(
+                   // Notification.show("No se encontraron fichas.");
+                   Notification notification = new Notification(
                             "No se encontraron fichas o no fueron ingresasas por  su equipo",
                             3500,
                             Position.TOP_CENTER);
@@ -200,7 +205,7 @@ public class FichasView extends Composite<VerticalLayout> {
                         }
                     } else {
                         gridFichas.setVisible(true);
-                        gridFichas.setItems(fichasObtenidas);
+                            gridFichas.setItems(fichasObtenidas);
                     }
 
                 }

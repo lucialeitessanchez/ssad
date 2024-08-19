@@ -56,7 +56,7 @@ public class IntegranteEquipoService {
     }
 
     public List<IntegranteEquipo> traerPorEquipo(Equipo anEquipo) {
-        return IEr.findByEquipoEquipo(anEquipo);
+        return IEr.findByEquipoEquipoAndFechaBajaIsNull(anEquipo);
     }
 
     public void borrar(IntegranteEquipo item) {
@@ -83,7 +83,7 @@ public class IntegranteEquipoService {
     }
 
     public List<IntegranteEquipo> obtenerPorEquipo(Equipo equipoEquipo) {
-        return IEr.findByEquipoEquipo(equipoEquipo);
+        return IEr.findByEquipoEquipoAndFechaBajaIsNull(equipoEquipo);
     }
 
     public IntegranteEquipo obtenerPorId(Integer integranteId) {
