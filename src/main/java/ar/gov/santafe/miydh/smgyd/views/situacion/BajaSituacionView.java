@@ -1,0 +1,353 @@
+package ar.gov.santafe.miydh.smgyd.views.situacion;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.sound.sampled.Line;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+import com.lowagie.text.Chapter;
+import com.lowagie.text.Chunk;
+import com.lowagie.text.Document;
+import com.lowagie.text.DocumentException;
+import com.lowagie.text.Font;
+import com.lowagie.text.FontFactory;
+import com.lowagie.text.HeaderFooter;
+import com.lowagie.text.Paragraph;
+import com.lowagie.text.Phrase;
+import com.lowagie.text.pdf.PdfWriter;
+import com.lowagie.text.pdf.draw.DottedLineSeparator;
+import com.vaadin.flow.component.Composite;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.ScrollOptions.Alignment;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.datepicker.DatePicker;
+import com.vaadin.flow.component.dialog.Dialog;
+import com.vaadin.flow.component.formlayout.FormLayout;
+import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.H4;
+import com.vaadin.flow.component.html.H5;
+import com.vaadin.flow.component.html.Header;
+import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.Notification.Position;
+import com.vaadin.flow.component.notification.NotificationVariant;
+import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.grid.HeaderRow;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.PasswordField;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.dom.Style.AlignItems;
+import com.vaadin.flow.router.PageTitle;
+import com.vaadin.flow.router.Route;
+import com.vaadin.flow.server.StreamRegistration;
+import com.vaadin.flow.server.StreamResource;
+import com.vaadin.flow.server.VaadinSession;
+import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
+
+import ar.gov.santafe.miydh.smgyd.data.ArchivoAdjuntoDTO;
+import ar.gov.santafe.miydh.smgyd.data.Beneficio;
+import ar.gov.santafe.miydh.smgyd.data.Derivacion;
+import ar.gov.santafe.miydh.smgyd.data.Educacion;
+import ar.gov.santafe.miydh.smgyd.data.Ficha;
+import ar.gov.santafe.miydh.smgyd.data.Intervencion;
+import ar.gov.santafe.miydh.smgyd.data.Equipo;
+import ar.gov.santafe.miydh.smgyd.data.Localidad;
+import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
+import ar.gov.santafe.miydh.smgyd.data.Persona;
+import ar.gov.santafe.miydh.smgyd.data.Situacion;
+import ar.gov.santafe.miydh.smgyd.dto.BusquedaSituacionesDTO;
+import ar.gov.santafe.miydh.smgyd.services.BeneficioService;
+import ar.gov.santafe.miydh.smgyd.services.EducacionService;
+import ar.gov.santafe.miydh.smgyd.services.FichaService;
+import ar.gov.santafe.miydh.smgyd.services.EquipoService;
+import ar.gov.santafe.miydh.smgyd.services.LocalidadService;
+import ar.gov.santafe.miydh.smgyd.services.SaludService;
+import ar.gov.santafe.miydh.smgyd.services.TrabajoService;
+import ar.gov.santafe.miydh.smgyd.services.ViviendaService;
+import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
+import ar.gov.santafe.miydh.smgyd.services.SituacionService;
+import ar.gov.santafe.miydh.smgyd.services.IntervencionService;
+import ar.gov.santafe.miydh.smgyd.services.DerivacionService;
+import ar.gov.santafe.miydh.smgyd.views.MainLayout;
+import jakarta.annotation.security.RolesAllowed;
+import oshi.jna.platform.windows.NtDll.PEB;
+
+import org.hibernate.service.spi.ServiceException;
+import org.springframework.beans.factory.annotation.Autowired;
+
+@PageTitle("Baja Situacion")
+@Route(value = "bajaSituacion", layout = MainLayout.class)
+@RolesAllowed({ "USER", "ADMIN" })
+public class BajaSituacionView extends Composite<VerticalLayout> {
+
+        @Autowired
+        private FichaService fichaService;
+        private EquipoService equipoService;
+        private SaludService saludService;
+        private ViviendaService viviendaService;
+        private BeneficioService beneficioService;
+        private EducacionService educacionService;
+        private TrabajoService trabajoService;
+        private NomencladoraService nomencladoraService;
+        private final LocalidadService localidadService;
+        private SituacionService situacionService;
+        private IntervencionService intervencionService;
+        private DerivacionService derivacionService;
+        private List<Checkbox> checkboxList = new ArrayList<>();
+        private Button exportButton;
+        private ComboBox<String> comboBoxOptions;
+        private String selectedOption;
+        private List<Beneficio> listaBeneficios;
+        private List<Nomencladora> listMotivos;
+        private List<Localidad> listLocalidades;
+        private List<Ficha> listFichas;
+        private List<Situacion> situacionesList;
+        private List<Equipo> listEquipos;
+
+        private TextField nrodoc;
+        private ComboBox<Equipo> comboEquipo = new ComboBox<Equipo>("Equipo");
+        private ComboBox<Nomencladora> comboMotivo = new ComboBox<Nomencladora>("Motivo de Contacto");
+        private ComboBox<Ficha> comboFichas = new ComboBox<Ficha>("Nro de Ficha");
+        private DatePicker fechaDesde;
+        private DatePicker fechaHasta;
+        private ComboBox<Localidad> comboLocalidad = new ComboBox<Localidad>("Localidad");
+        private Grid<Situacion> gridSituacion;
+        private Integer totalItems;
+        private H5 subTLista = new H5();
+        HorizontalLayout layoutRowContenedor = new HorizontalLayout();
+        VerticalLayout busqueda = new VerticalLayout();
+        VerticalLayout resultado = new VerticalLayout();
+
+        public BajaSituacionView(FichaService fichaService, EquipoService equipoService, SaludService saludService,
+                        ViviendaService viviendaService,
+                        BeneficioService beneficioService, EducacionService educacionService,
+                        TrabajoService trabajoService,
+                        NomencladoraService nomencladoraService, LocalidadService localidadService,
+                        SituacionService situacionService, IntervencionService intervencionService,
+                        DerivacionService derivacionService) {
+                this.fichaService = fichaService;
+                this.equipoService = equipoService;
+                this.saludService = saludService;
+                this.viviendaService = viviendaService;
+                this.beneficioService = beneficioService;
+                this.educacionService = educacionService;
+                this.trabajoService = trabajoService;
+                this.localidadService = localidadService;
+                this.nomencladoraService = nomencladoraService;
+                this.situacionService = situacionService;
+                this.intervencionService = intervencionService;
+                this.derivacionService = derivacionService;
+                // Title
+                H1 title = new H1("Baja de situaciones");
+                // Icon icon = new Icon(VaadinIcon.TOOLS);
+                // icon.setSize("20px"); // Ajustar el tamaño del icono
+
+                H5 subT = new H5("Buscar la situación por Nro de Ficha");
+                
+
+                // Content
+                HorizontalLayout titulo = new HorizontalLayout();
+                HorizontalLayout titulo2 = new HorizontalLayout();
+                titulo.add(title);
+                titulo.getStyle().setColor("grey");
+
+                busqueda.setHeightFull();
+                busqueda.setPadding(false);
+                busqueda.setJustifyContentMode(JustifyContentMode.CENTER);
+                busqueda.setMargin(true);
+                resultado.setHeight("350px");
+                // resultado.setWidthFull();
+               // resultado.setPadding(false);
+
+                HorizontalLayout r1 = new HorizontalLayout();
+                HorizontalLayout r2 = new HorizontalLayout();
+                r1.setMargin(true);
+             
+                List<Ficha> listFichas;
+                listFichas = fichaService.obtenerAllFichas();
+                comboFichas.setItems(listFichas);
+                comboFichas.setItemLabelGenerator((f -> {
+                        return String.valueOf(f.getFichaId());
+                }));
+                comboFichas.setWidth("90%");
+                busqueda.getStyle().set("border", "2px solid black"); // Borde de 2px, color negro
+                busqueda.getStyle().set("padding", "10px"); // Espacio interno de 10px
+                busqueda.getStyle().set("width", "450px"); // Ancho del recuadro
+                busqueda.getStyle().set("height", "300px"); // Altura del recuadro
+                busqueda.getStyle().set("border-radius", "5px"); // Bordes redondeados, opcional
+                
+                HorizontalLayout layoutButton = new HorizontalLayout();
+                Button buttonPrimary = new Button();
+                Button buttonLimpiar = new Button();
+                layoutButton.addClassName(Gap.MEDIUM);
+                       
+                buttonPrimary.setText("Consultar");
+                buttonLimpiar.setText("Limpiar Filtros");
+                
+                layoutButton.add(buttonPrimary, buttonLimpiar);
+                layoutButton.setJustifyContentMode(JustifyContentMode.END);
+
+                r1.add(comboFichas);
+                r2.add(layoutButton);
+                //r3.add(fechaDesde, fechaHasta);
+                //r4.add(comboLocalidad);
+
+                busqueda.add(subT, r1,r2);
+                titulo2.add(subTLista);
+                resultado.add(titulo2);
+                layoutRowContenedor.setWidthFull();
+
+                buttonPrimary.addClickListener(e -> {
+                        if (comboFichas.getValue() != null) {
+                                        /*|| fechaDesde.getValue() != null || fechaHasta.getValue() != null
+                                        || comboMotivo.getValue() != null || comboEquipo.getValue() != null
+                                        || nrodoc.getValue() != ""
+                                        || comboLocalidad.getValue() != null) {*/
+
+                                actualizarGridSituaciones();
+                        } else {
+                                Notification notification = new Notification(
+                                                "Debe ingresar el Nro de Ficha", 3000,
+                                                Position.MIDDLE);
+                                notification.addThemeVariants(NotificationVariant.LUMO_ERROR); // Cambiar el color a
+                                                                                               // verde
+                                notification.open();
+                                return;
+                        }
+                });
+                buttonLimpiar.addClickListener(e -> {
+                        comboFichas.setValue(null);
+                        inicializarGridSituaciones();
+                });
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yy");
+                gridSituacion = new Grid<Situacion>(Situacion.class);
+                gridSituacion.removeAllColumns();
+                gridSituacion.addColumn(situacion -> situacion.getFechaContacto().format(formatter)).setHeader("Fecha")
+                                .setAutoWidth(true);
+
+                gridSituacion.addColumn(situacion -> situacion.getEquipo().getNombreEquipo()).setHeader("Equipo")
+                                .setWidth("30%");
+                gridSituacion.addColumn(situacion -> situacion.getMotivoContactoNomencladora().getDescripcion())
+                                .setHeader("Motivo contacto")
+                                .setWidth("35%");
+                gridSituacion.addColumn(Situacion::getReferencia).setHeader("Referencia")
+                                .setWidth("30%");
+                gridSituacion.addColumn(situacion -> situacion.getFicha().getFichaId()).setHeader("Ficha")
+                                .setWidth("8%");
+
+                gridSituacion.addColumn(situacion -> situacion.getFicha().getPersonaPersona().getApellido() + ", "
+                                + situacion.getFicha().getPersonaPersona().getNombre())
+                                .setHeader("Titular")
+                                .setWidth("30%");
+                gridSituacion.addColumn(situacion -> situacion.getFicha().getPersonaPersona().getNrodoc())
+                                .setHeader("Nro Documento")
+                                .setWidth("20%");
+                gridSituacion.addItemClickListener(item -> {
+
+                        ventanaIntervencion(item.getItem());
+                });
+
+                inicializarGridSituaciones();
+
+                getContent().add(titulo);
+                resultado.add(titulo2,gridSituacion);
+                layoutRowContenedor.add(busqueda,resultado);
+                getContent().add(layoutRowContenedor);
+
+        }
+
+        private void inicializarGridSituaciones() {
+                situacionesList = situacionService.obtenerAllSituaciones();
+                gridSituacion.setItems(situacionesList);
+                totalItems = this.situacionesList != null ? situacionesList.size() : 0;
+                subTLista.setText("Situaciones ingresadas " + totalItems);
+
+        }
+
+        private void actualizarGridSituaciones() {
+                Ficha Pficha = comboFichas.getValue() == null ? null : comboFichas.getValue();
+
+                BusquedaSituacionesDTO busquedaSituacionesDTO = new BusquedaSituacionesDTO();
+                busquedaSituacionesDTO.setFicha(Pficha);
+                busquedaSituacionesDTO.setEquipo(null);
+                busquedaSituacionesDTO.setNrodoc(null);
+                busquedaSituacionesDTO.setMotivoContactoNomencladora(null);
+                busquedaSituacionesDTO.setFechaDesde(null);
+                busquedaSituacionesDTO.setFechaHasta(null);
+                busquedaSituacionesDTO.setLocalidad(null);
+
+                List<Situacion> situaciones = situacionService.obtenerPorParametros(busquedaSituacionesDTO);
+                gridSituacion.setItems(situaciones);
+                totalItems = situaciones != null ? situaciones.size() : 0;
+                subTLista.setText("Situaciones ingresadas " + totalItems);
+
+        }
+
+        private void ventanaIntervencion(Situacion item) {
+                // busco la ultima derivacion, para saber donde esta la situacion
+                List<Derivacion> derivacionList = derivacionService.obtenerDerivaciones(item);
+                H4 lastDerivacion = new H4();
+                if (derivacionList.size() > 0) {
+
+                        Derivacion lastItem = derivacionList.get(derivacionList.size() - 1);
+
+                        // lastDerivacion.setText("Ultima derivación:
+                        // "+lastItem.getEquipoIdDestino().getNombreEquipo());
+                        String destino = lastItem.getInstitucionDestino() != null ? lastItem.getInstitucionDestino()
+                                        : lastItem.getEquipoIdDestino().getNombreEquipo();
+                        lastDerivacion.setText("Ultima derivación: " + destino);
+                }
+                Dialog intervencionesDialog = new Dialog(
+                                "Situación: " + item.getReferencia() + " - "
+                                                + item.getFicha().getPersonaPersona().getApellido() + ", "
+                                                + item.getFicha().getPersonaPersona().getNombre());
+                Button salirButton = new Button("Cerrar");
+                intervencionesDialog.setWidth("60%");
+
+                Grid<Intervencion> intervencionesGrid = new Grid<Intervencion>(Intervencion.class);
+                intervencionesGrid.removeAllColumns();
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+                intervencionesGrid.addColumn(intervencion -> intervencion.getFechaIntervencion().format(formatter))
+                                .setHeader("Fecha")
+                                .setWidth("18%");
+                intervencionesGrid.addColumn(Intervencion::getAccionesASeguir).setHeader("Acciones a seguir")
+                                .setWidth("62%");
+                intervencionesGrid.addColumn(Intervencion::getObservaciones).setHeader("Observaciones")
+                                .setWidth("52%");
+                H4 tituloGrid = new H4();
+                if (intervencionService.obtenerPorSituacion(item).size() > 0) {
+
+                        tituloGrid.setText("Historial de intervenciones");
+                        intervencionesGrid.setItems(intervencionService.obtenerPorSituacion(item));
+                } else {
+                        tituloGrid = new H4("NO SE ENCONTRARON INTERVENCIONES");
+                }
+                salirButton.addClickListener(e -> {
+                        intervencionesDialog.close();
+                });
+                HorizontalLayout titulosGrid = new HorizontalLayout(tituloGrid);
+                intervencionesDialog.add(lastDerivacion, titulosGrid, intervencionesGrid);
+                intervencionesDialog.getFooter().add(salirButton);
+                intervencionesDialog.open();
+        }
+
+}

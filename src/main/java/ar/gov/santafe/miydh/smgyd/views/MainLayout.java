@@ -16,6 +16,7 @@ import ar.gov.santafe.miydh.smgyd.views.situacion.SituacionView;
 import ar.gov.santafe.miydh.smgyd.views.trabajo.TrabajoView;
 import ar.gov.santafe.miydh.smgyd.views.vivienda.ViviendaView;
 import ar.gov.santafe.miydh.smgyd.views.equipo.EquipoView;
+import ar.gov.santafe.miydh.smgyd.views.situacion.BajaSituacionView;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.UI;
@@ -191,6 +192,7 @@ public class MainLayout extends AppLayout {
             SubMenu administracionSubMenu = administracion.getSubMenu();
             administracionSubMenu.addItem(new RouterLink("Nomencladora", AdministracionView.class));
             administracionSubMenu.addItem(new RouterLink("Equipos", EquipoView.class));
+            administracionSubMenu.addItem(new RouterLink("Baja Situaciones/intervenciones", BajaSituacionView.class));
             administracionSubMenu.getItems().forEach(item -> {
                 item.getElement().getStyle().set("color", "#3d0057"); // Cambia el color del texto en los subelementos
             });
