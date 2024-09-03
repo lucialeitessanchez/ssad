@@ -16,13 +16,14 @@ public class BusquedaSituacionesDTO {
     private Localidad localidad;
     private Equipo equipo;
     private String nrodoc;
+    private String apellido;
 
     public BusquedaSituacionesDTO() {
 
     }
 
     public BusquedaSituacionesDTO(int situacionId, Ficha ficha, Nomencladora motivoContactoNomencladora, LocalDate fechaDesde,
-            LocalDate fechaHasta, Localidad localidad, Equipo equipo, String nrodoc) {
+            LocalDate fechaHasta, Localidad localidad, Equipo equipo, String nrodoc, String apellido) {
         this.situacionId = situacionId;
         this.ficha = ficha;
         this.motivoContactoNomencladora = motivoContactoNomencladora;
@@ -31,6 +32,7 @@ public class BusquedaSituacionesDTO {
         this.localidad = localidad;
         this.equipo = equipo;
         this.nrodoc = nrodoc;
+        this.apellido = apellido;
     }
 
     public int getSituacionId() {
@@ -97,5 +99,12 @@ public class BusquedaSituacionesDTO {
 
     public void setNrodoc(String nrodoc) {
         this.nrodoc = nrodoc;
+    }
+    public String getApellido() {
+        return apellido;
+    }
+
+    public void setApellido(String apellido) {
+        this.apellido = apellido;
     }
 }

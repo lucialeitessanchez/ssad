@@ -9,4 +9,6 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 public interface DerivacionRepository extends JpaRepository<Derivacion, Long>, JpaSpecificationExecutor<Derivacion> {
 
     List<Derivacion> findBySituacion(Situacion situacion);
+
+    List<Derivacion> findBySituacionAndFechaBajaIsNull(Situacion situacion);
 }

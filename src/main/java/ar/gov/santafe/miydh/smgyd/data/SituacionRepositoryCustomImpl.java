@@ -61,6 +61,11 @@ public class SituacionRepositoryCustomImpl implements SituacionRepositoryCustom 
         if (busquedaSituacionesDTO.getLocalidad() != null) {
             predicates.add(cb.equal(personaJoin.get("localidadReal"), busquedaSituacionesDTO.getLocalidad()));
         }
+        if (busquedaSituacionesDTO.getApellido() != null) {
+//            predicates.add(cb.equal (personaJoin.get("apellido"), busquedaSituacionesDTO.getApellido()));
+            predicates.add(cb.like(personaJoin.get("apellido"), "%" + busquedaSituacionesDTO.getApellido() + "%"));
+
+        }
 
         query.where(cb.and(predicates.toArray(new Predicate[0])));
        

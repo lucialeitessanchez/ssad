@@ -10,6 +10,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.SequenceGenerator;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 
 @Entity
@@ -49,7 +50,7 @@ public class Intervencion {
     private LocalDate fechaAlta;
 
     @Column
-    private LocalDate fechaBaja;
+    private LocalDateTime fechaBaja;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "equipo_id")
@@ -131,12 +132,12 @@ public class Intervencion {
         this.fechaAlta = fechaAlta;
     }
 
-    public LocalDate getFechaBaja() {
+    public LocalDateTime getFechaBaja() {
         return fechaBaja;
     }
 
-    public void setFechaBaja(final LocalDate fechaBaja) {
-        this.fechaBaja = fechaBaja;
+    public void setFechaBaja(final LocalDateTime localDateTime) {
+        this.fechaBaja = localDateTime;
     }
 
     public Equipo getEquipo() {

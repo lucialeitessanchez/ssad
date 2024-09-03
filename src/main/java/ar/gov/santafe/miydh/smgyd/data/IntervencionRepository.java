@@ -10,5 +10,5 @@ import org.springframework.data.repository.query.Param;
 
 public interface IntervencionRepository extends JpaRepository<Intervencion, Long>, JpaSpecificationExecutor<Intervencion> {
    List<Intervencion> findBySituacion(Situacion situacion);
-
+   List<Intervencion> findBySituacionAndFechaBajaIsNull(Situacion situacion);
 }

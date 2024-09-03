@@ -42,7 +42,7 @@ public class FichaService {
           List<Ficha> result = fr.findByNroDocContainingAndEquipoEquipo(nroDocValue, equipo);
         return result;
     }
-    
+   
     public List<Ficha> buscarPorApellido(String value) {
         List<Ficha> result = fr.findByApellidoContaining(value);
         return result;
