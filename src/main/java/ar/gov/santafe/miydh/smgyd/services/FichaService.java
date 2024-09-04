@@ -91,6 +91,10 @@ public class FichaService {
         return result.get();
     }
 
+    public Ficha obtenerPorIdAndEquipo(Long fichaId,Equipo equipoEquipo) {
+        List<Ficha> result = fr.findByIdAndEquipoEquipo(Long.valueOf(fichaId),equipoEquipo);
+        return (Ficha) result;
+    }
       public List<Ficha> obtenerAllFichas(){
         
         return fr.findAll();

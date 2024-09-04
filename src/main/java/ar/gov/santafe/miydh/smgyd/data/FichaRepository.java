@@ -22,6 +22,7 @@ public interface FichaRepository extends JpaRepository<Ficha, Long>, JpaSpecific
 
     @Query("SELECT f FROM Ficha f JOIN f.persona p WHERE p.apellido LIKE %:apellido% AND f.equipoEquipo =:equipoEquipo")
     List<Ficha> findByApellidoContainingAndEquipoEquipo(@Param("apellido") String apellido,@Param("equipoEquipo") Equipo equipo);
-
+   
+    List<Ficha> findByIdAndEquipoEquipo(Long fichaId,Equipo equipoEquipo);
  
 }
