@@ -12,8 +12,11 @@ import ar.gov.santafe.miydh.smgyd.services.UserService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import jakarta.annotation.security.RolesAllowed;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
@@ -163,7 +166,7 @@ public class FichasView extends Composite<VerticalLayout> {
                     situacionesObtenidas = situacionService.obtenerPorParametros(busquedaSituacionesDTO);
 
                     for (Situacion situacion : situacionesObtenidas) {
-                       fichasDerivadas = convertirSituacionAFicha(situacion);
+                        fichasDerivadas = convertirSituacionAFicha(situacion);
                         fichasObtenidas.addAll(fichasDerivadas);
                     }
 
@@ -203,7 +206,7 @@ public class FichasView extends Composite<VerticalLayout> {
                     situacionesObtenidas = situacionService.obtenerPorParametros(busquedaSituacionesDTO);
 
                     for (Situacion situacion : situacionesObtenidas) {
-                       fichasDerivadas = convertirSituacionAFicha(situacion);
+                        fichasDerivadas = convertirSituacionAFicha(situacion);
                         fichasObtenidas.addAll(fichasDerivadas);
                     }
 
@@ -250,33 +253,38 @@ public class FichasView extends Composite<VerticalLayout> {
                 situacionesObtenidas = situacionService.obtenerPorParametros(busquedaSituacionesDTO);
 
                 for (Situacion situacion : situacionesObtenidas) {
-                    if (situacion.getEquipo().getEquipoId()==integranteEquipoLog.getEquipoEquipo().getEquipoId()){
-                        Notification.show("en el for"+situacion.getEquipo().getEquipoId());
+                    if (situacion.getEquipo().getEquipoId() == integranteEquipoLog.getEquipoEquipo().getEquipoId()) {
+                        Notification.show("en el for" + situacion.getEquipo().getEquipoId());
                         fichasDerivadas = convertirSituacionAFicha(situacion);
                         fichasObtenidas.addAll(fichasDerivadas);
                     }
-                  
-                    
-                }
-Notification.show("sumo las situaciones"+integranteEquipoLog.getEquipoEquipo().getEquipoId());
+                    // Eliminar duplicados usando Stream
+                    fichasObtenidas = fichasObtenidas.stream()
+                            .distinct() // Elimina los duplicados
+                            .collect(Collectors.toList());
+
+                Notification.show("sumo las situaciones" + integranteEquipoLog.getEquipoEquipo().getEquipoId());
                 if (fichasObtenidas.size() <= 0) {// no se encontraron
                     gridFichas.setVisible(false);// se vuelve a ocultar la grilla
                     Notification.show("No se encontraron fichas.");
                 } else {
                     if (rolUser.getRoles().toString().contains("USER")) {// pregunto rol de usuario
                         // voy a preguntar por el equipo de la ficha
-                      //  if (fichasObtenidas.get(0).getEquipoEquipo()
-                        //        .getEquipoId() == (integranteEquipoLog.getEquipoEquipo().getEquipoId())) {
-                            gridFichas.setVisible(true);
-                            gridFichas.setItems(fichasObtenidas);
-                        /* } else {
-                            // Notification.show("La ficha no fue ingresada por su equipo.");
-                            Notification notification = new Notification("La ficha no fue ingresada por su equipo",
-                                    3500,
-                                    Position.TOP_CENTER);
-                            notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
-                            notification.open();
-                        }*/
+                        // if (fichasObtenidas.get(0).getEquipoEquipo()
+                        // .getEquipoId() == (integranteEquipoLog.getEquipoEquipo().getEquipoId())) {
+                        gridFichas.setVisible(true);
+                        gridFichas.setItems(fichasObtenidas);
+                        /*
+                         * } else {
+                         * // Notification.show("La ficha no fue ingresada por su equipo.");
+                         * Notification notification = new
+                         * Notification("La ficha no fue ingresada por su equipo",
+                         * 3500,
+                         * Position.TOP_CENTER);
+                         * notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
+                         * notification.open();
+                         * }
+                         */
                     } else {
                         gridFichas.setVisible(true);
                         gridFichas.setItems(fichasObtenidas);
