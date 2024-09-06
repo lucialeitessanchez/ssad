@@ -100,5 +100,8 @@ public class FichaService {
         return fr.findAll();
     }
 
+    public List<Ficha> buscarPorIdFichaYEquipo(int idFicha, Equipo equipoEquipo) {
+        return fr.findByFichaIdAndEquipoEquipo(idFicha, equipoEquipo);
+    }
    
 }

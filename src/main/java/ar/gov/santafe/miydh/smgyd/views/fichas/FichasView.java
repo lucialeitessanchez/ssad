@@ -14,9 +14,13 @@ import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import jakarta.annotation.security.RolesAllowed;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -68,10 +72,11 @@ public class FichasView extends Composite<VerticalLayout> {
     private final TextField textoBusquedaField;
     private Integer fichaViewId;
     private TextField idFichafield;
-        
+
     List<Ficha> fichasObtenidas = new ArrayList<>();
     List<Ficha> fichasDerivadas = new ArrayList<>();
-  
+    List<Ficha> fichasOrdenadas = new ArrayList<>();
+    List<Situacion> situacionesDerivadas;
     boolean existe;
 
     public FichasView(UserService userService, IntegranteEquipoService integranteEquipoService,
@@ -100,7 +105,9 @@ public class FichasView extends Composite<VerticalLayout> {
         tipoBusquedaRBG.setValue("Documento");
         tipoBusquedaRBG.setWidth("800px");
         Grid<Ficha> gridFichas = new Grid<>();
-
+       
+        gridFichas.setWidth("90%");
+        
         crearNuevaButton = new Button("Crear nueva ficha");
         crearNuevaButton.addClickListener(e -> {// si lo mostaba lo oculta y viceversa. siempre oculta la grilla, para
                                                 // que quede ordenada la interfaz
@@ -109,7 +116,7 @@ public class FichasView extends Composite<VerticalLayout> {
         });
 
         VerticalLayout fichaInfoVerticalLayout = new VerticalLayout(layoutRow, crearNuevaButton);
-        fichaInfoVerticalLayout.setHorizontalComponentAlignment(FlexComponent.Alignment.END, crearNuevaButton);
+        fichaInfoVerticalLayout.setHorizontalComponentAlignment(FlexComponent.Alignment.CENTER, crearNuevaButton);
 
         horiz1.add(tipoBusquedaRBG);
         textoBusquedaField = new TextField();
@@ -146,6 +153,7 @@ public class FichasView extends Composite<VerticalLayout> {
             return selectButton;
         }).setHeader(" ");
         gridFichas.setVisible(false);// se oculta hasta que se efectue búsqueda
+           
 
         IntegranteEquipo integranteEquipoLog = this.obtenerIntegranteEquipo();
         User rolUser = this.obtenerPoUser();
@@ -153,7 +161,6 @@ public class FichasView extends Composite<VerticalLayout> {
         buscarButton.addClickListener(e -> {
             nuevaFichaVerticalLayout.setVisible(false);// oculta el del crear
 
-            List<Situacion> situacionesDerivadas;
             if (tipoBusquedaRBG.getValue().equals("Documento")) {// buscar por documento
                 if (rolUser.getRoles().toString().contains("USER")) {
                     fichasObtenidas = fs.buscarPorDNIandEquipo(textoBusquedaField.getValue(),
@@ -168,18 +175,36 @@ public class FichasView extends Composite<VerticalLayout> {
                     busquedaSituacionesDTO.setFechaDesde(null);
                     busquedaSituacionesDTO.setFechaHasta(null);
                     busquedaSituacionesDTO.setLocalidad(null);
-       
+
                     situacionesDerivadas = ss.obtenerPorParametros(busquedaSituacionesDTO);
+                    
                     for (Situacion situacion : situacionesDerivadas) {
-                        fichasDerivadas = convertirSituacionAFicha(situacion);
-                        fichasObtenidas.addAll(fichasDerivadas);
-                    }
-             
+                        List<Ficha>fichasDerivadas = convertirSituacionAFicha(situacion);
+                        for (Ficha fichaDerivada : fichasDerivadas) {
+                            boolean existe = false;
+                            for (Ficha fichaObtenida : fichasObtenidas) {
+                                if (fichaObtenida.getFichaId().equals(fichaDerivada.getFichaId()) &&
+                                    fichaObtenida.getEquipoEquipo().getEquipoId().equals(fichaDerivada.getEquipoEquipo().getEquipoId())) {
+                                    existe = true;
+                                    break;
+                                }
+                            }
+                            if (!existe) {
+                                fichasObtenidas.add(fichaDerivada);
+                            }
+                    } 
+                }
+                    /*fichasOrdenadas = fichasObtenidas.stream()
+                            .sorted(Comparator.comparing(Ficha::getFichaId))
+                            .collect(Collectors.toList());
+                    Notification.show("las derivadas: " + fichasDerivadas.size());*/
+
                 } else {
                     fichasObtenidas = fs.buscarPorDNI(textoBusquedaField.getValue());
+
                 }
                 if (fichasObtenidas.size() <= 0) {// no se encontraron
-             
+
                     gridFichas.setVisible(false);// se vuelve a ocultar la grilla
                     // Notification.show("No se encontraron fichas.");
                     Notification notification = new Notification(
@@ -191,7 +216,10 @@ public class FichasView extends Composite<VerticalLayout> {
                 } else {
                     gridFichas.setVisible(true);
                     gridFichas.setItems(fichasObtenidas);
-                  
+                    //gridFichas.setItems(fichasOrdenadas);
+                   // gridDerivadas.setVisible(true);
+                   // gridDerivadas.setItems(fichasDerivadas);
+
                 }
             } else if (tipoBusquedaRBG.getValue().equals("Apellidos")) {// por apellidos
                 if (rolUser.getRoles().toString().contains("USER")) {
@@ -210,9 +238,20 @@ public class FichasView extends Composite<VerticalLayout> {
 
                     situacionesDerivadas = ss.obtenerPorParametros(busquedaSituacionesDTO);
                     for (Situacion situacion : situacionesDerivadas) {
-                        fichasDerivadas = convertirSituacionAFicha(situacion);
-                        fichasObtenidas.addAll(fichasDerivadas);
-                    }
+                        List<Ficha>fichasDerivadas = convertirSituacionAFicha(situacion);
+                        for (Ficha fichaDerivada : fichasDerivadas) {
+                            boolean existe = false;
+                            for (Ficha fichaObtenida : fichasObtenidas) {
+                                if (fichaObtenida.getFichaId().equals(fichaDerivada.getFichaId()) &&
+                                    fichaObtenida.getEquipoEquipo().getEquipoId().equals(fichaDerivada.getEquipoEquipo().getEquipoId())) {
+                                    existe = true;
+                                    break;
+                                }
+                            }
+                            if (!existe) {
+                                fichasObtenidas.add(fichaDerivada);
+                            }
+                    } }
                 } else {
                     fichasObtenidas = fs.buscarPorApellido(textoBusquedaField.getValue());
                 }
@@ -234,72 +273,56 @@ public class FichasView extends Composite<VerticalLayout> {
                 try {
                     idFichaBuscar = Integer.parseInt(textoBusquedaField.getValue());
                 } catch (Exception f) {
-                    Notification.show("Los ID de ficha solo pueden ser números");
+                    Notification notification = new Notification(
+                            "Los ID de ficha solo pueden ser números",
+                            3500,
+                            Position.TOP_CENTER);
+                    notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
+                    notification.open();
+                   // Notification.show("Los ID de ficha solo pueden ser números");
                     idFichaBuscar = 0;
+                    
                 }
+                if (rolUser.getRoles().toString().contains("USER")) {// pregunto rol de usuario
+                    // fichasObtenidas = fs.buscarPorId(idFichaBuscar);
+                    fichasObtenidas = fs.buscarPorIdFichaYEquipo(idFichaBuscar, integranteEquipoLog.getEquipoEquipo());
 
-                // busco las situaciones derivadas
-                Ficha ficha = new Ficha();
-                ficha.setFichaId(idFichaBuscar);
-                BusquedaSituacionesDTO busquedaSituacionesDTO = new BusquedaSituacionesDTO();
-                busquedaSituacionesDTO.setFicha(ficha);
-                busquedaSituacionesDTO.setEquipo(integranteEquipoLog.getEquipoEquipo());
-                busquedaSituacionesDTO.setNrodoc(null);
-                busquedaSituacionesDTO.setApellido(null);
-                busquedaSituacionesDTO.setMotivoContactoNomencladora(null);
-                busquedaSituacionesDTO.setFechaDesde(null);
-                busquedaSituacionesDTO.setFechaHasta(null);
-                busquedaSituacionesDTO.setLocalidad(null);
+                    // busco las situaciones derivadas
+                    Ficha ficha = new Ficha();
+                    ficha.setFichaId(idFichaBuscar);
+                    BusquedaSituacionesDTO busquedaSituacionesDTO = new BusquedaSituacionesDTO();
+                    busquedaSituacionesDTO.setFicha(ficha);
+                    busquedaSituacionesDTO.setEquipo(integranteEquipoLog.getEquipoEquipo());
+                    busquedaSituacionesDTO.setNrodoc(null);
+                    busquedaSituacionesDTO.setApellido(null);
+                    busquedaSituacionesDTO.setMotivoContactoNomencladora(null);
+                    busquedaSituacionesDTO.setFechaDesde(null);
+                    busquedaSituacionesDTO.setFechaHasta(null);
+                    busquedaSituacionesDTO.setLocalidad(null);
 
-                situacionesDerivadas = ss.obtenerPorParametros(busquedaSituacionesDTO);
-                fichasObtenidas = fs.buscarPorId(idFichaBuscar);
-
-                Notification.show("sit derivadas: " + situacionesDerivadas.size());
-                for (Situacion situacion : situacionesDerivadas) {
-                    fichasDerivadas = convertirSituacionAFicha(situacion);
-                    for (Ficha fichaAux : fichasDerivadas) {
-                        Notification.show("" + fichaAux.getFichaId());
-                        Notification.show("" + fichasObtenidas.get(0).getFichaId());
-                                            
-                        if (fichaAux.getFichaId() == fichasObtenidas.get(0).getFichaId() &&
-                        situacion.getEquipo().getEquipoId()==integranteEquipoLog.getEquipoEquipo().getEquipoId()) {
-                            existe = true;
-                            break;
-                        }
-                       
-                        if (!existe) {
-                            fichasObtenidas.add(fichaAux); // Agrega solo si no existe
-                        }
+                    situacionesDerivadas = ss.obtenerPorParametros(busquedaSituacionesDTO);
+                    for (Situacion situacion : situacionesDerivadas) {
+                        fichasDerivadas = convertirSituacionAFicha(situacion);
+                        fichasObtenidas.addAll(fichasDerivadas);
                     }
-                    // fichasObtenidas.addAll(fichasDerivadas);
-                }
-                Notification.show("fichas derivadas: " + fichasDerivadas.size());
-                Notification.show("fichas obtenidas: " + fichasObtenidas.size());
-                if (fichasObtenidas.size() <= 0) {// no se encontraron
-                    gridFichas.setVisible(false);// se vuelve a ocultar la grilla
-                    Notification.show("No se encontraron fichas.");
+                   // fichasObtenidas.addAll(fichasDerivadas);
+
                 } else {
-                    if (rolUser.getRoles().toString().contains("USER")) {// pregunto rol de usuario
-                        // voy a preguntar por el equipo de la ficha
-                        // Notification.show("equipo de situacion:
-                        // "+fichasDerivadas.get(1).getEquipoEquipo().getEquipoId());
-                        if (fichasObtenidas.get(0).getEquipoEquipo()
-                                .getEquipoId() == integranteEquipoLog.getEquipoEquipo().getEquipoId()) {
-                            gridFichas.setVisible(true);
-                            gridFichas.setItems(fichasObtenidas);
-                        } else {
-                            // Notification.show("La ficha no fue ingresada por su equipo.");
-                            Notification notification = new Notification("La ficha no fue ingresada por su equipo",
-                                    3500,
-                                    Position.TOP_CENTER);
-                            notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
-                            notification.open();
-                        }
-                    } else {
-                        gridFichas.setVisible(true);
-                        gridFichas.setItems(fichasObtenidas);
-                    }
+                    fichasObtenidas = fs.buscarPorId(idFichaBuscar);
+                }
 
+                if (fichasObtenidas.size() <= 0 && idFichaBuscar!=0) {// no se encontraron
+                    gridFichas.setVisible(false);// se vuelve a ocultar la grilla
+                    // Notification.show("No se encontraron fichas.");
+                    Notification notification = new Notification(
+                            "No se encontraron fichas o no fueron ingresasas por  su equipo",
+                            3500,
+                            Position.TOP_CENTER);
+                    notification.addThemeVariants(NotificationVariant.LUMO_CONTRAST);
+                    notification.open();
+                } else {
+                    gridFichas.setVisible(true);
+                    gridFichas.setItems(fichasObtenidas);
                 }
             }
         });
