@@ -139,17 +139,6 @@ public class BeneficiosView extends Composite<VerticalLayout> {
                 .set("text-align", "center").set("font-style", "italic")
                 .set("color", "var(--lumo-contrast-70pct)");
         hint.setVisible(true);
-        /*
-         * comboBoxTipoBeneficio.addValueChangeListener(v ->{
-         * nroExpte5110.setVisible(false);
-         * observaciones.setLabel("Observaciones");
-         * if(v.getValue().getDescripcion().equals("LEY 5110")){
-         * nroExpte5110.setVisible(true);
-         * }else if(v.getValue().getDescripcion().equals("SANTA FE+")){
-         * observaciones.setLabel("Observaciones | clase a la que asiste");
-         * }
-         * });
-         */
         beneficioCrudNuevo.addClickListener(e -> {
             openCreateDialog();
         });
@@ -261,7 +250,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
             aBeneficio.setFicha(fichaService.obtenerPorId(fichaId));
             aBeneficio.setTipoBeneficioNomencladora(comboBoxTipoBeneficio.getValue());
             aBeneficio.setBeneficioSino(comboBoxEstadoBeneficio.getValue());
-            aBeneficio.setFechaInicioCobro(fechaInicioCobro != null ? LocalDate.now() : fechaInicioCobro.getValue());
+            aBeneficio.setFechaInicioCobro(fechaInicioCobro.getValue());
             aBeneficio.setNroExpte5110(nroExpte5110.getValue());
             aBeneficio.setObservaciones(observaciones.getValue());
 

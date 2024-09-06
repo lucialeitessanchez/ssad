@@ -316,13 +316,11 @@ public class SituacionView extends Composite<VerticalLayout> {
         descripcionSituacionTextArea = new TextArea("Descripción de la situación");
         descripcionSituacionTextArea.setWidthFull();
         descripcionSituacionTextArea.setHeight("140px");
-        descripcionSituacionTextArea.setMaxLength(500);
         descripcionSituacionTextArea.setValueChangeMode(ValueChangeMode.EAGER);
-        descripcionSituacionTextArea.addValueChangeListener(e -> {
-            e.getSource()
-                    .setHelperText(e.getValue().length() + "/" + 500);
-        });
+    
         observacionesTextArea = new TextField("Observaciones");
+        observacionesTextArea.setValueChangeMode(ValueChangeMode.EAGER);
+
         observacionesTextArea.setWidthFull();
 
         intervencionDerivacHorizontalLayout = new HorizontalLayout(intervencionButton, verAgregarAdjuntoButton);
