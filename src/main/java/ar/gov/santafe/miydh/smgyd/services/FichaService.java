@@ -42,7 +42,7 @@ public class FichaService {
           List<Ficha> result = fr.findByNroDocContainingAndEquipoEquipo(nroDocValue, equipo);
         return result;
     }
-    
+   
     public List<Ficha> buscarPorApellido(String value) {
         List<Ficha> result = fr.findByApellidoContaining(value);
         return result;
@@ -91,10 +91,17 @@ public class FichaService {
         return result.get();
     }
 
+    /*public Ficha obtenerPorIdAndEquipo(Long fichaId,Equipo equipoEquipo) {
+        List<Ficha> result = fr.findByIdAndEquipoEquipo(Long.valueOf(fichaId),equipoEquipo);
+        return (Ficha) result;
+    }*/
       public List<Ficha> obtenerAllFichas(){
         
         return fr.findAll();
     }
 
+    public List<Ficha> buscarPorIdFichaYEquipo(int idFicha, Equipo equipoEquipo) {
+        return fr.findByFichaIdAndEquipoEquipo(idFicha, equipoEquipo);
+    }
    
 }

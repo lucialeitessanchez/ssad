@@ -269,6 +269,10 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yy");
                 gridSituacion = new Grid<Situacion>(Situacion.class);
                 gridSituacion.removeAllColumns();
+                gridSituacion.addColumn(situacion -> situacion.getFechaBaja() != null
+                                ? situacion.getFechaBaja().format(formatter)
+                                : null).setHeader("Baja")
+                                .setAutoWidth(true);
                 gridSituacion.addColumn(situacion -> situacion.getFechaContacto().format(formatter)).setHeader("Fecha")
                                 .setAutoWidth(true);
 
@@ -359,6 +363,10 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                 Grid<Intervencion> intervencionesGrid = new Grid<Intervencion>(Intervencion.class);
                 intervencionesGrid.removeAllColumns();
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+                intervencionesGrid.addColumn(intervencion -> intervencion.getFechaBaja() != null
+                                ? intervencion.getFechaBaja().format(formatter)
+                                : null).setHeader("Baja")
+                                .setAutoWidth(true);
                 intervencionesGrid.addColumn(intervencion -> intervencion.getFechaIntervencion().format(formatter))
                                 .setHeader("Fecha")
                                 .setWidth("18%");

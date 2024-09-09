@@ -12,6 +12,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.Objects;
 import java.util.Set;
 
 
@@ -242,5 +243,7 @@ public class Ficha {
     public void setfichaSituacions(final Set<Situacion> fichaSituacions) {
         this.fichaSituacions = fichaSituacions;
     }
+
+
 
 }

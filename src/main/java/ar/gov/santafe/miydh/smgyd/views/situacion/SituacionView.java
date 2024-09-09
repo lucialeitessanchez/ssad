@@ -704,12 +704,14 @@ public class SituacionView extends Composite<VerticalLayout> {
 
     private void actualizarGridDerivacion() {
         listDerivacionTittle.setText("Derivaciones de: " + situacionView.getReferencia());
-        gridDerivaciones.setItems(derivacionService.obtenerDerivaciones(situacionView));
+        //gridDerivaciones.setItems(derivacionService.obtenerDerivaciones(situacionView));
+        gridDerivaciones.setItems(derivacionService.obtenerDerivacionesActivas(situacionView));
         gridDerivaciones.setVisible(true);
     }
 
     private void actualizarGridSituaciones() {
         situacionesList = situacionService.obtenerSituacions(fichaId);
+     //   situacionesList = situacionService.obtenerSituacionsActivas(fichaId);
         gridSituacion.setItems(situacionesList);
     }
 
@@ -1006,7 +1008,9 @@ public class SituacionView extends Composite<VerticalLayout> {
     }
 
     private void actualizarGridIntervenciones(Grid<Intervencion> intervencionesGrid) {
-        intervencionesGrid.setItems(intervencionService.obtenerPorSituacion(situacionView));
+        //intervencionesGrid.setItems(intervencionService.obtenerPorSituacion(situacionView));
+        intervencionesGrid.setItems(intervencionService.obtenerPorSituacionActivas(situacionView));
+        
     }
 
     private IntegranteEquipo obtenerIntegranteEquipo() {

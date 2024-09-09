@@ -36,6 +36,9 @@ public class Situacion {
     @Column
     private LocalDate fechaAlta;
 
+    @Column
+    private LocalDate fechaBaja;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "ficha_id")
     private Ficha ficha;
@@ -114,6 +117,14 @@ public class Situacion {
         this.fechaAlta = fechaAlta;
     }
 
+    public LocalDate getFechaBaja() {
+        return fechaBaja;
+    }
+
+    public void setFechaBaja(final LocalDate fechaBaja) {
+        this.fechaBaja = fechaBaja;
+    }
+    
     public Ficha getFicha() {
         return ficha;
     }

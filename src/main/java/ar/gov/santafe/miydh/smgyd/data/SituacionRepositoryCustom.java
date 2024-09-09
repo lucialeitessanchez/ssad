@@ -8,4 +8,5 @@ import ar.gov.santafe.miydh.smgyd.dto.BusquedaSituacionesDTO;
 public interface SituacionRepositoryCustom {
     // Define los métodos personalizados aquí
     List<Situacion> findByParametros(BusquedaSituacionesDTO busquedaSituacionesDTO);
+   
 }
