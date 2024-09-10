@@ -5,7 +5,6 @@ import ar.gov.santafe.miydh.smgyd.data.IntegranteEquipo;
 import ar.gov.santafe.miydh.smgyd.data.User;
 import ar.gov.santafe.miydh.smgyd.dto.BusquedaSituacionesDTO;
 import ar.gov.santafe.miydh.smgyd.data.Situacion;
-import ar.gov.santafe.miydh.smgyd.data.FichaConEquipoDerivacion;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.IntegranteEquipoService;
 import ar.gov.santafe.miydh.smgyd.services.SituacionService;
