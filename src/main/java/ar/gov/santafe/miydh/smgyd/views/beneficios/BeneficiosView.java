@@ -54,7 +54,7 @@ import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
 
 @PageTitle("Beneficios")
 @Route(value = "beneficios", layout = MainLayout.class)
-@RolesAllowed("USER")
+@RolesAllowed({"USER","ADMIN"})
 public class BeneficiosView extends Composite<VerticalLayout> {
 
     private final NomencladoraService nomencladoraService;
@@ -139,17 +139,6 @@ public class BeneficiosView extends Composite<VerticalLayout> {
                 .set("text-align", "center").set("font-style", "italic")
                 .set("color", "var(--lumo-contrast-70pct)");
         hint.setVisible(true);
-        /*
-         * comboBoxTipoBeneficio.addValueChangeListener(v ->{
-         * nroExpte5110.setVisible(false);
-         * observaciones.setLabel("Observaciones");
-         * if(v.getValue().getDescripcion().equals("LEY 5110")){
-         * nroExpte5110.setVisible(true);
-         * }else if(v.getValue().getDescripcion().equals("SANTA FE+")){
-         * observaciones.setLabel("Observaciones | clase a la que asiste");
-         * }
-         * });
-         */
         beneficioCrudNuevo.addClickListener(e -> {
             openCreateDialog();
         });
@@ -180,7 +169,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         // String fInicioCobro = beneficio ->
         // beneficio.getTipoBeneficioNomencladora().format(formatter);
-        grid.addColumn(beneficio -> beneficio.getFechaInicioCobro().format(formatter)).setHeader("Fecha inicio cobro");
+        grid.addColumn(beneficio -> beneficio.getFechaInicioCobro().format(formatter)).setHeader("Fecha inicio trámite/cobro");
 
         grid.addComponentColumn(item -> {
             HorizontalLayout buttonsLayout = new HorizontalLayout();
@@ -232,7 +221,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         nroExpte5110 = new TextField("Número de Expediente 5110");// visible solo en 5110
         nroExpte5110.setValue("");
         nroExpte5110.setVisible(false);
-        fechaInicioCobro = new DatePicker("Fecha Inicio Cobro");
+        fechaInicioCobro = new DatePicker("Fecha Inicio Cobro / Trámite");
         fechaInicioCobro.setValue(LocalDate.now());
         HorizontalLayout r2 = new HorizontalLayout(fechaInicioCobro, nroExpte5110);
 

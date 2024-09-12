@@ -10,12 +10,13 @@ import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
 import ar.gov.santafe.miydh.smgyd.views.redafectiva.RedAfectivaView;
 import ar.gov.santafe.miydh.smgyd.views.reportes.ReportesView;
 import ar.gov.santafe.miydh.smgyd.views.reportes.ReporteSituacionView;
-
+import ar.gov.santafe.miydh.smgyd.views.reportes.ReporteTotalView;
 import ar.gov.santafe.miydh.smgyd.views.salud.SaludView;
 import ar.gov.santafe.miydh.smgyd.views.situacion.SituacionView;
 import ar.gov.santafe.miydh.smgyd.views.trabajo.TrabajoView;
 import ar.gov.santafe.miydh.smgyd.views.vivienda.ViviendaView;
 import ar.gov.santafe.miydh.smgyd.views.equipo.EquipoView;
+import ar.gov.santafe.miydh.smgyd.views.situacion.BajaSituacionView;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.UI;
@@ -53,6 +54,10 @@ import com.vaadin.flow.theme.lumo.LumoUtility.Whitespace;
 import com.vaadin.flow.theme.lumo.LumoUtility.Width;
 import com.vaadin.flow.theme.lumo.LumoUtility.Overflow;
 import java.util.Optional;
+
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+
 /**
  * The main view is a top-level placeholder for other views.
  */
@@ -68,7 +73,8 @@ public class MainLayout extends AppLayout {
         public MenuItemInfo(String menuTitle, Component icon, Class<? extends Component> view) {
             this.view = view;
             setRoute(view);
-            addClassNames(Display.FLEX, Gap.XSMALL, Height.MEDIUM, AlignItems.CENTER, Padding.Horizontal.SMALL, TextColor.BODY);
+            addClassNames(Display.FLEX, Gap.XSMALL, Height.MEDIUM, AlignItems.CENTER, Padding.Horizontal.SMALL,
+                    TextColor.BODY);
 
             Span text = new Span(menuTitle);
             text.addClassNames(FontWeight.MEDIUM, FontSize.MEDIUM, Whitespace.NOWRAP);
@@ -86,6 +92,7 @@ public class MainLayout extends AppLayout {
 
     private final AuthenticatedUser authenticatedUser;
     private final AccessAnnotationChecker accessChecker;
+    private User user;
 
     public MainLayout(AuthenticatedUser authenticatedUser, AccessAnnotationChecker anAccessChecker) {
         this.authenticatedUser = authenticatedUser;
@@ -102,8 +109,7 @@ public class MainLayout extends AppLayout {
             menuItem.getElement().getStyle().set("box-shadow", "0 4px 8px rgba(0, 0, 0, 0.3)");
 
             UI.getCurrent().getPage().executeJs(
-                "setTimeout(() => { this.style.boxShadow = 'none'; }, 200);"
-            );
+                    "setTimeout(() => { this.style.boxShadow = 'none'; }, 200);");
         });
     }
 
@@ -169,30 +175,34 @@ public class MainLayout extends AppLayout {
         createAndAddMenuItem(menuBar, VaadinIcon.WARNING, "Situaciones", SituacionView.class);
 
         MenuItem reportes = createIconItem(menuBar, VaadinIcon.USER_CARD, "Reportes", null);
-        reportes.getElement().getStyle().set("color", "#3d0057");  // Cambia el color del texto
-        
+        reportes.getElement().getStyle().set("color", "#3d0057"); // Cambia el color del texto
+
         SubMenu reporteSubMenu = reportes.getSubMenu();
-        reporteSubMenu.addItem(new RouterLink("Reporte de Fichas", ReportesView.class));
+        reporteSubMenu.addItem(new RouterLink("Reporte por pestaña", ReportesView.class));
         reporteSubMenu.addItem(new RouterLink("Reporte de Situaciones", ReporteSituacionView.class));
+        reporteSubMenu.addItem(new RouterLink("Reporte de Ficha", ReporteTotalView.class));
         reporteSubMenu.getItems().forEach(item -> {
-            item.getElement().getStyle().set("color", "#3d0057");  // Cambia el color del texto en los subelementos
+            item.getElement().getStyle().set("color", "#3d0057"); // Cambia el color del texto en los subelementos
         });
+        User user = maybeUser.get();
+        if (user.getRoles().toString().contains("ADMIN")) {
+            MenuItem administracion = createIconItem(menuBar, VaadinIcon.TOOLS, "Administración", null);
+            administracion.getElement().getStyle().set("color", "#3d0057"); // Cambia el color del texto
 
-        MenuItem administracion = createIconItem(menuBar, VaadinIcon.TOOLS, "Administración", null);
-        administracion.getElement().getStyle().set("color", "#3d0057");  // Cambia el color del texto
-
-        SubMenu administracionSubMenu = administracion.getSubMenu();
-        administracionSubMenu.addItem(new RouterLink("Nomencladora", AdministracionView.class));
-        administracionSubMenu.addItem(new RouterLink("Equipos", EquipoView.class));
-        administracionSubMenu.getItems().forEach(item -> {
-            item.getElement().getStyle().set("color", "#3d0057");  // Cambia el color del texto en los subelementos
-        });
-
+            SubMenu administracionSubMenu = administracion.getSubMenu();
+            administracionSubMenu.addItem(new RouterLink("Nomencladora", AdministracionView.class));
+            administracionSubMenu.addItem(new RouterLink("Equipos", EquipoView.class));
+            administracionSubMenu.addItem(new RouterLink("Baja Situaciones/intervenciones", BajaSituacionView.class));
+            administracionSubMenu.getItems().forEach(item -> {
+                item.getElement().getStyle().set("color", "#3d0057"); // Cambia el color del texto en los subelementos
+            });
+        }
         header.add(layout, menuBar);
         return header;
     }
 
-    private void createAndAddMenuItem(MenuBar menuBar, VaadinIcon iconName, String label, Class<? extends Component> view) {
+    private void createAndAddMenuItem(MenuBar menuBar, VaadinIcon iconName, String label,
+            Class<? extends Component> view) {
         MenuItem item = createIconItem(menuBar, iconName, label, null);
         if (item != null) {
             item.addClickListener(e -> {
@@ -209,7 +219,8 @@ public class MainLayout extends AppLayout {
 
     private MenuItem createIconItem(HasMenuItems menu, VaadinIcon iconName, String label, String ariaLabel) {
         Icon icon = new Icon(iconName);
-        MenuItem item = menu.addItem(icon, (e) -> {});
+        MenuItem item = menu.addItem(icon, (e) -> {
+        });
         if (ariaLabel != null) {
             item.setAriaLabel(ariaLabel);
         }
@@ -218,4 +229,5 @@ public class MainLayout extends AppLayout {
         }
         return item;
     }
+
 }

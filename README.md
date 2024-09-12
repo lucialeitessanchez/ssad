@@ -1,7 +1,7 @@
 # SSAD - Sistema de Seguimiento y Atención a Diversidades
 
-This project can be used as a starting point to create your own Vaadin application with Spring Boot.
-It contains all the necessary configuration and some placeholder files to get you started.
+Protecto creado con Vaadin - Spring Boot.
+Sistema que permitirá el registro y seguimiento de las intervenciones del área Diversidades.
 
 ## Running the application
 
@@ -14,13 +14,21 @@ Maven project. Read more on [how to import Vaadin projects to different IDEs](ht
 
 ## Deploying to Production
 
-To create a production build, call `mvnw clean package -Pproduction` (Windows),
-or `./mvnw clean package -Pproduction` (Mac & Linux).
-This will build a JAR file with all the dependencies and front-end resources,
-ready to be deployed. The file can be found in the `target` folder after the build completes.
+ - armar el war -
+ copiar application.properties.prod209 en application.properties 
+ guardar
+ mvn clean package -Pproduction -DskipTests  (eso te crea el .war)
 
-Once the JAR file is built, you can run it using
-`java -jar target/ssad-1.0-SNAPSHOT.jar`
+-copiar el war-
+En la carpeta del proyecto en /target va a estar el war
+copiar en la home/informática del 209 el war nuevo
+
+-entrar al tomcat-
+entras al tomcat pones un deploy y stop --> http://10.3.17.209:8080/manager/
+en el context path: /ssad
+WAR or Directory path:	/home/informatica/ssad-1.0-SNAPSHOT.war
+
+
 
 ## Project structure
 

@@ -68,7 +68,7 @@ import java.util.List;
 
 @PageTitle("Datos Personales")
 @Route(value = "datos-personales", layout = MainLayout.class)
-@RolesAllowed("USER")
+@RolesAllowed({"USER","ADMIN"})
 @Uses(Icon.class)
 public class DatosPersonalesView extends Composite<VerticalLayout> {
     private final NomencladoraService nomencladoraService; // inyeccion de dependencia
@@ -215,7 +215,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         upload.setUploadButton(new Button("Subir Archivo"));
         upload.setWidthFull();
         upload.setMaxFileSize(10 * 1024 * 1024);
-        upload.setAcceptedFileTypes(".pdf");
+        upload.setAcceptedFileTypes(".pdf","image/*");
         // js para que cambie el label del drop
         upload.getElement().executeJs("setTimeout(() => {" +
                 "const upload = document.querySelector('vaadin-upload');" +
@@ -411,12 +411,12 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
             Button buttonView = new Button("");
             buttonView.setIcon(VaadinIcon.SEARCH.create());
             buttonView.addClickListener(e -> {
-                showViewConvivienteDialog(item.getPersona().getNrodoc(), item.getVinculo());
+                showViewConvivienteDialog(item);
             });
             Button buttonEdit = new Button("");
             buttonEdit.setIcon(VaadinIcon.PENCIL.create());
             buttonEdit.addClickListener(e -> {
-                showEditConvivienteDialog(item.getPersona().getNrodoc(), item.getVinculo());
+                showEditConvivienteDialog(item);
             });
             Button removeConviviente = new Button("Desasociar");
             removeConviviente.setIcon(VaadinIcon.CLOSE_CIRCLE.create());
@@ -474,24 +474,17 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         inicializarGrid();
     }
 
-    private void showViewConvivienteDialog(String nrodoc, String aVinculo) {
-        personaConvivienteDialog = new Dialog(aVinculo);
-        Persona personaConviviente = personaService.obtenerCrearPersona(nrodoc);
+    private void showViewConvivienteDialog(PersonaConviviente pc) {
+        personaConvivienteDialog = new Dialog(pc.getVinculo());
         nombreConviviente = new TextField("Nombre/s: ");
-        nombreConviviente.setValue(personaConviviente.getNombre() != null ? personaConviviente.getNombre() : "");
+        nombreConviviente.setValue(pc.getNombres() != null ? pc.getNombres() : "");
         apellidoConviviente = new TextField("Apellido/s: ");
-        apellidoConviviente.setValue(personaConviviente.getApellido() != null ? personaConviviente.getApellido() : "");
-        fechaNacConviviente = new DatePicker("Fecha de nacimiento: ");
-        fechaNacConviviente.setValue(
-                personaConviviente.getFNac() != null ? personaConviviente.getFNac() : LocalDate.of(1990, 01, 01));
-        cuilConviviente = new TextField("CUIL: ");
-        cuilConviviente.setValue(personaConviviente.getCuil() != null ? personaConviviente.getCuil() : "");
+        apellidoConviviente.setValue(pc.getApellidos() != null ? pc.getApellidos() : "");
         dniConviviente = new TextField("DNI: ");
-        dniConviviente.setValue(personaConviviente.getNrodoc() != null ? personaConviviente.getNrodoc() : "");
+        dniConviviente.setValue(pc.getDni() != null ? pc.getDni() : "");
         convivienteFormLayout = new FormLayout();
         convivienteFormLayout.setResponsiveSteps(new ResponsiveStep("0px", 2));
-        convivienteFormLayout.add(dniConviviente, cuilConviviente, nombreConviviente, apellidoConviviente,
-                fechaNacConviviente);
+        convivienteFormLayout.add(dniConviviente, nombreConviviente, apellidoConviviente);
         convivienteFormLayout.setEnabled(false);
         salirDialogConvivienteButton = new Button("Cerrar");
         salirDialogConvivienteButton.addClickListener(c -> {
@@ -502,25 +495,17 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         personaConvivienteDialog.open();
     }
 
-    private void showEditConvivienteDialog(String nrodoc, String aVinculo) {
-        personaConvivienteDialog = new Dialog(aVinculo);
-        Persona personaConviviente = personaService.obtenerCrearPersona(nrodoc);
+    private void showEditConvivienteDialog(PersonaConviviente pc) {
+        personaConvivienteDialog = new Dialog(pc.getVinculo());
         nombreConviviente = new TextField("Nombre/s: ");
-        nombreConviviente.setValue(personaConviviente.getNombre() != null ? personaConviviente.getNombre() : "");
+        nombreConviviente.setValue(pc.getNombres() != null ? pc.getNombres() : "");
         apellidoConviviente = new TextField("Apellido/s: ");
-        apellidoConviviente.setValue(personaConviviente.getApellido() != null ? personaConviviente.getApellido() : "");
-        fechaNacConviviente = new DatePicker("Fecha de nacimiento: ");
-        fechaNacConviviente.setValue(
-                personaConviviente.getFNac() != null ? personaConviviente.getFNac() : LocalDate.of(1990, 01, 01));
-        cuilConviviente = new TextField("CUIL: ");
-        cuilConviviente.setValue(personaConviviente.getCuil() != null ? personaConviviente.getCuil() : "");
+        apellidoConviviente.setValue(pc.getApellidos() != null ? pc.getApellidos() : "");
         dniConviviente = new TextField("DNI: ");
-        dniConviviente.setValue(personaConviviente.getNrodoc() != null ? personaConviviente.getNrodoc() : "");
-        dniConviviente.setEnabled(false);
+        dniConviviente.setValue(pc.getDni() != null ? pc.getDni() : "");
         convivienteFormLayout = new FormLayout();
         convivienteFormLayout.setResponsiveSteps(new ResponsiveStep("0px", 2));
-        convivienteFormLayout.add(dniConviviente, cuilConviviente, nombreConviviente, apellidoConviviente,
-                fechaNacConviviente);
+        convivienteFormLayout.add(dniConviviente, nombreConviviente, apellidoConviviente);
 
         salirDialogConvivienteButton = new Button("Cerrar");
         salirDialogConvivienteButton.addClickListener(c -> {
@@ -528,11 +513,10 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         });
         actualizarConvivienteButton = new Button("Actualizar");
         actualizarConvivienteButton.addClickListener(c -> {
-            personaConviviente.setNombre(nombreConviviente.getValue());
-            personaConviviente.setApellido(apellidoConviviente.getValue());
-            personaConviviente.setFechaBaja(fechaNacConviviente.getValue());
-            personaConviviente.setCuil(cuilConviviente.getValue());
-            personaService.actualizarPersona(personaConviviente);
+            pc.setNombres(nombreConviviente.getValue());
+            pc.setApellidos(apellidoConviviente.getValue());
+            pc.setFechaBaja(LocalDate.now());// que
+            personaConvivienteService.actualizar(pc);
             actualizarListaConvivientes();
             personaConvivienteDialog.close();
         });

@@ -19,16 +19,6 @@ import java.util.Set;
 public class Salud{
     @Id
     @Column(nullable = false, updatable = false)
-    /*@SequenceGenerator(
-            name = "atributos_sequence",
-            sequenceName = "atributos_sequence",
-            allocationSize = 1,
-            initialValue = 100
-    )
-    @GeneratedValue(
-            strategy = GenerationType.SEQUENCE,
-            generator = "primary_sequence"
-    )*/
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Long Id;
     @Column
@@ -38,11 +28,14 @@ public class Salud{
     private String cual;
 
     @Column
+    private String cualEfector;
+
+    @Column
     private String causaAsistencia;
 
     @Column
     private String profesionalReferencia;
-  
+
     @Column
     private Boolean controlMedico;
 
@@ -51,6 +44,9 @@ public class Salud{
 
     @Column
     private String tratCual;
+
+    @Column
+    private Boolean tratamientoSiNo;
 
     @Column
     private String medicoCabecera;
@@ -119,6 +115,14 @@ public class Salud{
         this.efectorObrasocial = efectorObrasocial;
     }
 
+    public Boolean getTratamientoSiNo() {
+        return tratamientoSiNo;
+    }
+
+    public void setTratamientoSiNo(final Boolean tratamientoSiNo) {
+        this.tratamientoSiNo = tratamientoSiNo;
+    }
+
     public String getCual() {
         return cual;
     }
@@ -126,6 +130,14 @@ public class Salud{
     public void setCual(final String cual) {
         this.cual = cual;
     }
+
+    public String getCualEfector() {
+        return cualEfector;
+    }
+    public void setCualEfector(final String cualEfector) {
+        this.cualEfector = cualEfector;
+    }
+    
 
     public String getCausaAsistencia() {
         return causaAsistencia;

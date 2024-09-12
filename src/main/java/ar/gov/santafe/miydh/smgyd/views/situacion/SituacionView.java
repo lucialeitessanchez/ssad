@@ -71,7 +71,7 @@ import com.vaadin.flow.data.value.ValueChangeMode;
 
 @PageTitle("Situacion")
 @Route(value = "situacion", layout = MainLayout.class)
-@RolesAllowed("USER")
+@RolesAllowed({"USER","ADMIN"})
 @Uses(Icon.class)
 
 public class SituacionView extends Composite<VerticalLayout> {
@@ -279,7 +279,7 @@ public class SituacionView extends Composite<VerticalLayout> {
 
         fechaContactoDatePicker = new DatePicker("Fecha de contacto");
         fechaContactoDatePicker.setWidth("50%");
-        referenciaTextField = new TextField("Referencia");
+        referenciaTextField = new TextField("Motivo de consulta");
         referenciaTextField.setWidthFull();
 
         List<Nomencladora> listNomencladoras;
@@ -316,13 +316,11 @@ public class SituacionView extends Composite<VerticalLayout> {
         descripcionSituacionTextArea = new TextArea("Descripción de la situación");
         descripcionSituacionTextArea.setWidthFull();
         descripcionSituacionTextArea.setHeight("140px");
-        descripcionSituacionTextArea.setMaxLength(255);
         descripcionSituacionTextArea.setValueChangeMode(ValueChangeMode.EAGER);
-        descripcionSituacionTextArea.addValueChangeListener(e -> {
-            e.getSource()
-                    .setHelperText(e.getValue().length() + "/" + 255);
-        });
+    
         observacionesTextArea = new TextField("Observaciones");
+        observacionesTextArea.setValueChangeMode(ValueChangeMode.EAGER);
+
         observacionesTextArea.setWidthFull();
 
         intervencionDerivacHorizontalLayout = new HorizontalLayout(intervencionButton, verAgregarAdjuntoButton);
@@ -482,8 +480,8 @@ public class SituacionView extends Composite<VerticalLayout> {
                         Position.TOP_CENTER);
                 notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                 notification.open();
-            } else if (comboTipoContacto.getValue() == null) {
-                Notification notification = new Notification("Por favor seleccione el tipo de contacto", 3000,
+            } else if (comboTipoContacto.getValue() == null || fechaContactoDatePicker.getValue()==null) {
+                Notification notification = new Notification("Por favor ingrese fecha de contacto y/o seleccione el tipo de contacto", 3000,
                         Position.TOP_CENTER);
                 notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                 notification.open();
@@ -706,12 +704,14 @@ public class SituacionView extends Composite<VerticalLayout> {
 
     private void actualizarGridDerivacion() {
         listDerivacionTittle.setText("Derivaciones de: " + situacionView.getReferencia());
-        gridDerivaciones.setItems(derivacionService.obtenerDerivaciones(situacionView));
+        //gridDerivaciones.setItems(derivacionService.obtenerDerivaciones(situacionView));
+        gridDerivaciones.setItems(derivacionService.obtenerDerivacionesActivas(situacionView));
         gridDerivaciones.setVisible(true);
     }
 
     private void actualizarGridSituaciones() {
         situacionesList = situacionService.obtenerSituacions(fichaId);
+     //   situacionesList = situacionService.obtenerSituacionsActivas(fichaId);
         gridSituacion.setItems(situacionesList);
     }
 
@@ -775,7 +775,7 @@ public class SituacionView extends Composite<VerticalLayout> {
         intervencionesGrid.addColumn(intervencion -> intervencion.getFechaIntervencion().format(formatter))
                 .setHeader("Fecha")
                 .setWidth("18%");
-        intervencionesGrid.addColumn(Intervencion::getAccionesASeguir).setHeader("Referencia")
+        intervencionesGrid.addColumn(Intervencion::getAccionesASeguir).setHeader("Acciones a seguir")
                 .setWidth("82%");
         actualizarGridIntervenciones(intervencionesGrid);
         intervencionesGrid.asSingleSelect().addValueChangeListener(e -> {// o el select
@@ -1008,7 +1008,9 @@ public class SituacionView extends Composite<VerticalLayout> {
     }
 
     private void actualizarGridIntervenciones(Grid<Intervencion> intervencionesGrid) {
-        intervencionesGrid.setItems(intervencionService.obtenerPorSituacion(situacionView));
+        //intervencionesGrid.setItems(intervencionService.obtenerPorSituacion(situacionView));
+        intervencionesGrid.setItems(intervencionService.obtenerPorSituacionActivas(situacionView));
+        
     }
 
     private IntegranteEquipo obtenerIntegranteEquipo() {

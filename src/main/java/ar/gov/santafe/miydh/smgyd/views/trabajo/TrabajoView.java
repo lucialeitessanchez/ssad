@@ -52,7 +52,7 @@ import com.vaadin.flow.component.button.Button;
 
 @PageTitle("Trabajo")
 @Route(value = "trabajo", layout = MainLayout.class)
-@RolesAllowed("USER")
+@RolesAllowed({"USER","ADMIN"})
 public class TrabajoView extends Composite<VerticalLayout> {
     // private final FichaService fichaService;
     private final TrabajoService trabajoService;

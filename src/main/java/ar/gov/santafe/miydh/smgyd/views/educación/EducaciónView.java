@@ -49,7 +49,7 @@ import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
 
 @PageTitle("Educación")
 @Route(value = "educacion", layout = MainLayout.class)
-@RolesAllowed("USER")
+@RolesAllowed({"USER","ADMIN"})
 public class EducaciónView extends Composite<VerticalLayout> {
 
     // private final FichaService fichaService;
