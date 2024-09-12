@@ -15,18 +15,17 @@ Maven project. Read more on [how to import Vaadin projects to different IDEs](ht
 ## Deploying to Production
 
  - armar el war -
- copiar application.properties.prod209 en application.properties 
- guardar
- mvn clean package -Pproduction -DskipTests  (eso te crea el .war)
+ - copiar application.properties.prod209 en application.properties -
+ - guardar
+- mvn clean package -Pproduction -DskipTests  (eso te crea el .war)
 
--copiar el war-
-En la carpeta del proyecto en /target va a estar el war
-copiar en la home/informática del 209 el war nuevo
+- copiar el war- se encuentra en la carpeta del proyecto en /target va a estar el war
+- copiar en la home/informática del 209 el war nuevo
 
--entrar al tomcat-
-entras al tomcat pones un deploy y stop --> http://10.3.17.209:8080/manager/
-en el context path: /ssad
-WAR or Directory path:	/home/informatica/ssad-1.0-SNAPSHOT.war
+- entrar al tomcat-
+* entras al tomcat pones un deploy y stop --> http://10.3.17.209:8080/manager/
+* en el context path: /ssad
+* WAR or Directory path:	/home/informatica/ssad-1.0-SNAPSHOT.war
 
 
 
@@ -51,3 +50,8 @@ WAR or Directory path:	/home/informatica/ssad-1.0-SNAPSHOT.war
 - Find add-ons at [vaadin.com/directory](https://vaadin.com/directory).
 - Ask questions on [Stack Overflow](https://stackoverflow.com/questions/tagged/vaadin) or join our [Discord channel](https://discord.gg/MYFq5RTbBn).
 - Report issues, create pull requests in [GitHub](https://github.com/vaadin).
+
+## Se deberá contar 
+-MySQL
+-Apache
+-Java17
