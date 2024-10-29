@@ -2,40 +2,52 @@ package ar.gov.santafe.miydh.smgyd.views.trabajo;
 
 import ar.gov.santafe.miydh.smgyd.data.ArchivoAdjunto;
 import ar.gov.santafe.miydh.smgyd.data.ArchivoAdjuntoDTO;
-import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
+//import ar.gov.santafe.miydh.smgyd.data.Beneficio;
 import ar.gov.santafe.miydh.smgyd.data.Trabajo;
+import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
 import ar.gov.santafe.miydh.smgyd.services.ArchivoAdjuntoService;
-import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
+//import ar.gov.santafe.miydh.smgyd.services.BeneficioService;
 import ar.gov.santafe.miydh.smgyd.services.TrabajoService;
+import ar.gov.santafe.miydh.smgyd.services.FichaService;
+import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import ar.gov.santafe.miydh.smgyd.views.fichas.FichasView;
 import jakarta.annotation.security.RolesAllowed;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
+import java.util.List;
 
 import com.vaadin.flow.component.Composite;
+import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
-
+import com.vaadin.flow.component.datepicker.DatePicker;
+import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.formlayout.FormLayout.ResponsiveStep;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.H5;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.notification.Notification.Position;
+import com.vaadin.flow.component.notification.NotificationVariant;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.component.upload.receivers.MultiFileMemoryBuffer;
@@ -46,64 +58,73 @@ import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
 
-import java.util.List;
-
-import com.vaadin.flow.component.button.Button;
-
 @PageTitle("Trabajo")
 @Route(value = "trabajo", layout = MainLayout.class)
-@RolesAllowed({"USER","ADMIN"})
+@RolesAllowed({ "USER", "ADMIN" })
 public class TrabajoView extends Composite<VerticalLayout> {
-    // private final FichaService fichaService;
-    private final TrabajoService trabajoService;
+
     private final NomencladoraService nomencladoraService;
-    private Span ventana;
-    private Trabajo trabajoView;
+    private final TrabajoService trabajoService;
+    private final FichaService fichaService;
     private final ArchivoAdjuntoService aas;
 
-    // componentes
-    private TextField observaciones = new TextField("Observaciones");
-    private Button buttonPrimary = new Button("Primary");
     private Integer fichaId;
     // private Boolean fichaEditable;
+
+    private Trabajo trabajoView;
+
+    private Span ventana;
+    private HorizontalLayout tituloHorizontal;
+    private H3 tituloTipoIngresoH3;
+    private Button trabajoCrudNuevo;
+    /*
+     * private ComboBox<Nomencladora> comboBoxTipoBeneficio;
+     * private ComboBox<String> comboBoxEstadoBeneficio;
+     * private DatePicker fechaInicioCobro;
+     * private TextField nroExpte5110;
+     * private TextArea observaciones;
+     */
+    private TextField observaciones = new TextField("Observaciones");
+    private Button buttonPrimary = new Button("Primary");
     private ComboBox<Nomencladora> comboBoxTipoIngreso = new ComboBox<Nomencladora>("Tipo Ingreso");
     private ComboBox<String> comboBoxCupoLaboral = new ComboBox<String>("Cupo Laboral");
     private TextField queCooperativa = new TextField("Nombre Cooperativa");
-    private final Upload upload;
+    private Button retryButton;
+    private Button closeButton;
+    private Notification notificationAlerta;
+
+    private Div hint;
+
+    private List<Trabajo> listaTrabajos;
+    private Grid<Trabajo> grid;
+
+    private Upload upload;
     private Grid<ArchivoAdjuntoDTO> gridAdjuntos;
 
-    public TrabajoView(/* FichaService fichaS, */TrabajoService trabajoS, NomencladoraService nomecladoraS,
+    public TrabajoView(TrabajoService trabajoS, FichaService fichaS, NomencladoraService nomencladoraS,
             ArchivoAdjuntoService aaService) {
-        // fichaService = fichaS;
         trabajoService = trabajoS;
-        nomencladoraService = nomecladoraS;
+        fichaService = fichaS;
+        nomencladoraService = nomencladoraS;
         aas = aaService;
         try {
             fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
-            // LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
             // fichaEditable = (boolean)
             // VaadinSession.getCurrent().getAttribute("editable");
 
         } catch (Exception e) {
             fichaId = 0;
             // fichaEditable = false;
-            ventana = new Span(); // aviso de si no tiene ficha
+            ventana = new Span();
             ventana.setVisible(false);
-            ConfirmDialog dialog = new ConfirmDialog(); // ventana de dialogo
+            ConfirmDialog dialog = new ConfirmDialog();
             dialog.setHeader("No existe una ficha asociada a la sesión");
-            dialog.setText(
-                    "Asegúrate de elegir una en la pestaña de ''Fichas''");
-            // RouterLink link = new RouterLink("Ir a Fichas", FichasView.class); // se crea
-            // el link a fichas
-
+            dialog.setText("Asegúrate de elegir una en la pestaña de ''Fichas''");
             dialog.setConfirmText("Ir a ficha");
-            dialog.addConfirmListener(event -> {
-                // setStatus("Saved");
-                UI.getCurrent().navigate(FichasView.class); // se agrega al boton "ir a ficha" el link creado
-            });
-            dialog.open(); // se agrega a la vista la ventana
+            dialog.addConfirmListener(event -> UI.getCurrent().navigate(FichasView.class));
+            dialog.open();
         }
-        setComboBoxCupoLaboral(comboBoxCupoLaboral);
+
         getContent().setWidth("100%");
         getContent().getStyle().set("flex-grow", "1");
 
@@ -123,50 +144,118 @@ public class TrabajoView extends Composite<VerticalLayout> {
         horiz1.setJustifyContentMode(JustifyContentMode.END);
         getContent().add(horiz1);
 
-        buttonPrimary.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        inicializarComponentes();
 
-        buttonPrimary.setText("Actualizar Datos");
+    }
 
-        // Aquí agregamos el componente de carga de archivos
-        MultiFileMemoryBuffer archivo = new MultiFileMemoryBuffer();
-        upload = new Upload(archivo);
-        upload.setUploadButton(new Button("Subir Archivo"));
-        upload.setWidthFull();
-        upload.setMaxFileSize(10 * 1024 * 1024);
-        upload.setAcceptedFileTypes(".pdf","image/*");
-        upload.getElement().executeJs("setTimeout(() => {" +
-                "const upload = document.querySelector('vaadin-upload');" +
-                "if (upload) {" +
-                "   const dropArea = upload.shadowRoot.querySelector('[part=drop-label]');" +
-                "   if (dropArea) {" +
-                "       dropArea.textContent = 'Soltar Archivo';" +
-                "   }" +
-                "}" +
-                "}, 0);");
-        upload.addSucceededListener(event -> {
-            String fileName = event.getFileName();
-            InputStream inputStream = archivo.getInputStream(fileName);
-            String mimeType = event.getMIMEType();
-            Double tamanioMb = ((event.getContentLength() / 1024.0) / 1024.0);
-            String tamanio = Double.toString(tamanioMb).substring(0, 5) + " Mb";
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm - dd/MM/yyyy");
-            String uploadDateTime = LocalDateTime.now().format(formatter);
+    private void inicializarComponentes() {
+        tituloHorizontal = new HorizontalLayout();
+        tituloTipoIngresoH3 = new H3("Agregar Tipo de Ingreso ");
+        trabajoCrudNuevo = new Button("");
+        trabajoCrudNuevo.setIcon(VaadinIcon.PLUS.create());
 
-            try {
-                byte[] fileData = inputStream.readAllBytes();
-                Long ownerId = trabajoView.getId();
-
-                boolean success = aas.crearArchivo(ownerId, fileName,"Trabajo", fileData, uploadDateTime, tamanio, mimeType);
-                if (success) {
-                    Notification.show("Archivo cargado con éxito");
-                    refreshGrid();
-                } else {
-                    Notification.show("Error al guardar el archivo");
-                }
-            } catch (Exception e) {
-                Notification.show("Error al procesar el archivo: " + e.getMessage());
-            }
+        tituloHorizontal.add(tituloTipoIngresoH3, trabajoCrudNuevo);
+        hint = new Div();
+        hint.setText("No se han agregado tipos de ingresos");
+        hint.getStyle().set("padding", "var(--lumo-size-l)")
+                .set("text-align", "center").set("font-style", "italic")
+                .set("color", "var(--lumo-contrast-70pct)");
+        hint.setVisible(true);
+        trabajoCrudNuevo.addClickListener(e -> {
+            openCreateDialog();
         });
+
+        setupGrid();
+        getContent().add(tituloHorizontal, grid);
+
+    }
+
+    private void refreshGrid() {
+        listaTrabajos = trabajoService.obtenerTrabajos(fichaId);
+        if (listaTrabajos.isEmpty()) {
+            grid.setVisible(false);
+            hint.setVisible(true);
+        } else {
+            grid.setVisible(true);
+            hint.setVisible(false);
+            grid.setItems(listaTrabajos);
+        }
+    }
+
+    private void setupGrid() {
+        grid = new Grid<Trabajo>(Trabajo.class, false);
+        // rellenar la grid si hay elementos
+        grid.addColumn(trabajo -> trabajo.getTipoIngresoNomencladora().getDescripcion())
+                .setHeader("Tipo Ingreso");
+        grid.addColumn(Trabajo::getCualCooperativa).setHeader("Cual cooperativa");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        // String fInicioCobro = beneficio ->
+        // beneficio.getTipoBeneficioNomencladora().format(formatter);
+        grid.addColumn(Trabajo::getCupoLaboral).setHeader("Cupo laboral");
+        grid.addColumn(Trabajo::getObservaciones).setHeader("Observaciones");
+
+        grid.addComponentColumn(item -> {
+            HorizontalLayout buttonsLayout = new HorizontalLayout();
+
+            Button adjuntarButton = new Button(new Icon(VaadinIcon.PAPERCLIP));
+            adjuntarButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
+            adjuntarButton.getElement().setAttribute("title", "Adjuntar Archivo");// cartelito de ayuda
+            adjuntarButton.addClickListener(e -> openAdjuntarDialog(item));
+
+            Button deleteButton = new Button(new Icon(VaadinIcon.TRASH));
+            deleteButton.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_SMALL);
+            deleteButton.getElement().setAttribute("title", "Borrar");// cartelito de ayuda
+            // deleteButton.addClickListener(e -> openDeleteDialog(item)); // que le abra y
+            // le pida la fecha de baja
+
+            deleteButton.addClickListener(e -> {
+                notificationAlerta = new Notification("Se dara de baja", 0, Position.TOP_CENTER);
+                notificationAlerta.addThemeVariants(NotificationVariant.LUMO_WARNING);
+
+                retryButton = new RetryButton(item);
+                closeButton = new CloseButton();
+
+                var layout = new HorizontalLayout(new Text("Se dará de baja el TIPO DE INGRESO. Continuar?"),
+                        retryButton,
+                        closeButton);
+                notificationAlerta.add(layout);
+
+                notificationAlerta.open();
+
+                // integranteEquipoService.borrar(item);
+                // refrescarIntegrantesGrid(equipo);
+            });
+            // listaBeneficios.remove(item);
+            buttonsLayout.add(adjuntarButton, deleteButton);
+            // si tiene fecha de baja el beneficio que desactive el boton de editar
+
+            return buttonsLayout;
+        }).setHeader("Acciones");
+        refreshGrid();
+    }
+
+    private void openCreateDialog() {
+        Trabajo aTrabajo = new Trabajo();
+        Dialog dialog = new Dialog();
+        dialog.setCloseOnOutsideClick(false);
+        dialog.setCloseOnEsc(false);
+
+        VerticalLayout dialogLayout = new VerticalLayout();
+        dialogLayout.setPadding(true);
+        dialogLayout.setSpacing(true);
+
+        comboBoxTipoIngreso = new ComboBox<Nomencladora>("Tipo ingreso");
+        List<Nomencladora> lNomencladoras = nomencladoraService.obtenerPorTipo("TIPO_INGRESO");
+        comboBoxTipoIngreso.setItems(lNomencladoras);
+        comboBoxTipoIngreso.setItemLabelGenerator(Nomencladora::getDescripcion);
+        comboBoxCupoLaboral = new ComboBox<String>("Cupo laborarl");
+        comboBoxCupoLaboral.setItems("UNR", "Municipal", "Provincial");
+        comboBoxTipoIngreso.setValue(lNomencladoras.get(0));
+        TextField queCooperativa = new TextField("Nombre Cooperativa");
+        // HorizontalLayout r1 = new
+        // HorizontalLayout(comboBoxTipoIngreso,queCooperativa,comboBoxCupoLaboral);
+        observaciones = new TextField("Observaciones");
+
         if (fichaId != 0) {
             FormLayout formLayout = new FormLayout();
             formLayout.setResponsiveSteps(
@@ -184,34 +273,181 @@ public class TrabajoView extends Composite<VerticalLayout> {
                 }
 
             });
+            formLayout.add(comboBoxTipoIngreso, queCooperativa, comboBoxCupoLaboral, observaciones);
 
-            formLayout.add(comboBoxTipoIngreso, queCooperativa, comboBoxCupoLaboral, observaciones, upload);
-            // poblar campos con los datos que hay en la base de datos
-            trabajoView = trabajoService.obtenerPorFicha(fichaId);
+            dialogLayout = new VerticalLayout(formLayout);
+            hint = new Div();
+            hint.setText("No se han agregado ingresos");
+            hint.getStyle().set("padding", "var(--lumo-size-l)")
+                    .set("text-align", "center").set("font-style", "italic")
+                    .set("color", "var(--lumo-contrast-70pct)");
+            hint.setVisible(true);
 
-            inicializarGrid(); // datos adjuntos
-            refreshGrid();
-            poblarComponentes();
-            buttonPrimary.addClickListener(event -> {
-                // Obtener los valores de los campos del formulario
-                this.actualizarTrabajo();
+            // Botón de guardar cambios
+            Button saveButton = new Button("Guardar", event -> {
+                aTrabajo.setFicha(fichaService.obtenerPorId(fichaId));
+                aTrabajo.setTipoIngresoNomencladora(comboBoxTipoIngreso.getValue());
+                aTrabajo.setCupoLaboral(comboBoxCupoLaboral.getValue());
+                aTrabajo.setCualCooperativa(queCooperativa.getValue());
+                aTrabajo.setObservaciones(observaciones.getValue());
+
+                trabajoService.crearTrabajo(aTrabajo);
+                refreshGrid();
+
+                // Cerrar el diálogo
+                dialog.close();
             });
 
-            getContent().add(formLayout, buttonPrimary, gridAdjuntos);
+            saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+
+            // Botón de cancelar
+            Button cancelButton = new Button("Cancelar", event -> dialog.close());
+
+            dialog.add(dialogLayout);
+            dialog.add(saveButton, cancelButton);
+
+            dialog.open();
         }
     }
 
-    private void refreshGrid() {
-        List<ArchivoAdjuntoDTO> adjuntos = aas.obtenerPorArchivoOwnerYOrigen(this.trabajoView.getId(),"Trabajo");
-        gridAdjuntos.setItems(adjuntos);
+    private void openAdjuntarDialog(Trabajo aTrabajo) {
+        trabajoView = aTrabajo;
+        inicializarGrid();
+        Dialog dialog = new Dialog();
+        dialog.setCloseOnOutsideClick(false);
+        dialog.setCloseOnEsc(false);
+        dialog.setWidth("1000px");
+        // dialog.setHeight("500px");
+
+        VerticalLayout dialogLayout = new VerticalLayout();
+        dialogLayout.setPadding(true);
+        dialogLayout.setSpacing(true);
+
+        // Crear campos de entrada para editar los detalles del beneficio
+        ComboBox<Nomencladora> tipoIngresoComboBox = new ComboBox<>("Tipo ingreso");
+        tipoIngresoComboBox.setItems(nomencladoraService.obtenerPorTipo("TIPO_INGRESO"));
+        tipoIngresoComboBox.setItemLabelGenerator(Nomencladora::getDescripcion);
+        tipoIngresoComboBox.setValue(aTrabajo.getTipoIngresoNomencladora());
+
+        // archivos adjuntos
+        MultiFileMemoryBuffer archivo = new MultiFileMemoryBuffer();
+        upload = new Upload(archivo);
+        upload.setUploadButton(new Button("Subir Archivo"));
+        // upload.setWidthFull();
+        upload.setWidth("100%");
+        upload.setMaxFileSize(10 * 1024 * 1024);
+        upload.setAcceptedFileTypes(".pdf", "image/*");
+
+        // js para que cambie el label del drop
+        upload.getElement().executeJs("setTimeout(() => {" +
+                "const upload = document.querySelector('vaadin-upload');" +
+                "if (upload) {" +
+                "   const dropArea = upload.shadowRoot.querySelector('[part=drop-label]');" +
+                "   if (dropArea) {" +
+                "       dropArea.textContent = 'Soltar Archivo';" +
+                "   }" +
+                "}" +
+                "}, 0);");
+
+        upload.addSucceededListener(event -> {
+            String fileName = event.getFileName();
+            InputStream inputStream = archivo.getInputStream(fileName);
+            String mimeType = event.getMIMEType();
+            Double tamanioMb = ((event.getContentLength() / 1024.0) / 1024.0);
+            String tamanio = Double.toString(tamanioMb).substring(0, 5) + " Mb";
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm - dd/MM/yyyy");
+            String uploadDateTime = LocalDateTime.now().format(formatter);
+
+            try {
+                byte[] fileData = inputStream.readAllBytes();
+                Long ownerId = trabajoView.getId();
+                // fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
+                // Long ownerId = fichaId;
+
+                boolean success = aas.crearArchivo(ownerId, fileName, "Trabajo", fileData, uploadDateTime, tamanio,
+                        mimeType);
+                if (success) {
+                    Notification.show("Archivo cargado con éxito");
+                    refreshGridAdjuntos();
+                } else {
+                    Notification.show("Error al guardar el archivo");
+                }
+            } catch (Exception e) {
+                Notification.show("Error al procesar el archivo: " + e.getMessage());
+            }
+        });
+
+        // Botón de cancelar
+        Button cancelButton = new Button("Cerrar", event -> dialog.close());
+        dialogLayout.add(tipoIngresoComboBox, upload, gridAdjuntos);
+
+        // Agregar el botón a un diseño horizontal
+        HorizontalLayout buttonLayout = new HorizontalLayout(cancelButton);
+        buttonLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
+        dialog.add(dialogLayout, buttonLayout);
+
+        refreshGridAdjuntos();
+        dialog.open();
     }
 
-    private StreamResource createStreamResource(ArchivoAdjunto archivo) {
-        return new StreamResource(archivo.getNombreArchivo(), () -> new ByteArrayInputStream(archivo.getData()));
+    private void openDeleteDialog(Trabajo aTrabajo) {
+        Dialog dialog = new Dialog();
+        dialog.setCloseOnOutsideClick(false);
+        dialog.setCloseOnEsc(false);
+
+        VerticalLayout dialogLayout = new VerticalLayout();
+        dialogLayout.setPadding(true);
+        dialogLayout.setSpacing(true);
+
+        // Crear campos de entrada para editar los detalles del beneficio
+        ComboBox<Nomencladora> tipoIngresoComboBox = new ComboBox<>("Tipo ingreso");
+        tipoIngresoComboBox.setItems(nomencladoraService.obtenerPorTipo("TIPO_BENEFICIO"));
+        tipoIngresoComboBox.setItemLabelGenerator(Nomencladora::getDescripcion);
+        tipoIngresoComboBox.setValue(aTrabajo.getTipoIngresoNomencladora());
+
+        ComboBox<String> trabajoComboBox = new ComboBox<>("Tipo ");
+        trabajoComboBox.setItems("UNR", "Municipal", "Provincial");
+        trabajoComboBox.setValue(aTrabajo.getCupoLaboral() != null ? aTrabajo.getCupoLaboral() : "");
+
+        TextField observaciones = new TextField("Observaciones");
+        observaciones.setValue(aTrabajo.getObservaciones() != null ? aTrabajo.getObservaciones() : "");
+
+        tipoIngresoComboBox.setEnabled(false);
+        trabajoComboBox.setEnabled(false);
+        // fechaInicioCobroPicker.setEnabled(false);
+
+        DatePicker fechaBajaPicker = new DatePicker("Fecha de baja de benficio");
+        fechaBajaPicker.setValue(LocalDate.now());
+
+        Button saveButton = new Button("Guardar", event -> {
+            // Guarda solo la fecha de baja
+            /*
+             * aBeneficio.setFechaBaja(fechaBajaPicker.getValue() != null ?
+             * fechaBajaPicker.getValue() : LocalDate.now());
+             * aBeneficio.setBeneficioSino("Dado de baja");
+             * beneficioService.actualizarBeneficio(aBeneficio);// llama al servicio para
+             * que
+             */
+            // Actualizar la grid después de editar
+            refreshGrid();
+
+            // Cerrar el diálogo
+            dialog.close();
+        });
+        saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        // Botón de cancelar
+        Button cancelButton = new Button("Cancelar", event -> dialog.close());
+
+        // Agregar componentes al layout del diálogo
+        dialogLayout.add(tipoIngresoComboBox, trabajoComboBox, observaciones);
+        dialog.add(dialogLayout);
+        dialog.add(saveButton, cancelButton);
+        dialog.open();
     }
 
     private void inicializarGrid() {
         gridAdjuntos = new Grid<ArchivoAdjuntoDTO>();
+        gridAdjuntos.setAllRowsVisible(true);
         gridAdjuntos.removeAllColumns();
         gridAdjuntos.addColumn(item -> item.getNombreArchivo()).setHeader("Archivo");
         gridAdjuntos.addColumn(item -> item.getTamanioArchivo()).setHeader("Tamaño");
@@ -241,12 +477,17 @@ public class TrabajoView extends Composite<VerticalLayout> {
                 // ras.borrar(item);
                 aas.borrarArchivo(item.getId());
                 if (aas.borrarArchivo(item.getId())) {
-                    refreshGrid();
-                    Notification.show("Archivo borrado con éxito.");
+                    refreshGridAdjuntos();
+                    Notification notification = new Notification("Archivo borrado con éxito.", 3000,
+                            Position.TOP_CENTER);
+                    notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
+                    notification.open();
                 } else {
-                    Notification.show("No se pudo borrar el archivo.");
+                    Notification notification = new Notification("No se pudo borrar el archivo.", 3000,
+                            Position.TOP_CENTER);
+                    notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
+                    notification.open();
                 }
-
             });
 
             // si no tiene permiso para editar solo poner el de ver.
@@ -255,47 +496,35 @@ public class TrabajoView extends Composite<VerticalLayout> {
         }).setHeader("Acciones");
     }
 
-    private void poblarComponentes() {
-        List<Nomencladora> listNomencladoras;
-
-        listNomencladoras = nomencladoraService.obtenerPorTipo("TIPO_INGRESO");
-
-        comboBoxTipoIngreso.setItems(listNomencladoras);
-        comboBoxTipoIngreso.setItemLabelGenerator(Nomencladora::getDescripcion);
-        comboBoxTipoIngreso.setValue(trabajoView.getTipoIngresoNomencladora());// pone el valor de la db, si no lo tenía
-
-        // si es una cooperativa el trabajo, deberia mostrar el nombre de esa
-        // cooperativa
-        queCooperativa.setValue(trabajoView.getCualCooperativa() != null ? trabajoView.getCualCooperativa() : "");
-        comboBoxCupoLaboral.setValue(trabajoView.getCupoLaboral());
-
-        // si esta vacio lo pone como falso a los SI-NO
-        observaciones.setValue(trabajoView.getObservaciones() != null ? trabajoView.getObservaciones() : "");
-
+    private void refreshGridAdjuntos() {
+        List<ArchivoAdjuntoDTO> adjuntos = aas.obtenerPorArchivoOwnerYOrigen(this.trabajoView.getId(), "Trabajo");
+        gridAdjuntos.setItems(adjuntos);
     }
 
-    private void setComboBoxCupoLaboral(ComboBox<String> comboBox) {
-        List<String> opciones = new ArrayList<>();
-        opciones.add("UNR");
-        opciones.add("Municipal");
-        opciones.add("Provincial");
-        comboBox.setItems(opciones);
+    private StreamResource createStreamResource(ArchivoAdjunto archivo) {
+        return new StreamResource(archivo.getNombreArchivo(), () -> new ByteArrayInputStream(archivo.getData()));
     }
 
-    public void actualizarTrabajo() {
-        // viviendaView Es el objeto de vivienda
-        trabajoView.setTipoIngresoNomencladora(comboBoxTipoIngreso.getValue());
-        trabajoView.setCualCooperativa(queCooperativa.getValue());
-        trabajoView.setCupoLaboral(comboBoxCupoLaboral.getValue());
-        trabajoView.setObservaciones(observaciones.getValue());
-        trabajoService.actualizarTrabajo(this.trabajoView);
+    public class RetryButton extends Button {
+        public RetryButton(Trabajo item) {
+            super("SI");
+            addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
+            getElement().getStyle().set("margin-left",
+                    "var(--lumo-space-xl)");
+            addClickListener(e -> {
+                trabajoService.borrar(item);
+                refreshGrid();
+                findAncestor(Notification.class).close();
+            });
+        }
+    }
 
-        // Mostrar notificación de que se guardaron los datos correctamente
-        Notification notification = new Notification("Los datos se guardaron correctamente", 3000,
-                Position.TOP_CENTER);
-        notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
-        notification.open();
-        return;
-
+    public class CloseButton extends Button {
+        public CloseButton() {
+            super("NO");
+            addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
+            setAriaLabel("No");
+            addClickListener(e -> findAncestor(Notification.class).close());
+        }
     }
 }

@@ -1,5 +1,6 @@
 package ar.gov.santafe.miydh.smgyd.services;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,8 +10,10 @@ import com.vaadin.flow.component.notification.Notification;
 
 import ar.gov.santafe.miydh.smgyd.data.Trabajo;
 import ar.gov.santafe.miydh.smgyd.data.TrabajoRepository;
+import ar.gov.santafe.miydh.smgyd.data.Beneficio;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.data.Persona;
+import ar.gov.santafe.miydh.smgyd.data.RedAfectiva;
 
 @Service
 public class TrabajoService {
@@ -42,12 +45,21 @@ public class TrabajoService {
 
         return result;
 }
-
-        public void actualizarTrabajo(Trabajo v) {
+    public void crearTrabajo(Trabajo trabajo) {
+        tr.save(trabajo);
+    }
+    
+    public void actualizarTrabajo(Trabajo v) {
             tr.saveAndFlush(v);
-        }
+    }
+
+     public List<Trabajo> obtenerTrabajos(int idFicha){
+        return tr.findAllByFichaId(idFicha);
+    }
         
-        
+    public void borrar(Trabajo item) {
+        tr.delete(item);
+    }    
 
 
     
