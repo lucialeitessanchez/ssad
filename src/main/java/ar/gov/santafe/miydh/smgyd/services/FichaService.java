@@ -76,7 +76,7 @@ public class FichaService {
         if (fichaGuardada.getFichaId() > 0) {
             educacionS.crearEducacion(fichaGuardada, personaFicha);
             saludS.crearSalud(fichaGuardada);
-            trabajoS.crearTrabajo(fichaGuardada, personaFicha); // trabajo necesita persona
+          //  trabajoS.crearTrabajo(fichaGuardada, personaFicha); // trabajo necesita persona
             viviendaS.crearVivienda(fichaGuardada, personaFicha); // vivienda necesita persona
 
             return true;

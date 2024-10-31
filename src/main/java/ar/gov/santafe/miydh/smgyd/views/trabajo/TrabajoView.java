@@ -4,10 +4,12 @@ import ar.gov.santafe.miydh.smgyd.data.ArchivoAdjunto;
 import ar.gov.santafe.miydh.smgyd.data.ArchivoAdjuntoDTO;
 //import ar.gov.santafe.miydh.smgyd.data.Beneficio;
 import ar.gov.santafe.miydh.smgyd.data.Trabajo;
+import ar.gov.santafe.miydh.smgyd.data.Persona;
 import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
 import ar.gov.santafe.miydh.smgyd.services.ArchivoAdjuntoService;
 //import ar.gov.santafe.miydh.smgyd.services.BeneficioService;
 import ar.gov.santafe.miydh.smgyd.services.TrabajoService;
+import ar.gov.santafe.miydh.smgyd.services.PersonaService;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
@@ -67,8 +69,10 @@ public class TrabajoView extends Composite<VerticalLayout> {
     private final TrabajoService trabajoService;
     private final FichaService fichaService;
     private final ArchivoAdjuntoService aas;
+    private final PersonaService personaService;
 
     private Integer fichaId;
+    private Persona persona;
     // private Boolean fichaEditable;
 
     private Trabajo trabajoView;
@@ -88,7 +92,6 @@ public class TrabajoView extends Composite<VerticalLayout> {
     private Button buttonPrimary = new Button("Primary");
     private ComboBox<Nomencladora> comboBoxTipoIngreso = new ComboBox<Nomencladora>("Tipo Ingreso");
     private ComboBox<String> comboBoxCupoLaboral = new ComboBox<String>("Cupo Laboral");
-    private TextField queCooperativa = new TextField("Nombre Cooperativa");
     private Button retryButton;
     private Button closeButton;
     private Notification notificationAlerta;
@@ -102,11 +105,12 @@ public class TrabajoView extends Composite<VerticalLayout> {
     private Grid<ArchivoAdjuntoDTO> gridAdjuntos;
 
     public TrabajoView(TrabajoService trabajoS, FichaService fichaS, NomencladoraService nomencladoraS,
-            ArchivoAdjuntoService aaService) {
+            ArchivoAdjuntoService aaService, PersonaService personaS) {
         trabajoService = trabajoS;
         fichaService = fichaS;
         nomencladoraService = nomencladoraS;
         aas = aaService;
+        personaService=personaS;
         try {
             fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
             // fichaEditable = (boolean)
@@ -167,7 +171,6 @@ public class TrabajoView extends Composite<VerticalLayout> {
 
         setupGrid();
         getContent().add(tituloHorizontal, grid);
-
     }
 
     private void refreshGrid() {
@@ -285,12 +288,14 @@ public class TrabajoView extends Composite<VerticalLayout> {
 
             // Botón de guardar cambios
             Button saveButton = new Button("Guardar", event -> {
+                persona=personaService.obtenerPorId(fichaService.obtenerPorId(fichaId).getPersonaPersona().getId());
                 aTrabajo.setFicha(fichaService.obtenerPorId(fichaId));
+                aTrabajo.setPersonaPersona(null);
                 aTrabajo.setTipoIngresoNomencladora(comboBoxTipoIngreso.getValue());
                 aTrabajo.setCupoLaboral(comboBoxCupoLaboral.getValue());
                 aTrabajo.setCualCooperativa(queCooperativa.getValue());
                 aTrabajo.setObservaciones(observaciones.getValue());
-
+                aTrabajo.setPersonaPersona(persona);
                 trabajoService.crearTrabajo(aTrabajo);
                 refreshGrid();
 

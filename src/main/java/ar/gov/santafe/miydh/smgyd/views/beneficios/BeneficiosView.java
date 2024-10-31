@@ -29,6 +29,7 @@ import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.H5;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
@@ -70,6 +71,8 @@ public class BeneficiosView extends Composite<VerticalLayout> {
     private Span ventana;
 
     private Button beneficioCrudNuevo;
+    private HorizontalLayout tituloHorizontal;
+    private H3 tituloBeneficioH3;
     private ComboBox<Nomencladora> comboBoxTipoBeneficio;
     private ComboBox<String> comboBoxEstadoBeneficio;
     private DatePicker fechaInicioCobro;
@@ -131,7 +134,14 @@ public class BeneficiosView extends Composite<VerticalLayout> {
     }
 
     private void inicializarComponentes() {
-        beneficioCrudNuevo = new Button("Asociar un nuevo beneficio");
+//        beneficioCrudNuevo = new Button("Asociar un nuevo beneficio");
+
+        tituloHorizontal = new HorizontalLayout();
+        tituloBeneficioH3 = new H3("Asociar un nuevo beneficio");
+        beneficioCrudNuevo = new Button("");
+        beneficioCrudNuevo.setIcon(VaadinIcon.PLUS.create());
+
+        tituloHorizontal.add(tituloBeneficioH3, beneficioCrudNuevo);
 
         hint = new Div();
         hint.setText("No se han agregado beneficios");
@@ -144,7 +154,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         });
 
         setupGrid();
-        getContent().add(beneficioCrudNuevo, grid);
+        getContent().add(tituloHorizontal, grid);
 
     }
 
