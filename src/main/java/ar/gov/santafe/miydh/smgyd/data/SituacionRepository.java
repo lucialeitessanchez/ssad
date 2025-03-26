@@ -12,7 +12,7 @@ import ar.gov.santafe.miydh.smgyd.dto.BusquedaSituacionesDTO;
 
 
 public interface SituacionRepository extends JpaRepository<Situacion, Long>, SituacionRepositoryCustom{
-    @Query("SELECT s FROM Situacion s  WHERE s.ficha.id = :fichaId")
+    @Query("SELECT s FROM Situacion s  WHERE s.ficha.id = :fichaId ORDER BY s.fechaContacto DESC")
     List<Situacion> findAllByFichaId(@Param("fichaId") int fichaId);
   
   //  List<Situacion> findAllByFichaIdAndFechaBajaIsNull(Ficha fichaId);
@@ -21,6 +21,5 @@ public interface SituacionRepository extends JpaRepository<Situacion, Long>, Sit
 
 
     List<Situacion>findByParametros(BusquedaSituacionesDTO busquedaSituacionesDTO);
-   
     
 }

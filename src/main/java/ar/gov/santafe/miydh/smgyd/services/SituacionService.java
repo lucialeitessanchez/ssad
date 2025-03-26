@@ -61,8 +61,7 @@ public class SituacionService {
     }
 
     public List<Situacion> obtenerPorParametros(BusquedaSituacionesDTO busquedaSituacionesDTO) {
-                 
-          return sr.findByParametros(busquedaSituacionesDTO);
+        return sr.findByParametros(busquedaSituacionesDTO);
         
     }
 
