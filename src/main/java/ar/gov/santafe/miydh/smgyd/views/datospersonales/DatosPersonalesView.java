@@ -376,7 +376,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         codigoAreaAlT.setHelperText("sin 0");
         telefonoAlT = new TextField("Teléfono");
         empresaTelfAlT = new TextField("Empresa telefónica");
-        edadContacto = new NumberField("Edad en el primer contacto");
+        edadContacto = new NumberField("Edad");
 
         List<Nomencladora> listNomencladoras;
 
