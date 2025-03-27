@@ -56,6 +56,7 @@ import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
 
+
 import jakarta.annotation.security.RolesAllowed;
 
 import java.io.ByteArrayInputStream;
@@ -65,7 +66,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-
+import java.time.Period;
 @PageTitle("Datos Personales")
 @Route(value = "datos-personales", layout = MainLayout.class)
 @RolesAllowed({"USER","ADMIN"})
@@ -339,6 +340,10 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         refreshGrid();
     }
 
+    private int calcularEdad(LocalDate fechaNacimiento) {
+        return Period.between(fechaNacimiento, LocalDate.now()).getYears();
+    }
+    
     private void inicializarComponentes() {
         nombreT = new TextField("Nombre");
         apellidoT = new TextField("Apellido");
@@ -377,6 +382,19 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         telefonoAlT = new TextField("Teléfono");
         empresaTelfAlT = new TextField("Empresa telefónica");
         edadContacto = new NumberField("Edad");
+
+        //actualiza la edad a medida que modifica la fecha de nacimiento
+        fechaNacT.addValueChangeListener(event -> {
+            LocalDate fechaNacimiento = event.getValue();
+            if (fechaNacimiento != null) {
+                int edad = calcularEdad(fechaNacimiento);
+                edadContacto.setValue((double) edad); // NumberField espera un Double
+            } else {
+                edadContacto.clear(); // Limpia el campo si la fecha es nula
+            }
+        });
+        
+        
 
         List<Nomencladora> listNomencladoras;
 
@@ -432,6 +450,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         });
         convivienteAreaVerticalLayout.add(tituloConvivientesHorizontal, gridConvivientes);
 
+
         newConvivienteDialog = new Dialog("Agregar conviviente");
         dialogVerticalLayout = new VerticalLayout();
         dniConvivienteTextField = new TextField("DNI: ");
@@ -474,6 +493,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         inicializarGrid();
     }
 
+    
     private void showViewConvivienteDialog(PersonaConviviente pc) {
         personaConvivienteDialog = new Dialog(pc.getVinculo());
         nombreConviviente = new TextField("Nombre/s: ");
