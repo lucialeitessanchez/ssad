@@ -351,14 +351,14 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         beneficioComboBox.addValueChangeListener(event -> {
             String estadoBeneficio = event.getValue();
             if (estadoBeneficio != null) {
-                switch (estadoBeneficio) {
-                    case "Otorgado":
-                    case "En trámite":
-                        dialogLayout.add(fechaInicioCobro); // Mostrar campo específico
-                        break;
-                    default:
-                        dialogLayout.remove(fechaInicioCobroPicker, nroExpte5110); // Ocultar campo específico
-                        break;
+                if ("Otorgado".equals(estadoBeneficio) || "En trámite".equals(estadoBeneficio)) {
+                    dialogLayout.add(fechaInicioCobroPicker);
+                } else {
+                    if (nroExpte5110 != null) { //verifica si 5110 esta inicializado antes de usarlo
+                        dialogLayout.remove(fechaInicioCobroPicker, nroExpte5110);
+                    } else {
+                        dialogLayout.remove(fechaInicioCobroPicker);
+                    }
                 }
             }
         });
