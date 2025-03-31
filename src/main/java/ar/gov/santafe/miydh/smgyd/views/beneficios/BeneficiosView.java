@@ -73,6 +73,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
     private ComboBox<Nomencladora> comboBoxTipoBeneficio;
     private ComboBox<String> comboBoxEstadoBeneficio;
     private DatePicker fechaInicioCobro;
+    private DatePicker fechaInicioTramite;
     private TextField nroExpte5110;
     private TextArea observaciones;
     private Div hint;
@@ -221,9 +222,11 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         nroExpte5110 = new TextField("Número de Expediente 5110");// visible solo en 5110
         nroExpte5110.setValue("");
         nroExpte5110.setVisible(false);
-        fechaInicioCobro = new DatePicker("Fecha Inicio Cobro / Trámite");
+        fechaInicioCobro = new DatePicker("Fecha Inicio Cobro");
         fechaInicioCobro.setValue(LocalDate.now());
-        HorizontalLayout r2 = new HorizontalLayout(fechaInicioCobro, nroExpte5110);
+        fechaInicioTramite = new DatePicker("Fecha Inicio de Tramite");
+        fechaInicioTramite.setValue(LocalDate.now());
+        HorizontalLayout r2 = new HorizontalLayout(fechaInicioTramite, fechaInicioCobro, nroExpte5110);
 
         observaciones = new TextArea("Observaciones");
         observaciones.setValue("");
@@ -253,7 +256,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
             aBeneficio.setFechaInicioCobro(fechaInicioCobro.getValue());
             aBeneficio.setNroExpte5110(nroExpte5110.getValue());
             aBeneficio.setObservaciones(observaciones.getValue());
-
+            aBeneficio.setFechaInicioTramite(fechaInicioTramite.getValue());
             beneficioService.crearBeneficio(aBeneficio);
             refreshGrid();
 
