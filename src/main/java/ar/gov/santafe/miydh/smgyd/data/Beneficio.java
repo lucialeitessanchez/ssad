@@ -38,6 +38,9 @@ public class Beneficio{
     @Column
     private LocalDate fechaInicioCobro;
 
+    @Column
+    private LocalDate fechaInicioTramite;
+
     @Column(length = 110)
     private String nroExpte5110;
 
@@ -83,10 +86,17 @@ public class Beneficio{
         return fechaInicioCobro;
     }
 
-    public void setFechaInicioCobro(final LocalDate fechaInicioCobro) {
-        this.fechaInicioCobro = fechaInicioCobro;
+    public void setFechaInicioCobro(final LocalDate fechaInicioTramite) {
+        this.fechaInicioTramite = fechaInicioTramite;
     }
 
+    public LocalDate getFechaInicioTramite() {
+        return fechaInicioTramite;
+    }
+
+    public void setFechaInicioTramite(final LocalDate fechaInicioTramite) {
+        this.fechaInicioTramite = fechaInicioTramite;
+    }
     public String getNroExpte5110() {
         return nroExpte5110;
     }
