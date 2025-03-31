@@ -86,8 +86,8 @@ public class Beneficio{
         return fechaInicioCobro;
     }
 
-    public void setFechaInicioCobro(final LocalDate fechaInicioTramite) {
-        this.fechaInicioTramite = fechaInicioTramite;
+    public void setFechaInicioCobro(final LocalDate fechaInicioCobro) {
+        this.fechaInicioCobro = fechaInicioCobro;
     }
 
     public LocalDate getFechaInicioTramite() {

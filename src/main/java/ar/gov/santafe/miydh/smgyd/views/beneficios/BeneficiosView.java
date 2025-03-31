@@ -170,7 +170,14 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         // String fInicioCobro = beneficio ->
         // beneficio.getTipoBeneficioNomencladora().format(formatter);
-        grid.addColumn(beneficio -> beneficio.getFechaInicioCobro().format(formatter)).setHeader("Fecha inicio trámite/cobro");
+        grid.addColumn(beneficio -> 
+        beneficio.getFechaInicioTramite() != null ? beneficio.getFechaInicioTramite().format(formatter) : ""
+            ).setHeader("Fecha inicio Trámite");
+            
+            grid.addColumn(beneficio -> 
+                beneficio.getFechaInicioCobro() != null ? beneficio.getFechaInicioCobro().format(formatter) : ""
+            ).setHeader("Fecha inicio Cobro");
+        
 
         grid.addComponentColumn(item -> {
             HorizontalLayout buttonsLayout = new HorizontalLayout();
@@ -308,6 +315,10 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         fechaInicioCobroPicker.setValue(
                 aBeneficio.getFechaInicioCobro() != null ? aBeneficio.getFechaInicioCobro() : LocalDate.now());
 
+        DatePicker fechaInicioTramitePicker = new DatePicker("Fecha Inicio de Tramite");
+        fechaInicioTramitePicker.setValue(
+                aBeneficio.getFechaInicioTramite() != null ? aBeneficio.getFechaInicioTramite() : LocalDate.now());        
+
         TextField observaciones = new TextField("Observaciones");
         observaciones.setValue(aBeneficio.getObservaciones() != null ? aBeneficio.getObservaciones() : "");
 
@@ -319,6 +330,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
             beneficiosView.setTipoBeneficioNomencladora(tipoBeneficioComboBox.getValue());
             beneficiosView.setBeneficioSino(beneficioComboBox.getValue());
             beneficiosView.setFechaInicioCobro(fechaInicioCobroPicker.getValue());
+            beneficiosView.setFechaInicioTramite(fechaInicioTramitePicker.getValue());
             beneficiosView.setObservaciones(observaciones.getValue());
             beneficioService.actualizarBeneficio(this.beneficiosView);// llama al servicio para actualizar el beneficio
             // Actualizar la grid después de editar
@@ -341,11 +353,11 @@ public class BeneficiosView extends Composite<VerticalLayout> {
             observaciones.setLabel("Observaciones | clase a la que asiste");
         }
         if (valorSeleccionado != null && "LEY 5110".equals(valorSeleccionado.getDescripcion())) {
-            dialogLayout.add(tipoBeneficioComboBox, nroExpte5110, beneficioComboBox, fechaInicioCobroPicker,
+            dialogLayout.add(tipoBeneficioComboBox, nroExpte5110, beneficioComboBox,fechaInicioTramitePicker, fechaInicioCobroPicker,  
                     observaciones);
             observaciones.setLabel("Observaciones");
         } else {
-            dialogLayout.add(tipoBeneficioComboBox, beneficioComboBox, fechaInicioCobroPicker, observaciones);
+            dialogLayout.add(tipoBeneficioComboBox, beneficioComboBox, fechaInicioTramitePicker, fechaInicioCobroPicker, observaciones);
             observaciones.setLabel("Observaciones");
         }
 
@@ -355,12 +367,12 @@ public class BeneficiosView extends Composite<VerticalLayout> {
             String estadoBeneficio = event.getValue();
             if (estadoBeneficio != null) {
                 if ("Otorgado".equals(estadoBeneficio) || "En trámite".equals(estadoBeneficio)) {
-                    dialogLayout.add(fechaInicioCobroPicker);
+                    dialogLayout.add(fechaInicioTramitePicker, fechaInicioCobroPicker);
                 } else {
                     if (nroExpte5110 != null) { //verifica si 5110 esta inicializado antes de usarlo
-                        dialogLayout.remove(fechaInicioCobroPicker, nroExpte5110);
+                        dialogLayout.remove(fechaInicioTramitePicker, fechaInicioCobroPicker,fechaInicioTramitePicker, nroExpte5110);
                     } else {
-                        dialogLayout.remove(fechaInicioCobroPicker);
+                        dialogLayout.remove(fechaInicioTramitePicker, fechaInicioCobroPicker, fechaInicioTramitePicker);
                     }
                 }
             }
@@ -472,12 +484,17 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         fechaInicioCobroPicker.setValue(
                 aBeneficio.getFechaInicioCobro() != null ? aBeneficio.getFechaInicioCobro() : LocalDate.now());
 
+        DatePicker fechaInicioTramitePicker = new DatePicker("Fecha Inicio de Tramite");
+        fechaInicioTramitePicker.setValue(
+                aBeneficio.getFechaInicioTramite() != null ? aBeneficio.getFechaInicioTramite() : LocalDate.now());
+
         TextField observaciones = new TextField("Observaciones");
         observaciones.setValue(aBeneficio.getObservaciones() != null ? aBeneficio.getObservaciones() : "");
 
         tipoBeneficioComboBox.setEnabled(false);
         beneficioComboBox.setEnabled(false);
         fechaInicioCobroPicker.setEnabled(false);
+        fechaInicioTramitePicker.setEnabled(false);
 
         DatePicker fechaBajaPicker = new DatePicker("Fecha de baja de benficio");
         fechaBajaPicker.setValue(LocalDate.now());
@@ -498,7 +515,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         Button cancelButton = new Button("Cancelar", event -> dialog.close());
 
         // Agregar componentes al layout del diálogo
-        dialogLayout.add(tipoBeneficioComboBox, beneficioComboBox, fechaInicioCobroPicker, fechaBajaPicker,
+        dialogLayout.add(tipoBeneficioComboBox, beneficioComboBox,fechaInicioTramitePicker, fechaInicioCobroPicker, fechaBajaPicker,
                 observaciones);
         dialog.add(dialogLayout);
         dialog.add(saveButton, cancelButton);
