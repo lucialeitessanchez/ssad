@@ -644,6 +644,19 @@ public class ReporteTotalView extends Composite<VerticalLayout> {
                                         document.add(phrase3);
 
                                     }
+                                    if (beneficio.getFechaInicioTramite() != null) {
+                                        DateTimeFormatter dateFormatter2 = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+                                        Phrase phrase3a = new Phrase();
+                                        phrase3a.add(new Chunk(" Inicio de trámite: ", boldiFont));
+
+                                        // Formatear la fecha de inicio de tramite
+                                        LocalDate fechaInicioTramite = beneficio.getFechaInicioCobro();
+                                        String fechaFormateada1 = fechaInicioTramite.format(dateFormatter2);
+
+                                        phrase3a.add(new Chunk(fechaFormateada1));
+                                        document.add(phrase3a);
+                                    }
                                     if (beneficio.getFechaInicioCobro() != null) {
                                         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
