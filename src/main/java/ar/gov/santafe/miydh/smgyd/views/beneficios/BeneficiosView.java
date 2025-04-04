@@ -211,51 +211,70 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         Dialog dialog = new Dialog();
         dialog.setCloseOnOutsideClick(false);
         dialog.setCloseOnEsc(false);
-
+    
         VerticalLayout dialogLayout = new VerticalLayout();
         dialogLayout.setPadding(true);
         dialogLayout.setSpacing(true);
-
-        comboBoxTipoBeneficio = new ComboBox<Nomencladora>("Tipo de beneficio");
+    
+        // Combo tipo de beneficio
+        comboBoxTipoBeneficio = new ComboBox<>("Tipo de beneficio");
         List<Nomencladora> lNomencladoras = nomencladoraService.obtenerPorTipo("TIPO_BENEFICIO");
         comboBoxTipoBeneficio.setItems(lNomencladoras);
         comboBoxTipoBeneficio.setItemLabelGenerator(Nomencladora::getDescripcion);
-        comboBoxEstadoBeneficio = new ComboBox<String>("Estado");
+        comboBoxTipoBeneficio.setValue(lNomencladoras.get(0));
+    
+        // Combo estado
+        comboBoxEstadoBeneficio = new ComboBox<>("Estado");
         comboBoxEstadoBeneficio.setItems("En trámite", "No otorgado", "Otorgado", "Suspendido");
         comboBoxEstadoBeneficio.setValue("No otorgado");
-        comboBoxTipoBeneficio.setValue(lNomencladoras.get(0));
+    
         HorizontalLayout r1 = new HorizontalLayout(comboBoxTipoBeneficio, comboBoxEstadoBeneficio);
-
-        nroExpte5110 = new TextField("Número de Expediente 5110");// visible solo en 5110
+    
+        // Campos específicos
+        nroExpte5110 = new TextField("Número de Expediente 5110");
         nroExpte5110.setValue("");
-        nroExpte5110.setVisible(false);
+        nroExpte5110.setVisible(false); // por defecto
+    
         fechaInicioCobro = new DatePicker("Fecha Inicio Cobro");
         fechaInicioCobro.setValue(LocalDate.now());
+    
         fechaInicioTramite = new DatePicker("Fecha Inicio de Tramite");
         fechaInicioTramite.setValue(LocalDate.now());
+    
         HorizontalLayout r2 = new HorizontalLayout(fechaInicioTramite, fechaInicioCobro, nroExpte5110);
-
+    
         observaciones = new TextArea("Observaciones");
         observaciones.setValue("");
-
-        dialogLayout = new VerticalLayout(r1, r2, observaciones);
+    
+        // Hint opcional
         hint = new Div();
         hint.setText("No se han agregado beneficios");
         hint.getStyle().set("padding", "var(--lumo-size-l)")
-                .set("text-align", "center").set("font-style", "italic")
+                .set("text-align", "center")
+                .set("font-style", "italic")
                 .set("color", "var(--lumo-contrast-70pct)");
         hint.setVisible(true);
-
+    
+        // Lógica dinámica según tipo de beneficio
         comboBoxTipoBeneficio.addValueChangeListener(v -> {
+            Nomencladora seleccionado = v.getValue();
             nroExpte5110.setVisible(false);
             observaciones.setLabel("Observaciones");
-            if (v.getValue().getDescripcion().equals("LEY 5110")) {
-                nroExpte5110.setVisible(true);
-            } else if (v.getValue().getDescripcion().equals("SANTA FE+")) {
-                observaciones.setLabel("Observaciones | clase a la que asiste");
+    
+            if (seleccionado != null) {
+                if ("LEY 5110".equals(seleccionado.getDescripcion())) {
+                    nroExpte5110.setVisible(true);
+                } else if ("SANTA FE+".equals(seleccionado.getDescripcion())) {
+                    observaciones.setLabel("Observaciones | clase a la que asiste");
+                }
             }
         });
-        // Botón de guardar cambios
+    
+        // Ejecutar una vez para dejar todo seteado según valor inicial
+        comboBoxTipoBeneficio.getValue(); // fuerza el listener implícitamente
+        comboBoxTipoBeneficio.setValue(comboBoxTipoBeneficio.getValue()); // llama al listener
+    
+        // Botón guardar
         Button saveButton = new Button("Guardar", event -> {
             aBeneficio.setFicha(fichaService.obtenerPorId(fichaId));
             aBeneficio.setTipoBeneficioNomencladora(comboBoxTipoBeneficio.getValue());
@@ -264,121 +283,106 @@ public class BeneficiosView extends Composite<VerticalLayout> {
             aBeneficio.setNroExpte5110(nroExpte5110.getValue());
             aBeneficio.setObservaciones(observaciones.getValue());
             aBeneficio.setFechaInicioTramite(fechaInicioTramite.getValue());
+    
             beneficioService.crearBeneficio(aBeneficio);
             refreshGrid();
-
-            // Cerrar el diálogo
             dialog.close();
         });
-
         saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-
-        // Botón de cancelar
+    
         Button cancelButton = new Button("Cancelar", event -> dialog.close());
-
-        // Agregar componentes al layout del diálogo
-        // Obtener el valor seleccionado del ComboBox
-        String valorSeleccionado = comboBoxTipoBeneficio.getValue().getDescripcion();
-
-        // Comparar el valor seleccionado con un objeto Nomencladora específico
-        if (valorSeleccionado != null && "SANTA FE+".equals(valorSeleccionado)) {
-            observaciones.setLabel("Observaciones | clase a la que asiste");
-        }
-
+    
+        // Armar el layout final
+        dialogLayout.add(r1, r2, observaciones, saveButton, cancelButton);
         dialog.add(dialogLayout);
-        dialog.add(saveButton, cancelButton);
-
         dialog.open();
-
     }
 
     private void openEditDialog(Beneficio aBeneficio) {
         Dialog dialog = new Dialog();
         dialog.setCloseOnOutsideClick(false);
         dialog.setCloseOnEsc(false);
-        // dialog.setWidth("800px");
+    
         VerticalLayout dialogLayout = new VerticalLayout();
         dialogLayout.setPadding(true);
         dialogLayout.setSpacing(true);
-
-        // Crear campos de entrada para editar los detalles del beneficio
+    
+        // Campos del formulario
         ComboBox<Nomencladora> tipoBeneficioComboBox = new ComboBox<>("Tipo Beneficio");
         tipoBeneficioComboBox.setItems(nomencladoraService.obtenerPorTipo("TIPO_BENEFICIO"));
         tipoBeneficioComboBox.setItemLabelGenerator(Nomencladora::getDescripcion);
         tipoBeneficioComboBox.setValue(aBeneficio.getTipoBeneficioNomencladora());
-
+    
+        nroExpte5110 = new TextField("Número de Expediente 5110");
+        nroExpte5110.setVisible(false);
+        nroExpte5110.setValue("");
+    
         ComboBox<String> beneficioComboBox = new ComboBox<>("Beneficio");
         beneficioComboBox.setItems("En trámite", "No otorgado", "Otorgado", "Suspendido");
         beneficioComboBox.setValue(aBeneficio.getBeneficioSino() != null ? aBeneficio.getBeneficioSino() : "");
-
+    
         DatePicker fechaInicioCobroPicker = new DatePicker("Fecha Inicio Cobro");
         fechaInicioCobroPicker.setValue(
                 aBeneficio.getFechaInicioCobro() != null ? aBeneficio.getFechaInicioCobro() : LocalDate.now());
-
+    
         DatePicker fechaInicioTramitePicker = new DatePicker("Fecha Inicio de Tramite");
         fechaInicioTramitePicker.setValue(
-                aBeneficio.getFechaInicioTramite() != null ? aBeneficio.getFechaInicioTramite() : LocalDate.now());        
-
+                aBeneficio.getFechaInicioTramite() != null ? aBeneficio.getFechaInicioTramite() : LocalDate.now());
+    
         TextField observaciones = new TextField("Observaciones");
         observaciones.setValue(aBeneficio.getObservaciones() != null ? aBeneficio.getObservaciones() : "");
-
-        // Botón de guardar cambios
+    
+        // Botón de guardar
         Button saveButton = new Button("Guardar", event -> {
-            // Guardar los cambios en el beneficio
-            beneficiosView = aBeneficio; // le digo que el beneficio que me llega (el que selecciono) es al que le tiene
-                                         // que poner eso
+            beneficiosView = aBeneficio;
             beneficiosView.setTipoBeneficioNomencladora(tipoBeneficioComboBox.getValue());
             beneficiosView.setBeneficioSino(beneficioComboBox.getValue());
             beneficiosView.setFechaInicioCobro(fechaInicioCobroPicker.getValue());
             beneficiosView.setFechaInicioTramite(fechaInicioTramitePicker.getValue());
             beneficiosView.setObservaciones(observaciones.getValue());
-            beneficioService.actualizarBeneficio(this.beneficiosView);// llama al servicio para actualizar el beneficio
-            // Actualizar la grid después de editar
+            beneficioService.actualizarBeneficio(this.beneficiosView);
             refreshGrid();
-
-            // Cerrar el diálogo
             dialog.close();
         });
         saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-
-        // Botón de cancelar
+    
         Button cancelButton = new Button("Cancelar", event -> dialog.close());
-
-        // Agregar componentes al layout del diálogo
-        // Obtener el valor seleccionado del ComboBox
-        Nomencladora valorSeleccionado = tipoBeneficioComboBox.getValue();
-
-        // Comparar el valor seleccionado con un objeto Nomencladora específico
-        if (valorSeleccionado != null && "SANTA FE+".equals(valorSeleccionado.getDescripcion())) {
-            observaciones.setLabel("Observaciones | clase a la que asiste");
-        }
-        if (valorSeleccionado != null && "LEY 5110".equals(valorSeleccionado.getDescripcion())) {
-            dialogLayout.add(tipoBeneficioComboBox, nroExpte5110, beneficioComboBox,fechaInicioTramitePicker, fechaInicioCobroPicker,  
-                    observaciones);
-            observaciones.setLabel("Observaciones");
-        } else {
-            dialogLayout.add(tipoBeneficioComboBox, beneficioComboBox, fechaInicioTramitePicker, fechaInicioCobroPicker, observaciones);
-            observaciones.setLabel("Observaciones");
-        }
-
-        // Mostrar u ocultar campos específicos según el estado del beneficio (SI, NO,
-        // EN TRAMITE)
-        beneficioComboBox.addValueChangeListener(event -> {
-            String estadoBeneficio = event.getValue();
-            if (estadoBeneficio != null) {
-                if ("Otorgado".equals(estadoBeneficio) || "En trámite".equals(estadoBeneficio)) {
-                    dialogLayout.add(fechaInicioTramitePicker, fechaInicioCobroPicker);
-                } else {
-                    if (nroExpte5110 != null) { //verifica si 5110 esta inicializado antes de usarlo
-                        dialogLayout.remove(fechaInicioTramitePicker, fechaInicioCobroPicker,fechaInicioTramitePicker, nroExpte5110);
-                    } else {
-                        dialogLayout.remove(fechaInicioTramitePicker, fechaInicioCobroPicker, fechaInicioTramitePicker);
-                    }
-                }
+    
+        // Listener para tipo de beneficio
+        tipoBeneficioComboBox.addValueChangeListener(e -> {
+            dialogLayout.removeAll(); // Limpia el layout
+    
+            Nomencladora valorSeleccionado = e.getValue();
+            if (valorSeleccionado != null && "LEY 5110".equals(valorSeleccionado.getDescripcion())) {
+                nroExpte5110.setVisible(true);
+                observaciones.setLabel("Observaciones");
+                dialogLayout.add(tipoBeneficioComboBox, nroExpte5110, beneficioComboBox,
+                        fechaInicioTramitePicker, fechaInicioCobroPicker, observaciones);
+            } else if (valorSeleccionado != null && "SANTA FE+".equals(valorSeleccionado.getDescripcion())) {
+                nroExpte5110.setVisible(false);
+                observaciones.setLabel("Observaciones | clase a la que asiste");
+                dialogLayout.add(tipoBeneficioComboBox, beneficioComboBox,
+                        fechaInicioTramitePicker, fechaInicioCobroPicker, observaciones);
+            } else {
+                nroExpte5110.setVisible(false);
+                observaciones.setLabel("Observaciones");
+                dialogLayout.add(tipoBeneficioComboBox, beneficioComboBox,
+                        fechaInicioTramitePicker, fechaInicioCobroPicker, observaciones);
             }
+    
+            dialogLayout.add(saveButton, cancelButton);
         });
+    
+        // Disparar el listener manualmente para configurar el layout inicial
+        tipoBeneficioComboBox.setValue(tipoBeneficioComboBox.getValue());
+    
+        // Listener para beneficioComboBox (opcional según lógica)
+        beneficioComboBox.addValueChangeListener(event -> {
+            // Lógica adicional si necesitás ocultar campos según el estado del beneficio
+            // Por ahora, no se necesita porque siempre se agregan
+        });
+    
         dialog.add(dialogLayout);
-        dialog.add(saveButton, cancelButton);
         dialog.open();
     }
 
