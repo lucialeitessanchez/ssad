@@ -67,4 +67,9 @@ public class ArchivoAdjuntoService {
     public List<ArchivoAdjuntoDTO> obtenerPorArchivoOwnerYOrigen(Long id,String origen) {
         return aar.findByIdOwnerAndOrigenWithoutData(id,origen);
     }
+
+    public boolean tieneAdjuntos(Long ownerId, String origen) {
+        List<ArchivoAdjuntoDTO> adjuntos = obtenerPorArchivoOwnerYOrigen(ownerId, origen);
+        return adjuntos != null && !adjuntos.isEmpty();
+    }
 }

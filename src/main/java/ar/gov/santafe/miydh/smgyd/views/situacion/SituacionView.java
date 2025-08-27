@@ -67,6 +67,7 @@ import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.component.upload.receivers.MultiFileMemoryBuffer;
+import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.data.value.ValueChangeMode;
 
 @PageTitle("Situacion")
@@ -116,6 +117,8 @@ public class SituacionView extends Composite<VerticalLayout> {
     H5 listDerivacionTittle;
     Grid<Derivacion> gridDerivaciones;
 
+    private Long id;
+    
     private Integer fichaId;
     // private Boolean fichaEditable;
 
@@ -372,10 +375,34 @@ public class SituacionView extends Composite<VerticalLayout> {
         gridSituacion.addColumn(Situacion::getReferencia).setHeader("Referencia").setWidth("60%");
         gridSituacion.addColumn(situacion -> situacion.getFechaContacto().format(formatter)).setHeader("Fecha")
                 .setWidth("25%");
+       /*  gridSituacion.addColumn(situacion -> {
+            boolean tiene = aas.tieneAdjuntos(
+                situacion.getSituacionId().longValue(),
+                "Situación"
+            );
+            return tiene ? "📎" : "";
+        }).setHeader("").setWidth("15%");*/
+        gridSituacion.addComponentColumn(situacion -> {
+            boolean tiene = aas.tieneAdjuntos(
+                situacion.getSituacionId().longValue(),
+                "Situación"
+            );
+            if (tiene) {
+                Button btn = new Button("📎");
+                btn.addClickListener(e -> {
+                    // acá abrís un diálogo, popup o redirigís
+                  //  this.ventanaAdjuntos();
+                  ventanaAdjuntos_param(situacion);
+                });
+                return btn;
+            } else {
+                return new Span("");
+            }
+        }).setHeader("").setWidth("18%");
+        
         gridSituacion.addItemClickListener(item -> {
             situacionView = item.getItem();
             intervencionDerivacHorizontalLayout.setVisible(true);
-
             nuevaSituacion.setVisible(true);
             crearButton.setVisible(false);
             cancelarNuevaSituacion.setVisible(false);
@@ -408,6 +435,9 @@ public class SituacionView extends Composite<VerticalLayout> {
         gridDerivaciones.addItemClickListener(e -> {
             this.mostrarDetallesDerivacion(e.getItem());
         });
+   
+  
+       
         // por el tamaño del grid se muestran estos, al hacer click en uno mostrar en un
         // dialog toda la info
         // fin derivaciones
@@ -573,6 +603,7 @@ public class SituacionView extends Composite<VerticalLayout> {
     private void ventanaAdjuntos() {
         Dialog d = new Dialog("Archivos de la situación: " + situacionView.getReferencia());
         d.setWidth("70%");
+    
         MultiFileMemoryBuffer archivo = new MultiFileMemoryBuffer();
         Upload upload = new Upload(archivo);
         upload.setUploadButton(new Button("Subir Archivo"));
@@ -672,7 +703,114 @@ public class SituacionView extends Composite<VerticalLayout> {
         d.open();
 
     }
+//VENTANA ADJUNTOS CON PARAMETROS
+private void ventanaAdjuntos_param(Situacion situacion) {
 
+    if (situacion == null) return;
+
+    Dialog d = new Dialog("Archivos de la situación: " + situacion.getReferencia());
+    d.setWidth("70%");
+
+    MultiFileMemoryBuffer archivo = new MultiFileMemoryBuffer();
+    Upload upload = new Upload(archivo);
+    upload.setUploadButton(new Button("Subir Archivo"));
+    upload.setWidthFull();
+    upload.setMaxFileSize(10 * 1024 * 1024);
+    upload.setAcceptedFileTypes(".pdf","image/*");
+    // js para que cambie el label del drop
+    upload.getElement().executeJs("setTimeout(() => {" +
+            "const upload = document.querySelector('vaadin-upload');" +
+            "if (upload) {" +
+            "   const dropArea = upload.shadowRoot.querySelector('[part=drop-label]');" +
+            "   if (dropArea) {" +
+            "       dropArea.textContent = 'Soltar Archivo';" +
+            "   }" +
+            "}" +
+            "}, 0);");
+    // grid init
+    Grid<ArchivoAdjuntoDTO> gridAdjuntos = new Grid<ArchivoAdjuntoDTO>();
+    gridAdjuntos.removeAllColumns();
+    gridAdjuntos.addColumn(item -> item.getNombreArchivo()).setHeader("Archivo");
+    gridAdjuntos.addColumn(item -> item.getTamanioArchivo()).setHeader("Tamaño");
+    gridAdjuntos.addColumn(item -> item.getFechaHoraSubida()).setHeader("Fecha");
+    gridAdjuntos.addComponentColumn(item -> {
+        Button downloadButton = new Button("Descargar");
+        downloadButton.setIcon(VaadinIcon.DOWNLOAD.create());
+        downloadButton.addClickListener(e -> {
+            ArchivoAdjunto archivoDescarga = aas.obtenerArchivoPorId(item.getId());
+            if (archivoDescarga != null) {
+                StreamResource streamResource = createStreamResource(archivoDescarga);
+                // Register the resource and get its URL
+                StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry()
+                        .registerResource(streamResource);
+                String resourceUrl = registration.getResourceUri().toString();
+                // Trigger the download by navigating to the resource URL
+                UI.getCurrent().getPage().executeJs("window.open($0)", resourceUrl);
+            } else {
+                // Handle file not found case
+                Notification.show("File not found.");
+            }
+        });
+        Button removeArchivo = new Button("");
+        removeArchivo.setIcon(VaadinIcon.CLOSE_CIRCLE.create());
+        removeArchivo.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        removeArchivo.addClickListener(c -> {
+            // ras.borrar(item);
+            aas.borrarArchivo(item.getId());
+            if (aas.borrarArchivo(item.getId())) {
+                gridAdjuntos
+                        .setItems(aas.obtenerPorArchivoOwnerYOrigen(Long.valueOf(situacion.getSituacionId()),"Situación"));
+                Notification.show("Archivo borrado con éxito.");
+            } else {
+                Notification.show("No se pudo borrar el archivo.");
+            }
+
+        });
+
+        // si no tiene permiso para editar solo poner el de ver.
+        HorizontalLayout buttonLayout = new HorizontalLayout(downloadButton, removeArchivo);
+        return buttonLayout;
+    }).setHeader("Acciones");
+    // fin grid init
+    // poblar grid
+    gridAdjuntos.setItems(aas.obtenerPorArchivoOwnerYOrigen(Long.valueOf(situacion.getSituacionId()),"Situación"));
+    upload.addSucceededListener(event -> {
+        String fileName = event.getFileName();
+        InputStream inputStream = archivo.getInputStream(fileName);
+        String mimeType = event.getMIMEType();
+        Double tamanioMb = ((event.getContentLength() / 1024.0) / 1024.0);
+        String tamanio = Double.toString(tamanioMb).substring(0, 5) + " Mb";
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm - dd/MM/yyyy");
+        String uploadDateTime = LocalDateTime.now().format(formatter);
+
+        try {
+            byte[] fileData = inputStream.readAllBytes();
+            Long ownerId = Long.valueOf(situacion.getSituacionId());
+            boolean success = aas.crearArchivo(ownerId, fileName,"Situación", fileData, uploadDateTime, tamanio, mimeType);
+            if (success) {
+                Notification.show("Archivo cargado con éxito");
+                gridAdjuntos
+                        .setItems(aas.obtenerPorArchivoOwnerYOrigen(Long.valueOf(situacion.getSituacionId()),"Situación"));
+            } else {
+                Notification.show("Error al guardar el archivo");
+            }
+        } catch (Exception e) {
+            Notification.show("Error al procesar el archivo: " + e.getMessage());
+        }
+
+    });
+
+    VerticalLayout bodyDialogVertical = new VerticalLayout(upload, gridAdjuntos);
+    d.add(bodyDialogVertical);
+    Button cerrarButton = new Button("Salir");
+    cerrarButton.addClickListener(e -> {
+        d.close();
+    });
+    d.getFooter().add(cerrarButton);
+    d.open();
+
+}
+//-----------------------------------
     private StreamResource createStreamResource(ArchivoAdjunto archivo) {
         return new StreamResource(archivo.getNombreArchivo(), () -> new ByteArrayInputStream(archivo.getData()));
     }
