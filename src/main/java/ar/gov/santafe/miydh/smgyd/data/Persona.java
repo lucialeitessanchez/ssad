@@ -49,6 +49,9 @@ public class Persona{
     private LocalDate fNac;
 
     @Column
+    private LocalDate fFallec;
+
+    @Column
     private Integer edad1erContacto;
 
     @Column(length = 155)
@@ -187,6 +190,14 @@ public class Persona{
 
     public void setFNac(final LocalDate fNac) {
         this.fNac = fNac;
+    }
+
+    public LocalDate getFFallec() {
+        return fFallec;
+    }
+
+    public void setFFallec(final LocalDate fFallec) {
+        this.fFallec = fFallec;
     }
 
     public Integer getEdad1erContacto() {

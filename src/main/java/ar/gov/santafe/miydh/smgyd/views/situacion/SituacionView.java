@@ -197,7 +197,7 @@ public class SituacionView extends Composite<VerticalLayout> {
 
         referenciaTextField.setValue(situacionView.getReferencia());
         fechaContactoDatePicker.setValue(situacionView.getFechaContacto());
-        fechaContactoDatePicker.setReadOnly(true);
+        fechaContactoDatePicker.setReadOnly(false);
         comboTipoContacto.setValue(situacionView.getTipoContactoNomencladora());
         comboEquipo.setValue(situacionView.getEquipo());
         comboEquipo.setReadOnly(true);
@@ -230,6 +230,7 @@ public class SituacionView extends Composite<VerticalLayout> {
         actualizarButton.setVisible(false);
         actualizarButton.addClickListener(e -> {
             situacionView.setReferencia(referenciaTextField.getValue());
+            situacionView.setFechaContacto(fechaContactoDatePicker.getValue());
             situacionView.setTipoContactoNomencladora(comboTipoContacto.getValue());
             situacionView.setMotivoContactoNomencladora(comboMotivo.getValue());
             situacionView.setObservaciones(observacionesTextArea.getValue());

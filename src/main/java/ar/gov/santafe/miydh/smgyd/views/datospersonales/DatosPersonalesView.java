@@ -87,6 +87,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
     private TextField nombreT;
     private TextField apellidoT;
     private DatePicker fechaNacT;
+    private DatePicker fechaFallec;
     private TextField cuilT;
     private TextField dniT;
     private EmailField correoE;
@@ -272,9 +273,9 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         // centro los elementos
         getContent().setAlignItems(Alignment.CENTER);
         formLayout.add(apellidoT, nombreT, dniT,
-                cuilT, fechaNacT, correoE,
+                cuilT, fechaNacT,fechaFallec, 
                 comboBoxGenero, comboBoxOrientacion, cambioRegistral,
-                comboBoxEstadocivil, edadContacto, cbuT,
+                comboBoxEstadocivil, edadContacto, correoE,cbuT,
                 domicilioLegal,
                 comboBoxLocalidadDoc, new HorizontalLayout(), new HorizontalLayout(),
                 calleLegalT, alturaLegalT, departamentoLegalT,
@@ -299,6 +300,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         nombreT.setValue(personaView.getNombre() != null ? personaView.getNombre() : "");
         apellidoT.setValue(personaView.getApellido() != null ? personaView.getApellido() : "");
         fechaNacT.setValue(personaView.getFNac() != null ? personaView.getFNac() : LocalDate.of(1980, 01, 01));
+        fechaFallec.setValue(personaView.getFFallec());
         cuilT.setValue(personaView.getCuil() != null ? personaView.getCuil() : "");
         dniT.setValue(personaView.getNrodoc());
         correoE.setValue(personaView.getMail() != null ? personaView.getMail() : "");
@@ -343,6 +345,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         nombreT = new TextField("Nombre");
         apellidoT = new TextField("Apellido");
         fechaNacT = new DatePicker("Fecha de nacimiento");
+        fechaFallec = new DatePicker("Fecha de fallecimiento");
         cuilT = new TextField("CUIL");
         dniT = new TextField("DNI");
         dniT.setEnabled(false);
@@ -531,10 +534,16 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
     }
 
     private void actualizarPersona() {
-        if (fichaEditable) {
+
+        if (!fichaEditable) {
+            Notification.show("No tiene permiso para editar en esta ficha");
+            return;
+        }
+       // if (fichaEditable) {
             personaView.setNombre(nombreT.getValue());
             personaView.setApellido(apellidoT.getValue());
             personaView.setFNac(fechaNacT.getValue());
+            personaView.setFFallec(fechaFallec.getValue());
             personaView.setCuil(cuilT.getValue());
             personaView.setMail(correoE.getValue());
             personaView.setCambioRegistral(cambioRegistral.getValue());
@@ -558,14 +567,46 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
             personaView.setEmpresaTelf(empresaTelfT.getValue());
             personaView.setEmpresaTelfAlt(empresaTelfAlT.getValue());
 
-        } else {
+             // si tiene fecha de fallecimiento -> pedir confirmación
+            if (personaView.getFFallec() != null) {
+                Dialog confirmDialog = new Dialog();
+                confirmDialog.setHeaderTitle("Confirmar baja");
+
+                Span message = new Span(
+                    "La persona tiene fecha de fallecimiento. " +
+                    "Se dará de baja la ficha, sus situaciones y las derivaciones asociadas. " +
+                    "¿Desea continuar?"
+                );
+                Button confirmButton = new Button("Sí, continuar", e -> {
+                    personaService.actualizarPersona(personaView);
+                    Notification.show("Los datos se guardaron correctamente y se dieron de baja las entidades asociadas");
+                    confirmDialog.close();
+                });
+                confirmButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_ERROR);
+        
+                Button cancelButton = new Button("Cancelar", e -> confirmDialog.close());
+        
+                confirmDialog.add(message);
+                confirmDialog.getFooter().add(cancelButton, confirmButton);
+                confirmDialog.open();
+            } else {
+                // caso normal, sin bajas
+                personaService.actualizarPersona(personaView);
+        
+                Notification notification = new Notification("Los datos se guardaron correctamente", 3000, Notification.Position.TOP_CENTER);
+                notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                notification.open();
+            }
+
+
+       /* } else {
             Notification.show("No tiene permiso para editar en esta ficha");
         }
         personaService.actualizarPersona(personaView);
 
         Notification notification = new Notification("Los datos se guardaron correctamente", 3000, Position.TOP_CENTER);
         notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        notification.open();
+        notification.open();*/
     }
 
     private void inicializarGrid() {

@@ -24,5 +24,8 @@ public interface FichaRepository extends JpaRepository<Ficha, Long>, JpaSpecific
     List<Ficha> findByApellidoContainingAndEquipoEquipo(@Param("apellido") String apellido,@Param("equipoEquipo") Equipo equipo);
    
     List<Ficha> findByFichaIdAndEquipoEquipo(int fichaId,Equipo equipoEquipo);
+
+    Ficha findByPersona(Persona persona);
+
  
 }
