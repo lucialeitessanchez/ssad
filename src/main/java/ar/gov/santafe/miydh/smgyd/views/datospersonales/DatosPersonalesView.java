@@ -4,6 +4,7 @@ import ar.gov.santafe.miydh.smgyd.data.ArchivoAdjunto;
 import ar.gov.santafe.miydh.smgyd.data.ArchivoAdjuntoDTO;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.data.Localidad;
+import ar.gov.santafe.miydh.smgyd.data.MotivoFallecimiento;
 import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
 import ar.gov.santafe.miydh.smgyd.data.Persona;
 import ar.gov.santafe.miydh.smgyd.data.PersonaConviviente;
@@ -22,7 +23,9 @@ import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.checkbox.CheckboxGroup;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.combobox.MultiSelectComboBox;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.dependency.Uses;
@@ -65,6 +68,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 @PageTitle("Datos Personales")
 @Route(value = "datos-personales", layout = MainLayout.class)
@@ -346,6 +350,13 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         apellidoT = new TextField("Apellido");
         fechaNacT = new DatePicker("Fecha de nacimiento");
         fechaFallec = new DatePicker("Fecha de fallecimiento");
+
+         // Listener: cuando cambie la fecha de fallecimiento
+            fechaFallec.addValueChangeListener(event -> {
+                if (event.getValue() != null) { // sólo si se cargó una fecha
+                    abrirDialogMotivos();
+                }
+            });
         cuilT = new TextField("CUIL");
         dniT = new TextField("DNI");
         dniT.setEnabled(false);
@@ -477,6 +488,41 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         inicializarGrid();
     }
 
+    private void abrirDialogMotivos() {
+    Dialog dialog = new Dialog();
+    dialog.setHeaderTitle("Seleccione motivos");
+    // Hacer el dialog más grande
+    dialog.setWidth("500px");   // ancho
+    dialog.setHeight("400px");  // alto
+    // Ejemplo con MultiSelectComboBox
+    //MultiSelectComboBox<String> motivos = new MultiSelectComboBox<>();
+    CheckboxGroup<String> motivos = new CheckboxGroup<>();
+    motivos.setLabel("Motivos de fallecimiento");
+    motivos.setItems("Accidente", "Enfermedad", "Natural", "Otro");
+
+    Button guardar = new Button("Guardar", e -> {
+        Set<String> seleccionados = motivos.getSelectedItems();
+      // Limpiamos los motivos anteriores en la persona (solo en memoria)
+    personaView.getMotivos().clear();
+      // Creamos nuevos objetos MotivoFallecimiento y los asignamos a la persona
+    for (String desc : seleccionados) {
+        MotivoFallecimiento m = new MotivoFallecimiento();
+        m.setDescripcion(desc);
+        m.setPersona(personaView);
+        personaView.getMotivos().add(m);
+    }
+
+    // Cerramos el dialog (no guardamos en BD todavía)
+        dialog.close();
+    });
+
+    Button cancelar = new Button("Cancelar", e -> dialog.close());
+
+    HorizontalLayout acciones = new HorizontalLayout(guardar, cancelar);
+    dialog.add(motivos, acciones);
+
+    dialog.open();
+}
     private void showViewConvivienteDialog(PersonaConviviente pc) {
         personaConvivienteDialog = new Dialog(pc.getVinculo());
         nombreConviviente = new TextField("Nombre/s: ");
@@ -579,8 +625,12 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
                 );
                 Button confirmButton = new Button("Sí, continuar", e -> {
                     personaService.actualizarPersona(personaView);
-                    Notification.show("Los datos se guardaron correctamente y se dieron de baja las entidades asociadas");
-                    confirmDialog.close();
+                  //  Notification.show("Los datos se guardaron correctamente y se dieron de baja las entidades asociadas");
+                    Notification notification = new Notification("Los datos se guardaron correctamente y se dieron de baja las entidades asociadas", 3000, Notification.Position.TOP_CENTER);
+                    notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                    notification.open();  
+                  
+                  confirmDialog.close();
                 });
                 confirmButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_ERROR);
         

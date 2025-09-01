@@ -72,3 +72,8 @@
     background-color: #f0f0f0; /* Color de fondo para el ítem activo */
     border-radius: 4px; /* Esquinas redondeadas opcionales */
 }
+.disabled-row {
+  color: gray;
+  background-color: #f0f0f0;
+  opacity: 0.6;
+}

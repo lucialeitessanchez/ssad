@@ -41,6 +41,7 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.datepicker.DatePicker;
+import com.vaadin.flow.component.dependency.CssImport;
 import com.vaadin.flow.component.dependency.Uses;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
@@ -115,7 +116,9 @@ public class SituacionView extends Composite<VerticalLayout> {
     H5 listSituacionTittle;
     Grid<Situacion> gridSituacion;
     H5 listDerivacionTittle;
+    H5 listIntervencionTittle;
     Grid<Derivacion> gridDerivaciones;
+    Grid<Intervencion> gridIntervenciones;
 
     private Long id;
     
@@ -373,16 +376,22 @@ public class SituacionView extends Composite<VerticalLayout> {
         listSituacionTittle = new H5("Lista de situaciones");
         gridSituacion = new Grid<Situacion>(Situacion.class);
         gridSituacion.removeAllColumns();
-        gridSituacion.addColumn(Situacion::getReferencia).setHeader("Referencia").setWidth("60%");
-        gridSituacion.addColumn(situacion -> situacion.getFechaContacto().format(formatter)).setHeader("Fecha")
+        gridSituacion.addColumn(Situacion::getSituacionId).setHeader("Id situación").setWidth("20%");
+        gridSituacion.addColumn(Situacion::getReferencia).setHeader("Referencia").setWidth("40%");
+        gridSituacion.addColumn(situacion -> situacion.getFechaContacto().format(formatter)).setHeader("Fecha contacto")
                 .setWidth("25%");
-       /*  gridSituacion.addColumn(situacion -> {
-            boolean tiene = aas.tieneAdjuntos(
-                situacion.getSituacionId().longValue(),
-                "Situación"
-            );
-            return tiene ? "📎" : "";
-        }).setHeader("").setWidth("15%");*/
+        gridSituacion.addColumn(situacion -> 
+                situacion.getFechaBaja() != null 
+                    ? situacion.getFechaBaja().format(formatter) 
+                    : ""
+        ).setHeader("Baja").setWidth("25%");
+        gridSituacion.setClassNameGenerator(situacion -> {
+            if (situacion.getFechaBaja() != null) {
+                     return "disabled-row"; // Aplica clase CSS si tiene fecha de baja
+               }
+               return null;
+        });              
+
         gridSituacion.addComponentColumn(situacion -> {
             boolean tiene = aas.tieneAdjuntos(
                 situacion.getSituacionId().longValue(),
@@ -423,7 +432,23 @@ public class SituacionView extends Composite<VerticalLayout> {
             poblarCamposSituacion();
             derivarButton.setVisible(true);
             actualizarGridDerivacion();
+            actualizarGridIntervencion();
         });
+
+        //intervenciones
+        listIntervencionTittle = new H5("Intervenciones: Seleccione una situación");
+        gridIntervenciones = new Grid<Intervencion>();
+        gridIntervenciones.removeAllColumns();
+        gridIntervenciones.addColumn(intervencion -> intervencion.getFechaAlta().format(formatter)).setHeader("Fecha");
+        gridIntervenciones.addColumn(Intervencion::getAccionesASeguir).setHeader("Acciones a seguir");
+        gridIntervenciones.addColumn(intervencion -> 
+        intervencion.getFechaBaja() != null 
+            ? intervencion.getFechaBaja().format(formatter) 
+            : ""
+            ).setHeader("Baja").setWidth("25%");
+        gridIntervenciones.setVisible(false);
+       
+        ///////////////////////////////
         // derivaciones
         listDerivacionTittle = new H5("Derivaciones: Seleccione una situación");
         gridDerivaciones = new Grid<Derivacion>();
@@ -443,6 +468,7 @@ public class SituacionView extends Composite<VerticalLayout> {
         // dialog toda la info
         // fin derivaciones
         VerticalLayout verticalDerivaciones = new VerticalLayout(listDerivacionTittle, gridDerivaciones);
+        VerticalLayout verticalIntervenciones = new VerticalLayout(listIntervencionTittle, gridIntervenciones);
         nuevaSituacion.addClickListener(e -> {
             nuevaSituacion.setVisible(false);
             actualizarButton.setVisible(false);
@@ -560,7 +586,8 @@ public class SituacionView extends Composite<VerticalLayout> {
 
         layoutColListado = new VerticalLayout();
         VerticalLayout verticalSituaciones = new VerticalLayout(listSituacionTittle, gridSituacion);
-        layoutColListado.add(verticalSituaciones, verticalDerivaciones);
+        layoutColListado.add(verticalSituaciones,verticalIntervenciones, verticalDerivaciones);
+        
         layoutColListado.setWidth("58VW");
 
         actualizarGridSituaciones();
@@ -848,6 +875,13 @@ private void ventanaAdjuntos_param(Situacion situacion) {
         gridDerivaciones.setVisible(true);
     }
 
+    private void actualizarGridIntervencion() {
+        listIntervencionTittle.setText("Intervenciones de: " + situacionView.getReferencia());
+        //gridDerivaciones.setItems(derivacionService.obtenerDerivaciones(situacionView));
+        gridIntervenciones.setItems(intervencionService.obtenerPorSituacion(situacionView));
+        gridIntervenciones.setVisible(true);
+    }
+
     private void actualizarGridSituaciones() {
         situacionesList = situacionService.obtenerSituacions(fichaId);
      //   situacionesList = situacionService.obtenerSituacionsActivas(fichaId);
@@ -915,7 +949,12 @@ private void ventanaAdjuntos_param(Situacion situacion) {
                 .setHeader("Fecha")
                 .setWidth("18%");
         intervencionesGrid.addColumn(Intervencion::getAccionesASeguir).setHeader("Acciones a seguir")
-                .setWidth("82%");
+                .setWidth("62%");
+        intervencionesGrid.addColumn(intervencion -> 
+                intervencion.getFechaBaja() != null 
+                ? intervencion.getFechaBaja().format(formatter) 
+                : ""
+                ).setHeader("Baja").setWidth("25%");
         actualizarGridIntervenciones(intervencionesGrid);
         intervencionesGrid.asSingleSelect().addValueChangeListener(e -> {// o el select
             Intervencion seleccionada = e.getValue();
@@ -1148,7 +1187,7 @@ private void ventanaAdjuntos_param(Situacion situacion) {
 
     private void actualizarGridIntervenciones(Grid<Intervencion> intervencionesGrid) {
         //intervencionesGrid.setItems(intervencionService.obtenerPorSituacion(situacionView));
-        intervencionesGrid.setItems(intervencionService.obtenerPorSituacionActivas(situacionView));
+        intervencionesGrid.setItems(intervencionService.obtenerPorSituacion(situacionView));
         
     }
 

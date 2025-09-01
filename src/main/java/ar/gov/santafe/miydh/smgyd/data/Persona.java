@@ -8,9 +8,13 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.CascadeType;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 
 @Entity
@@ -133,6 +137,10 @@ public class Persona{
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "genero_nomencladora_id")
     private Nomencladora generoNomencladora;
+
+     @OneToMany(mappedBy = "persona", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MotivoFallecimiento> motivos = new ArrayList<>();
+
 
     public Persona(){
         
@@ -408,5 +416,8 @@ public class Persona{
     public void setCbu(String cbu) {
         this.cbu = cbu;
     }
+    // Getters y setters
+    public List<MotivoFallecimiento> getMotivos() { return motivos; }
+    public void setMotivos(List<MotivoFallecimiento> motivos) { this.motivos = motivos; }
 
 }

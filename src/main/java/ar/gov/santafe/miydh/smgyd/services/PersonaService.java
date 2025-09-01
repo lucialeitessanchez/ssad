@@ -79,8 +79,8 @@ private void darDeBajaFicha(Ficha ficha) {
         derivacionRepository.saveAll(derivaciones);
 
         // Dar de baja intervenciones de cada situación
-        //List<Intervencion> intervenciones = s.getIntervenciones(); // si está mapeado como @OneToMany
-        List<Intervencion> findBySituacionAndFechaBajaIsNull(Situacion s);
+        List<Intervencion> intervenciones = intervencionRepository.findBySituacion(s); // si está mapeado como @OneToMany
+      //  List<Intervencion> findBySituacionAndFechaBajaIsNull(Situacion s);
         if (intervenciones != null) {
             intervenciones.forEach(i -> i.setFechaBaja(LocalDateTime.now()));
             intervencionRepository.saveAll(intervenciones);
