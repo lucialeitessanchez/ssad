@@ -69,6 +69,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @PageTitle("Datos Personales")
 @Route(value = "datos-personales", layout = MainLayout.class)
@@ -149,8 +150,9 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
 
     // atributos de sesión
     private Integer fichaId;
+    private LocalDate fechafallecido;
     private Boolean fichaEditable;
-
+    Icon iconoMotivos = new Icon(VaadinIcon.INFO_CIRCLE);
     public DatosPersonalesView(NomencladoraService nomencladoraS, PersonaService personaS, LocalidadService localidadS,
             FichaService fichaS, PersonaConvivienteService pcS, ArchivoAdjuntoService aaService) {
         nomencladoraService = nomencladoraS;
@@ -164,6 +166,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
 
         try {
             fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
+            fechafallecido= (LocalDate) VaadinSession.getCurrent().getAttribute("fechaFallecimiento");
             // LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
             fichaEditable = (boolean) VaadinSession.getCurrent().getAttribute("editable");
             // buscar datos asociados a esta entidad mediante su servicio
@@ -183,7 +186,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
             });
             dialog.open(); // se agrega a la vista la ventana
         }
-
+        
         // ficha numero
         HorizontalLayout horiz1 = new HorizontalLayout();
         H5 fichaH5 = new H5("Ficha número: ");
@@ -195,11 +198,24 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         fichaTextField.setValue(String.valueOf(fichaId));
         getContent().setFlexGrow(1.0, horiz1);
         horiz1.addClassName(Gap.MEDIUM);
-        horiz1.setWidth("100%");
-        horiz1.setHeight("min-content");
+        // layout contenedor (vertical) para poner debajo el msj
+        VerticalLayout contFicha = new VerticalLayout();
+        contFicha.setPadding(false);
+        contFicha.setSpacing(false);
+        contFicha.setWidthFull();
+        contFicha.add(horiz1);
         horiz1.setAlignItems(Alignment.CENTER);
         horiz1.setJustifyContentMode(JustifyContentMode.END);
-        getContent().add(horiz1);
+ 
+            if (fechafallecido != null) {
+                Span fallecidaSpan = new Span("*Persona fallecida");
+                fallecidaSpan.getStyle().set("color", "red");
+                contFicha.setHorizontalComponentAlignment(FlexComponent.Alignment.END, fallecidaSpan);
+                contFicha.add(fallecidaSpan);
+            }
+
+            getContent().add(contFicha);
+            getContent().setFlexGrow(1.0, contFicha);
 
         // formulario
         FormLayout formLayout = new FormLayout();
@@ -276,8 +292,15 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
 
         // centro los elementos
         getContent().setAlignItems(Alignment.CENTER);
+        HorizontalLayout fechaLayout = new HorizontalLayout(fechaFallec, iconoMotivos);
+        fechaFallec.setWidthFull();
+        iconoMotivos.setSize("20px");
+        iconoMotivos.setColor("red");
+        iconoMotivos.getElement().setProperty("title", "Información sobre motivos");
+        fechaLayout.setWidth("100%");
+        fechaLayout.setAlignItems(FlexComponent.Alignment.CENTER);
         formLayout.add(apellidoT, nombreT, dniT,
-                cuilT, fechaNacT,fechaFallec, 
+                cuilT, fechaNacT,fechaLayout, 
                 comboBoxGenero, comboBoxOrientacion, cambioRegistral,
                 comboBoxEstadocivil, edadContacto, correoE,cbuT,
                 domicilioLegal,
@@ -305,6 +328,18 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         apellidoT.setValue(personaView.getApellido() != null ? personaView.getApellido() : "");
         fechaNacT.setValue(personaView.getFNac() != null ? personaView.getFNac() : LocalDate.of(1980, 01, 01));
         fechaFallec.setValue(personaView.getFFallec());
+        //fecha fallec
+     
+        iconoMotivos.setSize("20px"); // o "24px" según quieras
+        iconoMotivos.getStyle().set("cursor", "pointer");
+        iconoMotivos.setVisible(false); // inicialmente oculto
+
+        if (personaView.getFFallec() != null 
+                && !personaView.getMotivos().isEmpty()) {
+            iconoMotivos.setVisible(true);
+        } else {
+            iconoMotivos.setVisible(false);
+        }
         cuilT.setValue(personaView.getCuil() != null ? personaView.getCuil() : "");
         dniT.setValue(personaView.getNrodoc());
         correoE.setValue(personaView.getMail() != null ? personaView.getMail() : "");
@@ -314,26 +349,18 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         comboBoxLocalidadDoc.setValue(personaView.getLocalidadDni());
         calleLegalT.setValue(personaView.getCalleLegal() != null ? personaView.getCalleLegal() : "");
         alturaLegalT.setValue(personaView.getNroLegal() != null ? (double) personaView.getNroLegal() : 0); // Assuming
-                                                                                                           // it's a
-                                                                                                           // Double
-                                                                                                           // type
+
         comboBoxLocalidadReal.setValue(personaView.getLocalidadReal());
         calleResidenciaT.setValue(personaView.getCalleResidencia() != null ? personaView.getCalleResidencia() : "");
         alturaResidenciaT
                 .setValue(personaView.getNroResidencia() != null ? (double) personaView.getNroResidencia() : 0); // Assuming
-                                                                                                                 // it's
-                                                                                                                 // a
-                                                                                                                 // Double
-                                                                                                                 // type
+
         codigoAreaT.setValue(personaView.getCodArea() != null ? personaView.getCodArea() : "");
         telefonoT.setValue(personaView.getTelefono() != null ? personaView.getTelefono() : "");
         codigoAreaAlT.setValue(personaView.getCodAreaOtro() != null ? personaView.getCodAreaOtro() : "");
         telefonoAlT.setValue(personaView.getTelefonoOtro() != null ? personaView.getTelefonoOtro() : "");
         edadContacto.setValue(personaView.getEdad1erContacto() != null ? (double) personaView.getEdad1erContacto() : 0); // Assuming
-                                                                                                                         // it's
-                                                                                                                         // a
-                                                                                                                         // Double
-                                                                                                                         // type
+
         comboBoxGenero.setValue(personaView.getGeneroNomencladora());
         comboBoxOrientacion.setValue(personaView.getOrientacionSexualNomencladora());
         departamentoLegalT
@@ -352,11 +379,15 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         fechaFallec = new DatePicker("Fecha de fallecimiento");
 
          // Listener: cuando cambie la fecha de fallecimiento
-            fechaFallec.addValueChangeListener(event -> {
-                if (event.getValue() != null) { // sólo si se cargó una fecha
-                    abrirDialogMotivos();
-                }
-            });
+         fechaFallec.addValueChangeListener(event -> {
+            if (event.isFromClient() && event.getValue() != null ) {
+                abrirDialogMotivos(personaView);
+            }
+        });
+        // Listener:  del icono
+        iconoMotivos.addClickListener(e -> {
+            abrirDialogMotivos(personaView); // abre el diálogo mostrando los motivos ya guardados
+        });
         cuilT = new TextField("CUIL");
         dniT = new TextField("DNI");
         dniT.setEnabled(false);
@@ -488,7 +519,7 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
         inicializarGrid();
     }
 
-    private void abrirDialogMotivos() {
+    private void abrirDialogMotivos(Persona personaView) {
     Dialog dialog = new Dialog();
     dialog.setHeaderTitle("Seleccione motivos");
     // Hacer el dialog más grande
@@ -500,26 +531,36 @@ public class DatosPersonalesView extends Composite<VerticalLayout> {
     motivos.setLabel("Motivos de fallecimiento");
     motivos.setItems("Accidente", "Enfermedad", "Natural", "Otro");
 
-    Button guardar = new Button("Guardar", e -> {
-        Set<String> seleccionados = motivos.getSelectedItems();
-      // Limpiamos los motivos anteriores en la persona (solo en memoria)
-    personaView.getMotivos().clear();
-      // Creamos nuevos objetos MotivoFallecimiento y los asignamos a la persona
-    for (String desc : seleccionados) {
-        MotivoFallecimiento m = new MotivoFallecimiento();
-        m.setDescripcion(desc);
-        m.setPersona(personaView);
-        personaView.getMotivos().add(m);
-    }
+// 🔹 Precargar los motivos que ya tiene la persona
+    Set<String> seleccionados = personaView.getMotivos().stream()
+            .map(MotivoFallecimiento::getDescripcion)
+            .collect(Collectors.toSet());
+    motivos.setValue(seleccionados);
 
+    Button guardar = new Button("Guardar", e -> {
+        Set<String> nuevosSeleccionados = motivos.getSelectedItems();
+        List<MotivoFallecimiento> nuevosMotivos = new ArrayList<>();
+      
+        for (String desc : nuevosSeleccionados) {
+            MotivoFallecimiento m = new MotivoFallecimiento();
+            m.setDescripcion(desc);
+            m.setPersona(personaView);
+            nuevosMotivos.add(m);
+        }
+        personaView.setMotivos(nuevosMotivos);
     // Cerramos el dialog (no guardamos en BD todavía)
         dialog.close();
     });
+        // Leyenda al pie
+        Span leyenda = new Span("RECUERDE: No se guardará hasta confirmar en el formulario principal.");
+        leyenda.getStyle().set("font-size", "12px");
+        leyenda.getStyle().set("color", "gray");
 
     Button cancelar = new Button("Cancelar", e -> dialog.close());
-
+   
     HorizontalLayout acciones = new HorizontalLayout(guardar, cancelar);
-    dialog.add(motivos, acciones);
+    acciones.setJustifyContentMode(JustifyContentMode.END);
+    dialog.add(motivos, acciones,leyenda);
 
     dialog.open();
 }

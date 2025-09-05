@@ -13,6 +13,7 @@ import jakarta.annotation.security.RolesAllowed;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -33,6 +34,7 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.Notification.Position;
 import com.vaadin.flow.component.notification.NotificationVariant;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -65,6 +67,7 @@ public class EducaciónView extends Composite<VerticalLayout> {
 
     private Button buttonPrimary = new Button("Primary");
     private Integer fichaId;
+    private LocalDate fechafallecido;
     private Boolean fichaEditable;
     private TextField tallerCual = new TextField("Cual Taller");
     private ToggleButton sabeDelEmpa = new ToggleButton();
@@ -85,6 +88,7 @@ public class EducaciónView extends Composite<VerticalLayout> {
 
         try {
             fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
+            fechafallecido= (LocalDate) VaadinSession.getCurrent().getAttribute("fechaFallecimiento");
             // LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
             fichaEditable = (boolean) VaadinSession.getCurrent().getAttribute("editable");
             // buscar datos asociados a esta entidad mediante su servicio
@@ -122,11 +126,25 @@ public class EducaciónView extends Composite<VerticalLayout> {
         fichaTextField.setValue(String.valueOf(fichaId));
         getContent().setFlexGrow(1.0, horiz1);
         horiz1.addClassName(Gap.MEDIUM);
-        horiz1.setWidth("100%");
-        horiz1.setHeight("min-content");
+
+    // layout contenedor (vertical) para poner debajo el msj
+        VerticalLayout contFicha = new VerticalLayout();
+        contFicha.setPadding(false);
+        contFicha.setSpacing(false);
+        contFicha.setWidthFull();
+        contFicha.add(horiz1);
         horiz1.setAlignItems(Alignment.CENTER);
         horiz1.setJustifyContentMode(JustifyContentMode.END);
-        getContent().add(horiz1);
+ 
+            if (fechafallecido != null) {
+                Span fallecidaSpan = new Span("*Persona fallecida");
+                fallecidaSpan.getStyle().set("color", "red");
+                contFicha.setHorizontalComponentAlignment(FlexComponent.Alignment.END, fallecidaSpan);
+                contFicha.add(fallecidaSpan);
+            }
+
+            getContent().add(contFicha);
+            getContent().setFlexGrow(1.0, contFicha);
 
         cursaActualmente.setLabel("Cursa actualmente?");
         observaciones.setLabel("Observaciones");

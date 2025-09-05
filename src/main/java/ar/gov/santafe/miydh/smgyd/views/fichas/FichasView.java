@@ -14,6 +14,8 @@ import jakarta.annotation.security.RolesAllowed;
 
 import java.util.Map;
 import java.util.Set;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -37,6 +39,7 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.HeaderRow;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H5;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.Notification.Position;
@@ -124,6 +127,8 @@ public class FichasView extends Composite<VerticalLayout> {
         VerticalLayout busquedasVerticalLayout = new VerticalLayout(horiz1, horiz2);
 
         // busqueda de fichas preexistentes
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        
         gridFichas.addColumn(Ficha::getFichaId).setHeader("Nro Ficha");
         gridFichas.addColumn(ficha -> ficha.getEquipoEquipo().getNombreEquipo())
                 .setHeader("Equipo que ingresó la Ficha");
@@ -132,13 +137,26 @@ public class FichasView extends Composite<VerticalLayout> {
                 + ficha.getPersonaPersona().getNombre())
                 .setHeader("Titular")
                 .setWidth("20%");
+        gridFichas.addColumn(new ComponentRenderer<>(ficha -> {
+                                                                LocalDate fecha = ficha.getPersonaPersona().getFFallec();
+                                                                if (fecha != null) {
+                                                                    Span span = new Span(fecha.format(formatter));
+                                                                    span.getStyle().set("color", "red");
+                                                                    return span;
+                                                                } else {
+                                                                    return new Span(""); // vacío si es null
+                                                                }
+                                                            })).setHeader("Fallecido")
+                                                            .setWidth("25%");      
+        
         gridFichas.addComponentColumn(ficha -> {
             Button selectButton = new Button("Seleccionar");
             selectButton.addClickListener(e -> {
                 // Ficha seleccionada
                 fichaViewId = ficha.getFichaId();
+             //   DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
                 VaadinSession.getCurrent().setAttribute("fichaId", fichaViewId);
-
+                VaadinSession.getCurrent().setAttribute("fechaFallecimiento", ficha.getPersonaPersona().getFFallec());
                 // LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
                 Boolean editable = true;
                 VaadinSession.getCurrent().setAttribute("editable", editable);

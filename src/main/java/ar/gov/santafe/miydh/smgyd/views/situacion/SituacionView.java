@@ -29,6 +29,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.security.core.Authentication;
@@ -123,6 +124,7 @@ public class SituacionView extends Composite<VerticalLayout> {
     private Long id;
     
     private Integer fichaId;
+    private LocalDate fechafallecido;
     // private Boolean fichaEditable;
 
     public SituacionView(ArchivoAdjuntoService aaS, UserService userS, DerivacionService dService,
@@ -142,6 +144,7 @@ public class SituacionView extends Composite<VerticalLayout> {
 
         try {
             fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
+            fechafallecido= (LocalDate) VaadinSession.getCurrent().getAttribute("fechaFallecimiento");
             // LLAMAR A SERVICIO DE EQUIPOS PARA VER QUE PERMISOS TIENE
             // fichaEditable = (boolean)
             // VaadinSession.getCurrent().getAttribute("editable");
@@ -161,32 +164,38 @@ public class SituacionView extends Composite<VerticalLayout> {
             });
             dialog.open(); // se agrega a la vista la ventana
         }
-        // componentes ficha numero
-        HorizontalLayout layoutRow = new HorizontalLayout();
-        layoutRow.setAlignItems(FlexComponent.Alignment.CENTER);
-        H5 h5 = new H5();
-        h5.setText("Ficha número:");
-        layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
-        h5.setWidth("max-content");
-        TextField field = new TextField();
-        // field.setEnabled(false);
-        field.setReadOnly(true);
-        field.setLabel("Ficha número");
-        field.setValue(Integer.toString(fichaId));
-        layoutRow.setWidthFull();
-        layoutRow.setHeight("min-content");
-        layoutRow.setAlignItems(Alignment.CENTER);
-        layoutRow.setJustifyContentMode(JustifyContentMode.END);
-        layoutRow.setAlignSelf(FlexComponent.Alignment.END, h5);
-        h5.setWidth("max-content");
-        field.setLabel("");
-        field.setWidth("min-content");
-        field.getStyle().setBackgroundColor("#d2b4de"); // layoutColListado.setWidth("75%");
-        field.getStyle().setFontSize("18px");
+        /*----------------- */
+         // componentes ficha numero
+        HorizontalLayout horiz1 = new HorizontalLayout();
+        H5 fichaH5 = new H5("Ficha número: ");
+        TextField fichaTextField = new TextField();
+        fichaTextField.getStyle().setBackgroundColor("#d2b4de"); // color
+        fichaTextField.setReadOnly(true); // reborde
+        horiz1.add(fichaH5, fichaTextField);
+        horiz1.setWidthFull();
+        fichaTextField.setValue(String.valueOf(fichaId));
+        getContent().setFlexGrow(1.0, horiz1);
+        horiz1.addClassName(Gap.MEDIUM);
 
-        layoutRow.add(h5);
-        layoutRow.add(field);
-        getContent().add(layoutRow);
+        // layout contenedor (vertical) para poner debajo el msj
+        VerticalLayout contFicha = new VerticalLayout();
+        contFicha.setPadding(false);
+        contFicha.setSpacing(false);
+        contFicha.setWidthFull();
+        contFicha.add(horiz1);
+        horiz1.setAlignItems(Alignment.CENTER);
+        horiz1.setJustifyContentMode(JustifyContentMode.END);
+ 
+            if (fechafallecido != null) {
+                Span fallecidaSpan = new Span("*Persona fallecida");
+                fallecidaSpan.getStyle().set("color", "red");
+                contFicha.setHorizontalComponentAlignment(FlexComponent.Alignment.END, fallecidaSpan);
+                contFicha.add(fallecidaSpan);
+            }
+
+            getContent().add(contFicha);
+            getContent().setFlexGrow(1.0, contFicha);
+
         if(fichaId!=0){
             inicializarComponentes();
             layoutRowContenedor.setWidthFull();

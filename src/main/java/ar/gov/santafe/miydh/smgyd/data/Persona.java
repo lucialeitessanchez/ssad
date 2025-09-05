@@ -138,7 +138,7 @@ public class Persona{
     @JoinColumn(name = "genero_nomencladora_id")
     private Nomencladora generoNomencladora;
 
-     @OneToMany(mappedBy = "persona", cascade = CascadeType.ALL, orphanRemoval = true)
+     @OneToMany(mappedBy = "persona", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<MotivoFallecimiento> motivos = new ArrayList<>();
 
 

@@ -64,6 +64,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
     private final ArchivoAdjuntoService aas;
 
     private Integer fichaId;
+    private LocalDate fechafallecido;
     // private Boolean fichaEditable;
 
     private Beneficio beneficiosView;
@@ -94,6 +95,7 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         aas = aaService;
         try {
             fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
+            fechafallecido= (LocalDate) VaadinSession.getCurrent().getAttribute("fechaFallecimiento");
             // fichaEditable = (boolean)
             // VaadinSession.getCurrent().getAttribute("editable");
 
@@ -123,11 +125,24 @@ public class BeneficiosView extends Composite<VerticalLayout> {
         fichaTextField.setValue(String.valueOf(fichaId));
         getContent().setFlexGrow(1.0, horiz1);
         horiz1.addClassName(Gap.MEDIUM);
-        horiz1.setWidth("100%");
-        horiz1.setHeight("min-content");
-        horiz1.setAlignItems(Alignment.CENTER);
-        horiz1.setJustifyContentMode(JustifyContentMode.END);
-        getContent().add(horiz1);
+         // layout contenedor (vertical) para poner debajo el msj
+         VerticalLayout contFicha = new VerticalLayout();
+         contFicha.setPadding(false);
+         contFicha.setSpacing(false);
+         contFicha.setWidthFull();
+         contFicha.add(horiz1);
+         horiz1.setAlignItems(Alignment.CENTER);
+         horiz1.setJustifyContentMode(JustifyContentMode.END);
+  
+             if (fechafallecido != null) {
+                 Span fallecidaSpan = new Span("*Persona fallecida");
+                 fallecidaSpan.getStyle().set("color", "red");
+                 contFicha.setHorizontalComponentAlignment(FlexComponent.Alignment.END, fallecidaSpan);
+                 contFicha.add(fallecidaSpan);
+             }
+ 
+             getContent().add(contFicha);
+             getContent().setFlexGrow(1.0, contFicha);
 
         inicializarComponentes();
 

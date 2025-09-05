@@ -33,6 +33,7 @@ import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
+import com.vaadin.flow.component.formlayout.FormLayout.FormItem;
 import com.vaadin.flow.component.formlayout.FormLayout.ResponsiveStep;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
@@ -72,6 +73,7 @@ public class TrabajoView extends Composite<VerticalLayout> {
     private final PersonaService personaService;
 
     private Integer fichaId;
+    private LocalDate fechafallecido;
     private Persona persona;
     // private Boolean fichaEditable;
 
@@ -113,6 +115,7 @@ public class TrabajoView extends Composite<VerticalLayout> {
         personaService=personaS;
         try {
             fichaId = (int) VaadinSession.getCurrent().getAttribute("fichaId");
+            fechafallecido= (LocalDate) VaadinSession.getCurrent().getAttribute("fechaFallecimiento");
             // fichaEditable = (boolean)
             // VaadinSession.getCurrent().getAttribute("editable");
 
@@ -142,11 +145,25 @@ public class TrabajoView extends Composite<VerticalLayout> {
         fichaTextField.setValue(String.valueOf(fichaId));
         getContent().setFlexGrow(1.0, horiz1);
         horiz1.addClassName(Gap.MEDIUM);
-        horiz1.setWidth("100%");
-        horiz1.setHeight("min-content");
+
+        // layout contenedor (vertical) para poner debajo el msj
+        VerticalLayout contFicha = new VerticalLayout();
+        contFicha.setPadding(false);
+        contFicha.setSpacing(false);
+        contFicha.setWidthFull();
+        contFicha.add(horiz1);
         horiz1.setAlignItems(Alignment.CENTER);
         horiz1.setJustifyContentMode(JustifyContentMode.END);
-        getContent().add(horiz1);
+ 
+            if (fechafallecido != null) {
+                Span fallecidaSpan = new Span("*Persona fallecida");
+                fallecidaSpan.getStyle().set("color", "red");
+                contFicha.setHorizontalComponentAlignment(FlexComponent.Alignment.END, fallecidaSpan);
+                contFicha.add(fallecidaSpan);
+            }
+
+            getContent().add(contFicha);
+            getContent().setFlexGrow(1.0, contFicha);
 
         inicializarComponentes();
 
@@ -195,6 +212,8 @@ public class TrabajoView extends Composite<VerticalLayout> {
         // String fInicioCobro = beneficio ->
         // beneficio.getTipoBeneficioNomencladora().format(formatter);
         grid.addColumn(Trabajo::getCupoLaboral).setHeader("Cupo laboral");
+        grid.addColumn(Trabajo::getLugarCupoLaboral).setHeader("Lugar asignado");
+        grid.addColumn(Trabajo::getDiasHoraCupoLaboral).setHeader("Dias y hora");
         grid.addColumn(Trabajo::getObservaciones).setHeader("Observaciones");
 
         grid.addComponentColumn(item -> {
@@ -255,10 +274,12 @@ public class TrabajoView extends Composite<VerticalLayout> {
         comboBoxCupoLaboral.setItems("UNR", "Municipal", "Provincial");
         comboBoxTipoIngreso.setValue(lNomencladoras.get(0));
         TextField queCooperativa = new TextField("Nombre Cooperativa");
+        TextField lugarCupoLaboral = new TextField("Lugar asignado");
+        TextField diasHoraCupoLaboral = new TextField("Dias y hora");
         // HorizontalLayout r1 = new
         // HorizontalLayout(comboBoxTipoIngreso,queCooperativa,comboBoxCupoLaboral);
         observaciones = new TextField("Observaciones");
-
+        diasHoraCupoLaboral.setWidthFull();
         if (fichaId != 0) {
             FormLayout formLayout = new FormLayout();
             formLayout.setResponsiveSteps(
@@ -276,8 +297,15 @@ public class TrabajoView extends Composite<VerticalLayout> {
                 }
 
             });
-            formLayout.add(comboBoxTipoIngreso, queCooperativa, comboBoxCupoLaboral, observaciones);
-
+           
+            formLayout.add(comboBoxTipoIngreso, queCooperativa, comboBoxCupoLaboral, lugarCupoLaboral,diasHoraCupoLaboral);
+           
+            formLayout.setResponsiveSteps(
+                new FormLayout.ResponsiveStep("0", 2) // 2 columnas
+            );
+            // Fila de abajo: Observaciones
+            formLayout.add(observaciones);
+            formLayout.setColspan(observaciones, 2); // ocupa las 3 columnas → aparece abajo
             dialogLayout = new VerticalLayout(formLayout);
             hint = new Div();
             hint.setText("No se han agregado ingresos");
@@ -293,6 +321,8 @@ public class TrabajoView extends Composite<VerticalLayout> {
                 aTrabajo.setPersonaPersona(null);
                 aTrabajo.setTipoIngresoNomencladora(comboBoxTipoIngreso.getValue());
                 aTrabajo.setCupoLaboral(comboBoxCupoLaboral.getValue());
+                aTrabajo.setLugarCupoLaboral(lugarCupoLaboral.getValue());
+                aTrabajo.setDiasHoraCupoLaboral(diasHoraCupoLaboral.getValue());
                 aTrabajo.setCualCooperativa(queCooperativa.getValue());
                 aTrabajo.setObservaciones(observaciones.getValue());
                 aTrabajo.setPersonaPersona(persona);

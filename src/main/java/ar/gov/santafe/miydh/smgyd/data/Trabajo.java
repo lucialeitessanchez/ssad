@@ -37,6 +37,12 @@ public class Trabajo{
     private String cupoLaboral;
 
     @Column
+    private String lugarCupoLaboral;
+
+    @Column
+    private String diasHoraCupoLaboral;
+
+    @Column
     private Boolean pensionNoContributiva;
   
 
@@ -82,10 +88,28 @@ public class Trabajo{
         return cupoLaboral;
     }
 
+    public void setLugarCupoLaboral(final String lugarCupoLaboral) {
+        this.lugarCupoLaboral = lugarCupoLaboral;
+    }
+
+    public String getLugarCupoLaboral() {
+        return lugarCupoLaboral;
+    }
+
+    public void setDiasHoraCupoLaboral(final String diasHoraCupoLaboral) {
+        this.diasHoraCupoLaboral = diasHoraCupoLaboral;
+    }
+
+    public String getDiasHoraCupoLaboral() {
+        return diasHoraCupoLaboral;
+    }
+    
+
     public void setCupoLaboral(final String cupoLaboral) {
         this.cupoLaboral = cupoLaboral;
     }
 
+    
     public Boolean getPensionNoContributiva() {
         return pensionNoContributiva;
     }
