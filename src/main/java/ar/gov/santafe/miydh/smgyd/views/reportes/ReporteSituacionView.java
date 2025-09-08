@@ -446,7 +446,7 @@ public class PdfReporteSituaciones {
             // Tabla
             PdfPTable table = new PdfPTable(8); // Cambiá el número de columnas según tus campos
             table.setWidthPercentage(100);
-            table.setWidths(new int[]{2,2, 3, 4, 4, 2,4,2}); // proporciones de columnas
+            table.setWidths(new int[]{2,2, 3, 4, 4, 1,4,2}); // proporciones de columnas
             table.setHeaderRows(1); // Repetir encabezado en cada página
 
             // Encabezados
