@@ -15,22 +15,15 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-import com.lowagie.text.Chapter;
-import com.lowagie.text.Chunk;
-import com.lowagie.text.Document;
-import com.lowagie.text.DocumentException;
-import com.lowagie.text.Font;
-import com.lowagie.text.FontFactory;
-import com.lowagie.text.HeaderFooter;
-import com.lowagie.text.Paragraph;
-import com.lowagie.text.Phrase;
-import com.lowagie.text.pdf.PdfWriter;
 import com.lowagie.text.pdf.draw.DottedLineSeparator;
+import com.lowagie.text.*;
+import com.lowagie.text.pdf.*;
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.ScrollOptions.Alignment;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.charts.model.style.Color;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.datepicker.DatePicker;
@@ -42,6 +35,7 @@ import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.H4;
 import com.vaadin.flow.component.html.H5;
 import com.vaadin.flow.component.html.Header;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
@@ -55,12 +49,17 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.StreamRegistration;
 import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.theme.lumo.LumoUtility.Gap;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.html.Anchor;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.server.StreamResource;
 
 import ar.gov.santafe.miydh.smgyd.data.ArchivoAdjuntoDTO;
 import ar.gov.santafe.miydh.smgyd.data.Beneficio;
@@ -132,6 +131,8 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
         private Grid<Situacion> gridSituacion;
         private Integer totalItems;
         private H5 subTLista = new H5();
+        private Anchor downloadLink; // <-- declarada como atributo de la clase
+        private DateTimeFormatter formatter;
         HorizontalLayout layoutRowContenedor = new HorizontalLayout();
         VerticalLayout busqueda = new VerticalLayout();
         VerticalLayout resultado = new VerticalLayout();
@@ -222,10 +223,10 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                 layoutButton.setWidth("80%");
                 layoutButton.setJustifyContentMode(JustifyContentMode.END);
 
-                buttonPrimary.setText("Consultar");
+                buttonPrimary.setText("Consultar");               
                 buttonLimpiar.setText("Limpiar Filtros");
                 ;
-                layoutButton.add(buttonPrimary, buttonLimpiar);
+                layoutButton.add(buttonPrimary,buttonLimpiar);
 
                 r1.add(comboFichas, comboEquipo);
                 r2.add(nrodoc, comboMotivo);
@@ -245,6 +246,18 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                                         || comboLocalidad.getValue() != null) {
 
                                 actualizarGridSituaciones();
+
+                                List<Situacion> situaciones = gridSituacion.getListDataView().getItems().toList();
+                                ByteArrayInputStream pdfStream = PdfReporteSituaciones.generarReporte(situaciones);
+        
+                                StreamResource resource = new StreamResource("reporte.pdf", () -> pdfStream);
+                            
+                                downloadLink = new Anchor(resource, "Descargar PDF");
+                                downloadLink.getElement().setAttribute("download", true);
+                            
+                                // Lo agregás al layout, no a la view directa
+                                layoutButton.add(downloadLink);
+                                downloadLink.setVisible(true);
                         } else {
                                 Notification notification = new Notification(
                                                 "Debe ingresar al menos un parámetro de búsqueda", 3000,
@@ -255,6 +268,7 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                                 return;
                         }
                 });
+               
                 buttonLimpiar.addClickListener(e -> {
                         comboFichas.setValue(null);
                         comboEquipo.setValue(null);
@@ -265,22 +279,36 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                         comboLocalidad.setValue(null);
 
                         inicializarGridSituaciones();
+                        // Ocultar el link de descarga
+    //if (downloadLink != null) {
+                        downloadLink.setVisible(false);
+    //}
                 });
-                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yy");
+                formatter = DateTimeFormatter.ofPattern("dd/MM/yy");
                 gridSituacion = new Grid<Situacion>(Situacion.class);
                 gridSituacion.removeAllColumns();
+                gridSituacion.addColumn(new ComponentRenderer<>(situacion -> {
+                        if (situacion.getFicha().getPersonaPersona().getFFallec() != null) {
+                                String fecha = situacion.getFicha().getPersonaPersona().getFFallec().format(formatter);
+                                Span span = new Span(fecha);
+                                span.getStyle().set("color", "red"); // pone el texto en rojo
+                                return span;
+                        } else {
+                                return new Span(""); // vacío si no hay fecha
+                        }
+                        })).setHeader("Fallec")
+                        .setAutoWidth(true);
                 gridSituacion.addColumn(situacion -> situacion.getFechaBaja() != null
                                 ? situacion.getFechaBaja().format(formatter)
                                 : null).setHeader("Baja")
                                 .setAutoWidth(true);
                 gridSituacion.addColumn(situacion -> situacion.getFechaContacto().format(formatter)).setHeader("Fecha")
-                                .setAutoWidth(true);
-
+                .setWidth("15%");
                 gridSituacion.addColumn(situacion -> situacion.getEquipo().getNombreEquipo()).setHeader("Equipo")
-                                .setWidth("30%");
+                                .setWidth("25%");
                 gridSituacion.addColumn(situacion -> situacion.getMotivoContactoNomencladora().getDescripcion())
                                 .setHeader("Motivo contacto")
-                                .setWidth("35%");
+                                .setWidth("30%");
                 gridSituacion.addColumn(Situacion::getReferencia).setHeader("Referencia")
                                 .setWidth("30%");
                 gridSituacion.addColumn(situacion -> situacion.getFicha().getFichaId()).setHeader("Ficha")
@@ -362,7 +390,7 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
 
                 Grid<Intervencion> intervencionesGrid = new Grid<Intervencion>(Intervencion.class);
                 intervencionesGrid.removeAllColumns();
-                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+                formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
                 intervencionesGrid.addColumn(intervencion -> intervencion.getFechaBaja() != null
                                 ? intervencion.getFechaBaja().format(formatter)
                                 : null).setHeader("Baja")
@@ -390,5 +418,84 @@ public class ReporteSituacionView extends Composite<VerticalLayout> {
                 intervencionesDialog.getFooter().add(salirButton);
                 intervencionesDialog.open();
         }
+
+
+public class PdfReporteSituaciones {
+
+    public static ByteArrayInputStream generarReporte(List<Situacion> situaciones) {
+
+        // Documento en horizontal
+        Document document = new Document(PageSize.A4.rotate());
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+        try {
+            PdfWriter writer = PdfWriter.getInstance(document, out);
+             // Asignás tu clase de encabezado/pie existente
+           writer.setPageEvent(new HeaderFooterPageEvent()); // <-- reemplazá con el nombre real de tu clase
+            document.open();
+
+            // Título
+            Paragraph espacio = new Paragraph("\n\n"); // tantos \n como necesites
+            document.add(espacio);
+            Font tituloFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10);
+            Paragraph titulo = new Paragraph("Reporte de Situaciones", tituloFont);
+            titulo.setAlignment(Element.ALIGN_CENTER);
+            titulo.setSpacingAfter(20);
+            document.add(titulo);
+
+            // Tabla
+            PdfPTable table = new PdfPTable(8); // Cambiá el número de columnas según tus campos
+            table.setWidthPercentage(100);
+            table.setWidths(new int[]{2,2, 3, 4, 4, 2,4,2}); // proporciones de columnas
+            table.setHeaderRows(1); // Repetir encabezado en cada página
+
+            // Encabezados
+            Font headFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD,10);
+               String[] headers = {"Fallec","Fecha", "Equipo", "Motivo contacto", "Referencia", "Ficha", "Titular", "Nro documento"};
+                for (String h : headers) {
+                        PdfPCell hcell = new PdfPCell(new Phrase(h, headFont));
+                        hcell.setHorizontalAlignment(Element.ALIGN_CENTER);
+                        hcell.setBackgroundColor(java.awt.Color.LIGHT_GRAY);
+                        table.addCell(hcell);
+                }
+                Font cellFont = FontFactory.getFont(FontFactory.HELVETICA,10);
+            // Filas con datos
+            for (Situacion s : situaciones) {
+                
+                LocalDate fecha = s.getFechaAlta(); // ejemplo
+                String fechaFormateada = "";
+                if (fecha != null) {
+                        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+                        fechaFormateada = fecha.format(formatter);
+                }
+                LocalDate fechaF = s.getFicha().getPersonaPersona().getFFallec(); // ejemplo
+                String fechaFFormateada = "";
+                Font rojo = FontFactory.getFont(FontFactory.HELVETICA, 10, Font.NORMAL, java.awt.Color.RED);
+                if (fechaF != null) {
+                        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+                        fechaFFormateada = fechaF.format(formatter);
+                }
+                table.addCell(new PdfPCell(new Phrase(fechaFFormateada,rojo)));
+                table.addCell(new PdfPCell(new Phrase(String.valueOf(fechaFormateada),cellFont)));
+                table.addCell(new PdfPCell(new Phrase(s.getEquipo().getNombreEquipo(),cellFont)));
+                table.addCell(new PdfPCell(new Phrase(s.getMotivoContactoNomencladora().getDescripcion(),cellFont)));
+                table.addCell(new PdfPCell(new Phrase(s.getReferencia(),cellFont)));
+                table.addCell(new PdfPCell(new Phrase(String.valueOf(s.getFicha().getFichaId()),cellFont)));
+                String nombre =s.getFicha().getPersonaPersona().getApellido() + ", "+s.getFicha().getPersonaPersona().getNombre();
+                table.addCell(new PdfPCell(new Phrase(nombre,cellFont)));
+                table.addCell(new PdfPCell(new Phrase(s.getFicha().getPersonaPersona().getNrodoc(),cellFont )));
+            
+            }
+            document.add(table);
+            document.close();
+
+        } catch (DocumentException ex) {
+            ex.printStackTrace();
+        }
+
+        return new ByteArrayInputStream(out.toByteArray());
+    }
+}
+
 
 }

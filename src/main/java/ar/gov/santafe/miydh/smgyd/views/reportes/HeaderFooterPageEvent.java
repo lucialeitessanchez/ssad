@@ -69,6 +69,6 @@ public class HeaderFooterPageEvent extends PdfPageEventHelper{
         textCell.addElement(innerTable);
         table.addCell(textCell);
 
-        table.writeSelectedRows(0, -1, document.leftMargin(), document.getPageSize().getTop() - 20, writer.getDirectContent());
+        table.writeSelectedRows(0,-1, document.leftMargin(), document.getPageSize().getTop() - 20, writer.getDirectContent());
     }
 }
