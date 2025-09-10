@@ -9,6 +9,7 @@ import ar.gov.santafe.miydh.smgyd.data.Intervencion;
 import ar.gov.santafe.miydh.smgyd.data.Ficha;
 import ar.gov.santafe.miydh.smgyd.data.Nomencladora;
 import ar.gov.santafe.miydh.smgyd.data.Situacion;
+import ar.gov.santafe.miydh.smgyd.data.UiUtils;
 import ar.gov.santafe.miydh.smgyd.data.User;
 import ar.gov.santafe.miydh.smgyd.services.FichaService;
 import ar.gov.santafe.miydh.smgyd.services.NomencladoraService;
@@ -110,8 +111,8 @@ public class SituacionView extends Composite<VerticalLayout> {
     Button nuevaSituacion, cancelarNuevaSituacion;
     H5 situacionTittle;
     HorizontalLayout intervencionDerivacHorizontalLayout;
-    Button intervencionButton, crearButton, actualizarButton, verAgregarAdjuntoButton;
-
+   // Button intervencionButton, crearButton, actualizarButton, verAgregarAdjuntoButton;
+    HorizontalLayout filaBotonesLayout;
     // componentes listSituacion
 
     H5 listSituacionTittle;
@@ -126,6 +127,12 @@ public class SituacionView extends Composite<VerticalLayout> {
     private Integer fichaId;
     private LocalDate fechafallecido;
     // private Boolean fichaEditable;
+    private Button derivarButton;
+    private Button crearButton;
+    private Button intervencionButton;
+    private Button verAgregarAdjuntoButton;
+    private Button actualizarButton;
+    HorizontalLayout intervencionDerivacHorizontalLayout_B;
 
     public SituacionView(ArchivoAdjuntoService aaS, UserService userS, DerivacionService dService,
             IntervencionService intervencionS, FichaService fichaS, NomencladoraService nomecladoraS,
@@ -191,18 +198,63 @@ public class SituacionView extends Composite<VerticalLayout> {
                 fallecidaSpan.getStyle().set("color", "red");
                 contFicha.setHorizontalComponentAlignment(FlexComponent.Alignment.END, fallecidaSpan);
                 contFicha.add(fallecidaSpan);
-            }
+            } 
 
             getContent().add(contFicha);
             getContent().setFlexGrow(1.0, contFicha);
 
         if(fichaId!=0){
-            inicializarComponentes();
-            layoutRowContenedor.setWidthFull();
+                inicializarComponentes();
+                layoutRowContenedor.setWidthFull();
+                layoutColSituacion.setWidth("50%"); 
+                layoutColSituacion.setHeight(null); // 👈 importante
 
-            getContent().add(layoutRowContenedor);
-            layoutRowContenedor.add(layoutColSituacion, layoutColListado);
+                // Columna derecha → que se estire
+                layoutColListado.setWidth("50%");
+                layoutColListado.setHeightFull(); // este sí puede crecer
+            VerticalLayout mainLayout = new VerticalLayout();
+
+            // Fila 1 → botones
+            intervencionButton.setVisible(true);
+            verAgregarAdjuntoButton.setVisible(true);
+            intervencionDerivacHorizontalLayout_B = new HorizontalLayout( nuevaSituacion);
+            intervencionDerivacHorizontalLayout_B.setWidthFull();
+            
+            // Fila 2 → tus dos columnas
+            HorizontalLayout layoutRowContenedor = new HorizontalLayout(
+                layoutColSituacion, layoutColListado
+            );
+            layoutRowContenedor.setWidthFull();
+            layoutRowContenedor.setFlexGrow(1, layoutColSituacion);
+            layoutRowContenedor.setFlexGrow(1, layoutColListado);
+            
+            // Armo el orden: primero botones, después columnas
+            mainLayout.add(intervencionDerivacHorizontalLayout_B, layoutRowContenedor);
+            mainLayout.setSizeFull();
+            getContent().add(mainLayout);
+
+                // 🔹 Listener para mostrar botones al seleccionar
+            gridSituacion.addSelectionListener(event -> {
+                if (event.getFirstSelectedItem().isPresent()) {
+                    derivarButton.setVisible(true);
+                    intervencionButton.setVisible(true);
+                    verAgregarAdjuntoButton.setVisible(true);
+
+                    // También los agrego al layout si no estaban
+                    if (!intervencionDerivacHorizontalLayout_B.getChildren()
+                            .anyMatch(c -> c.equals(derivarButton))) {
+                        intervencionDerivacHorizontalLayout_B.add(
+                            derivarButton, intervencionButton, verAgregarAdjuntoButton
+                        );
+                    }
+                } else {
+                    derivarButton.setVisible(false);
+                    intervencionButton.setVisible(false);
+                    verAgregarAdjuntoButton.setVisible(false);
+                }
+            });
         }
+
     }
 
     private void poblarCamposSituacion() {
@@ -230,11 +282,11 @@ public class SituacionView extends Composite<VerticalLayout> {
         nuevaSituacion = new Button("Crear una nueva situación");
         nuevaSituacion.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         nuevaSituacion.setIcon(VaadinIcon.PLUS_SQUARE_O.create());
-        Button derivarButton = new Button("Derivar esta situación");
+        derivarButton = new Button("Derivar esta situación");
         derivarButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         derivarButton.setIcon(VaadinIcon.ROAD_BRANCH.create());
         derivarButton.setVisible(false);
-        HorizontalLayout rowCrearDerivar = new HorizontalLayout(nuevaSituacion, derivarButton);
+        HorizontalLayout rowCrearDerivar = new HorizontalLayout(nuevaSituacion);
         cancelarNuevaSituacion = new Button("Cancelar");
         cancelarNuevaSituacion.setVisible(false);
         actualizarButton = new Button("Actualizar Situación");
@@ -258,12 +310,12 @@ public class SituacionView extends Composite<VerticalLayout> {
                         Position.TOP_CENTER);
                 notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                 notification.open();
-            } else if (!verificaTieneSituacionEquipo(situacionView)) {
+            } /*else if (!verificaTieneSituacionEquipo(situacionView)) {
                 Notification notification = new Notification("El equipo al que pertenece no posee esta situación", 4000,
                         Position.TOP_CENTER);
                 notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                 notification.open();
-            } else {
+            } else {*/
                 try {
                     situacionService.actualizarSituacion(situacionView);
                 } catch (Exception l) {
@@ -277,7 +329,7 @@ public class SituacionView extends Composite<VerticalLayout> {
                         Position.TOP_CENTER);
                 notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS); // Cambiar el color a verde
                 notification.open();
-            }
+           // }
 
         });
         crearButton.setVisible(false);
@@ -288,8 +340,8 @@ public class SituacionView extends Composite<VerticalLayout> {
         verAgregarAdjuntoButton = new Button("Ver o agregar archivos adjuntos");
         verAgregarAdjuntoButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         verAgregarAdjuntoButton.setIcon(VaadinIcon.FILE_SEARCH.create());
-        intervencionDerivacHorizontalLayout = new HorizontalLayout(intervencionButton, verAgregarAdjuntoButton);
-        intervencionDerivacHorizontalLayout.setVisible(false);
+        intervencionButton.setVisible(false);
+        verAgregarAdjuntoButton.setVisible(false);
 
         HorizontalLayout layoutRow1 = new HorizontalLayout();
 
@@ -338,8 +390,9 @@ public class SituacionView extends Composite<VerticalLayout> {
         observacionesTextArea.setValueChangeMode(ValueChangeMode.EAGER);
 
         observacionesTextArea.setWidthFull();
-
-        intervencionDerivacHorizontalLayout = new HorizontalLayout(intervencionButton, verAgregarAdjuntoButton);
+        observacionesTextArea.setHeight("100px"); // 
+        
+        intervencionDerivacHorizontalLayout = new HorizontalLayout(nuevaSituacion);
         intervencionDerivacHorizontalLayout.setVisible(false);
         referenciaTextField.setVisible(false);
         fechaContactoDatePicker.setVisible(false);
@@ -353,7 +406,7 @@ public class SituacionView extends Composite<VerticalLayout> {
         descripcionSituacionTextArea.setValue("");
         observacionesTextArea.setValue("");
         layoutRow1.addClassName(Gap.MEDIUM);
-        layoutRow1.setWidth("95%");
+        layoutRow1.setWidth("60%");
         layoutRow1.getStyle().set("flex-grow", "1");
 
         fechaContactoDatePicker.setWidth("300px");
@@ -373,34 +426,20 @@ public class SituacionView extends Composite<VerticalLayout> {
         HorizontalLayout rowFechaTipoContacto = new HorizontalLayout(fechaContactoDatePicker, comboTipoContacto);
         HorizontalLayout rowEquipoIntegEquipo = new HorizontalLayout(comboEquipo, comboIntegEquipo);
 
-        HorizontalLayout layoutRow7 = new HorizontalLayout();
+       // HorizontalLayout layoutRow7 = new HorizontalLayout();
         actualizarButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-        layoutRow7.setJustifyContentMode(JustifyContentMode.END);
-        layoutRow7.add(actualizarButton);
-        layoutRow7.setVisible(true);
-        layoutColSituacion.add(rowCrearDerivar, intervencionDerivacHorizontalLayout, situacionTittle,
+       // layoutRow7.setJustifyContentMode(JustifyContentMode.END);
+        //layoutRow1.add(actualizarButton);
+        //layoutRow7.setVisible(true);
+        layoutColSituacion.add(rowCrearDerivar, situacionTittle,
                 referenciaTextField, rowFechaTipoContacto, rowEquipoIntegEquipo, comboMotivo,
-                descripcionSituacionTextArea, observacionesTextArea, layoutButtonNuevaSituacion, layoutRow7);
+                descripcionSituacionTextArea, observacionesTextArea,actualizarButton, layoutButtonNuevaSituacion);
+// Asegurás que el botón se alinee al final de la columna izquierda
+layoutColSituacion.setAlignSelf(FlexComponent.Alignment.END, actualizarButton);                
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         listSituacionTittle = new H5("Lista de situaciones");
         gridSituacion = new Grid<Situacion>(Situacion.class);
         gridSituacion.removeAllColumns();
-        gridSituacion.addColumn(Situacion::getSituacionId).setHeader("Id situación").setWidth("20%");
-        gridSituacion.addColumn(Situacion::getReferencia).setHeader("Referencia").setWidth("40%");
-        gridSituacion.addColumn(situacion -> situacion.getFechaContacto().format(formatter)).setHeader("Fecha contacto")
-                .setWidth("25%");
-        gridSituacion.addColumn(situacion -> 
-                situacion.getFechaBaja() != null 
-                    ? situacion.getFechaBaja().format(formatter) 
-                    : ""
-        ).setHeader("Baja").setWidth("25%");
-        gridSituacion.setClassNameGenerator(situacion -> {
-            if (situacion.getFechaBaja() != null) {
-                     return "disabled-row"; // Aplica clase CSS si tiene fecha de baja
-               }
-               return null;
-        });              
-
         gridSituacion.addComponentColumn(situacion -> {
             boolean tiene = aas.tieneAdjuntos(
                 situacion.getSituacionId().longValue(),
@@ -417,7 +456,22 @@ public class SituacionView extends Composite<VerticalLayout> {
             } else {
                 return new Span("");
             }
-        }).setHeader("").setWidth("18%");
+        }).setHeader("").setWidth("15%");
+        gridSituacion.addColumn(Situacion::getSituacionId).setHeader("Id situación").setWidth("15%");
+        gridSituacion.addColumn(Situacion::getReferencia).setHeader("Referencia").setWidth("35%");
+        gridSituacion.addColumn(situacion -> situacion.getFechaContacto().format(formatter)).setHeader("Fecha contacto")
+                .setWidth("25%");
+        gridSituacion.addColumn(situacion -> 
+                situacion.getFechaBaja() != null 
+                    ? situacion.getFechaBaja().format(formatter) 
+                    : ""
+        ).setHeader("Baja").setWidth("25%");
+        gridSituacion.setClassNameGenerator(situacion -> {
+            if (situacion.getFechaBaja() != null) {
+                     return "disabled-row"; // Aplica clase CSS si tiene fecha de baja
+               }
+               return null;
+        });              
         
         gridSituacion.addItemClickListener(item -> {
             situacionView = item.getItem();
@@ -436,7 +490,7 @@ public class SituacionView extends Composite<VerticalLayout> {
             descripcionSituacionTextArea.setValue("");
             observacionesTextArea.setVisible(true);
             actualizarButton.setVisible(true);
-            layoutRow7.setVisible(true);
+          //  layoutRow7.setVisible(true);
 
             poblarCamposSituacion();
             derivarButton.setVisible(true);
@@ -482,7 +536,7 @@ public class SituacionView extends Composite<VerticalLayout> {
             nuevaSituacion.setVisible(false);
             actualizarButton.setVisible(false);
             cancelarNuevaSituacion.setVisible(true);
-            layoutRow7.setVisible(false);
+           // layoutRow7.setVisible(false);
             crearButton.setVisible(true);
             derivarButton.setVisible(false);
 
@@ -531,6 +585,7 @@ public class SituacionView extends Composite<VerticalLayout> {
             descripcionSituacionTextArea.setVisible(false);
             observacionesTextArea.setVisible(false);
             intervencionDerivacHorizontalLayout.setVisible(false);
+            nuevaSituacion.setVisible(true);
 
         });
         crearButton.addClickListener(e -> {
@@ -1049,12 +1104,12 @@ private void ventanaAdjuntos_param(Situacion situacion) {
             }
             equipoUsr = comboEquipo.getValue();
             integranteEquipoUsr = comboIntegEquipo.getValue();
-            if (!verificaTieneSituacionEquipo(situacionView)) {
+         /*    if (!verificaTieneSituacionEquipo(situacionView)) {
                 Notification notification = new Notification("El equipo al que pertenece no posee esta situación", 4000,
                         Position.TOP_CENTER);
                 notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                 notification.open();
-            } else if (flag) {
+            } else if (flag) {*/
                 if (intervencionService.crearIntervencion(fechaIntervencion, situacionView, accionesAseguir,
                         observaciones, equipoUsr, integranteEquipoUsr, "Intervención")) {
                     Notification notification = new Notification("La intervención se guardó correctamente", 3000,
@@ -1070,7 +1125,7 @@ private void ventanaAdjuntos_param(Situacion situacion) {
                     notification.open();
                 }
                 actualizarGridIntervenciones(intervencionesGrid);
-            }
+            //}
         });
 
         intervencionesDialog.add(nuevaIntervencionButton, cuerpo);
