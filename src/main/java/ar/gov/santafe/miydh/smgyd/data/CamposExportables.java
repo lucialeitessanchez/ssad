@@ -9,8 +9,9 @@ public class CamposExportables {
 
     static {
         CAMPOS.put("ID Situación", s -> s.getSituacionId());
+        CAMPOS.put("Nro ficha", s -> s.getFicha().getFichaId());
         CAMPOS.put("Apellido", s -> s.getFicha().getPersonaPersona().getApellido());
-        CAMPOS.put("Nombre", s -> s.getFicha().getPersonaPersona().getNombre());
+        CAMPOS.put("Apellido", s -> s.getFicha().getPersonaPersona().getNombre());
         CAMPOS.put("Documento", s -> s.getFicha().getPersonaPersona().getNrodoc());
         CAMPOS.put("Fecha Fallecimiento", s -> {
             if (s.getFicha().getPersonaPersona().getFFallec() != null) {
@@ -19,8 +20,10 @@ public class CamposExportables {
                 );
             }
             return "";
-        });
-        CAMPOS.put("Motivo", s -> s.getMotivoContactoNomencladora().getDescripcion());
+        });        
         // 👉 acá vas sumando todos los campos que quieras exponer
+        CAMPOS.put("Motivo de contacto", s -> s.getMotivoContactoNomencladora().getDescripcion());
+        CAMPOS.put("Fecha de contacto", s -> s.getFechaContacto());
+        CAMPOS.put("Referencia", s -> s.getReferencia());
     }
 }

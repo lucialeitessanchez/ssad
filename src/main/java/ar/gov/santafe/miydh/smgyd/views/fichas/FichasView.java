@@ -95,7 +95,7 @@ public class FichasView extends Composite<VerticalLayout> {
         layoutRow.setHeight("min-content");
         layoutRow.setAlignItems(Alignment.CENTER);
         layoutRow.setJustifyContentMode(JustifyContentMode.END);
-        
+     
         idFichafield.getStyle().setBackgroundColor("#d2b4de"); // color
         layoutRow.setWidth("100%");
         layoutRow.add(h5, idFichafield);
