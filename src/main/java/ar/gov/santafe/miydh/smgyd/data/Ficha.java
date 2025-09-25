@@ -244,6 +244,31 @@ public class Ficha {
         this.fichaSituacions = fichaSituacions;
     }
 
+    //getter conveniencia para exportar
+    public Salud getPrimerSalud() {
+        if (fichaSaluds != null && !fichaSaluds.isEmpty()) {
+            return fichaSaluds.iterator().next();
+        }
+        return null;
+    }
+
+    // Getter conveniencia para exportar o usar como campo único
+    public Vivienda getPrimerVivienda() {
+        if (fichaViviendas != null && !fichaViviendas.isEmpty()) {
+            return fichaViviendas.iterator().next();
+        }
+        return null;
+    }
+
+ // Getter conveniencia para exportar o usar como campo único
+    public Educacion getPrimerEducacion() {
+        if (fichaEducacions != null && !fichaEducacions.isEmpty()) {
+            return fichaEducacions.iterator().next();
+        }
+        return null;
+    }
+
+
 
 
 }

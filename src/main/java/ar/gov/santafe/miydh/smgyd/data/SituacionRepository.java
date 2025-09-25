@@ -21,6 +21,7 @@ public interface SituacionRepository extends JpaRepository<Situacion, Long>, Sit
 
 
     List<Situacion>findByParametros(BusquedaSituacionesDTO busquedaSituacionesDTO);
+
    
     
 }
