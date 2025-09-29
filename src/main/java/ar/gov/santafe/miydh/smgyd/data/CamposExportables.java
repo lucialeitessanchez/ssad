@@ -84,27 +84,78 @@ public class CamposExportables {
         });    
         //vivienda
         
-        //beneficios
-        CAMPOS.put("beneficios", s -> s.getFicha().getfichaBeneficios().stream()
-        .map(b -> b.getTipoBeneficioNomencladora() != null ? b.getTipoBeneficioNomencladora().getDescripcion() : "")
-        .filter(desc -> !desc.isBlank()) // para evitar strings vacíos
-        .collect(Collectors.joining("; ")));
+        // Beneficios
+        CAMPOS.put("beneficios", s -> {
+                if (s.getFicha() != null && s.getFicha().getfichaBeneficios() != null) {
+                    return s.getFicha().getfichaBeneficios().stream()
+                            .map(b -> b.getTipoBeneficioNomencladora() != null
+                                    ? b.getTipoBeneficioNomencladora().getDescripcion()
+                                    : "Sin tipo")
+                            .filter(desc -> !desc.isBlank())
+                            .collect(Collectors.toCollection(LinkedHashSet::new)) // <-- elimina duplicados manteniendo orden
+                            .stream()
+                            .collect(Collectors.joining("- "));
+                }
+                return "Sin dato";
+        });
 
-        //educacion
-        CAMPOS.put("maxNivelEstudios",s -> s.getFicha().getPrimerEducacion().getMaxNivelEstudiosNomencladora().getDescripcion());
+           //educacion
+     //   CAMPOS.put("maxNivelEstudios",s -> s.getFicha().getPrimerEducacion().getMaxNivelEstudiosNomencladora().getDescripcion());
+        CAMPOS.put("maxNivelEstudios", s -> {
+            Educacion edu = s.getFicha().getPrimerEducacion();
+            if (edu != null && edu.getMaxNivelEstudiosNomencladora() != null) {
+                return edu.getMaxNivelEstudiosNomencladora().getDescripcion();
+            }
+            return ""; // vacío si no hay datos
+        }); 
         CAMPOS.put("cursa",s -> s.getFicha().getPrimerEducacion().getCursaActualmente());
-        
-        //trabajo
-        CAMPOS.put("trabajos", s -> s.getFicha().getfichaTrabajoes().stream()
-        .map(t -> t.getTipoIngresoNomencladora() != null ? t.getTipoIngresoNomencladora().getDescripcion() : "")
-        .filter(desc -> !desc.isBlank()) // para evitar strings vacíos
-        .collect(Collectors.joining("; ")));
+       
+      // Trabajos
+        CAMPOS.put("trabajos", s -> {
+            if (s.getFicha() != null && s.getFicha().getfichaTrabajoes() != null) {
+                return s.getFicha().getfichaTrabajoes().stream()
+                        .map(b -> b.getTipoIngresoNomencladora() != null
+                                ? b.getTipoIngresoNomencladora().getDescripcion()
+                                : "Sin tipo")
+                        .filter(desc -> !desc.isBlank())
+                        .collect(Collectors.toCollection(LinkedHashSet::new)) // <-- elimina duplicados manteniendo orden
+                        .stream()
+                        .collect(Collectors.joining("- "));
+            }
+            return "Sin dato";
+        });
 
         //redafectiva
-        CAMPOS.put("redAfectiva", s -> s.getFicha().getfichaRedAfectivas().stream()
-        .map(a -> a.getRelacion())
-        .collect(Collectors.joining("; ")));
-
+        CAMPOS.put("redAfectiva", s -> {
+            try {
+                if (s.getFicha() == null) return "Sin dato";
+                var reds = s.getFicha().getfichaRedAfectivas();
+                if (reds == null || reds.isEmpty()) return "Sin dato";
+        
+                return reds.stream()
+                        .map(r -> r != null && r.getRelacion() != null ? r.getRelacion().trim() : "Sin tipo")
+                        .filter(desc -> !desc.isBlank())
+                        .distinct()
+                        .collect(Collectors.joining("- "));
+        
+            } catch (org.hibernate.LazyInitializationException e) {
+                return "Sin dato"; // o "No cargado"
+            }
+        });
+     /*   CAMPOS.put("redAfectiva", s -> {
+            if (s.getFicha() == null) {
+                return "Sin dato";
+            }
+            var reds = s.getFicha().getfichaRedAfectivas();
+            if (reds == null || reds.isEmpty()) {
+                return "Sin dato";
+            }
+        
+            return reds.stream()
+                    .map(r -> r != null && r.getRelacion() != null ? r.getRelacion().trim() : "Sin tipo")
+                    .filter(desc -> !desc.isBlank())
+                    .collect(Collectors.joining("- "));
+        });*/
         //situaciones
         CAMPOS.put("motivoContacto", s -> s.getMotivoContactoNomencladora().getDescripcion());
         CAMPOS.put("fechaContacto", s -> s.getFechaContacto());

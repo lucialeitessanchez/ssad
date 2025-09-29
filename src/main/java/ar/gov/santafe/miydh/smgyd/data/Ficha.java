@@ -268,7 +268,13 @@ public class Ficha {
         return null;
     }
 
-
+//getter conveniencia para exportar
+public Beneficio getPrimerBeneficio() {
+    if (fichaBeneficios!= null && !fichaBeneficios.isEmpty()) {
+        return fichaBeneficios.iterator().next();
+    }
+    return null;
+}
 
 
 }

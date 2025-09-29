@@ -4,6 +4,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.checkbox.CheckboxGroup;
+
 import com.vaadin.flow.component.checkbox.CheckboxGroupVariant;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Composite;
@@ -71,6 +72,7 @@ public class ReporteObservatorioView extends Composite<VerticalLayout> {
     alias.put("Atencion por salud mental", "atencionSaludMental");
     alias.put("Consumo de sustancias", "consumoSustancias");
     alias.put("Tratamiento por consumo", "tratConsumo");
+    alias.put("Beneficios", "beneficios");    
     alias.put("Max Nivel Educativo", "maxNivelEstudios");
     alias.put("Cursa", "cursa");
     alias.put("Trabajos", "trabajos");
@@ -123,19 +125,16 @@ public class ReporteObservatorioView extends Composite<VerticalLayout> {
         //VerticalLayout colVivienda = crearColumna.apply("Vivienda",
         //        java.util.List.of("Tipo Vivienda", "Tenencia", "Servicios Básicos"));
         VerticalLayout colBeneficios = crearColumna.apply("Beneficios",
-                java.util.List.of("Tipo beneficio"));
+                java.util.List.of("Beneficios"));
         VerticalLayout colEducacion = crearColumna.apply("Educación",
-                java.util.List.of("Max Nivel Educativo", "Cursaba"));
+                java.util.List.of("Max Nivel Educativo", "Cursa"));
         VerticalLayout colTrabajo = crearColumna.apply("Trabajo",
-                java.util.List.of("Tipo Ingreso"));
+                java.util.List.of("Trabajos"));
         VerticalLayout colRedAfectiva = crearColumna.apply("Red Afectiva",
-                java.util.List.of("Tipo de relacion"));
+                java.util.List.of("Red afectiva"));
         VerticalLayout colSituaciones = crearColumna.apply("Situaciones",
                 java.util.List.of("Motivo de contacto", "Fecha de contacto", "Equipo"));
         
-
-
-
         // --- Agregar columnas a la fila ---
         row.add(colPersonales, colSalud, colBeneficios,
                 colEducacion, colTrabajo, colRedAfectiva, colSituaciones);
@@ -218,14 +217,25 @@ private void marcarCheckboxes(Component c, boolean marcado) {
     }
 }
 
-// Función para agregar checkbox "Todos" arriba de la columna
+// Función para agregar checkbox "Todos" a la columna
 private void agregarTodosCheckbox(VerticalLayout columna) {
     Checkbox todos = new Checkbox("Todos");
-    todos.addValueChangeListener(event -> {
-        boolean marcado = event.getValue();        // true = marcar, false = desmarcar
-        marcarCheckboxes(columna, marcado);        // <-- Llamada que marca/desmarca
-    });
-    columna.add(todos); // lo pone arriba
+
+    columna.getChildren()
+            .filter(c -> c instanceof CheckboxGroup<?>)
+            .map(c -> (CheckboxGroup<String>) c)   // cast controlado
+            .findFirst()
+            .ifPresent(cg -> {
+                todos.addValueChangeListener(event -> {
+                    if (event.getValue()) {
+                        cg.setValue(new HashSet<>(cg.getListDataView().getItems().toList()));
+                    } else {
+                        cg.clear();
+                    }
+                });
+            });
+
+    columna.add(todos); // o columna.addComponentAtIndex(1, todos);
 }
 
 }
