@@ -70,15 +70,28 @@ public class ReporteObservatorioView extends Composite<VerticalLayout> {
     alias.put("Genero","genero");
     alias.put("Orientacion sexual","orientacionSexual");
     alias.put("Cambio registral", "cambioRegistral");
+    alias.put("Estado civil", "estadoCivil"); 
+    alias.put("Fecha nacimiento","fNac");
+    alias.put("Edad", "edad");     
     alias.put("Fecha Fallec", "fechaFallecimiento");
     alias.put("Obra Social", "obraSocial");
     alias.put("Cirugía modif corp", "cirugiaModifCorp");
     alias.put("Trat de hormonizacion", "tratHormonizacion");
+    alias.put("Cual Trat de hormonizacion", "cualTratHormonizacion");
     alias.put("Persona con discapacidad", "personaDiscapacidad");
+    alias.put("Cual discapacidad", "cualDiscapacidad");
+    alias.put("Tiene CUD", "tieneCud");
     alias.put("Atencion por salud mental", "atencionSaludMental");
     alias.put("Consumo de sustancias", "consumoSustancias");
     alias.put("Tratamiento por consumo", "tratConsumo");
     alias.put("Baja S", "bajaSalud");
+    alias.put ("Tipo Vivienda","tipoVivienda");
+    alias.put ("Condicion Vivienda","condicionVivienda");
+    alias.put ("Zona Vivienda","zonaVivienda");
+    alias.put ("Condicion Baño","condicionBanio");
+    alias.put ("Agua","agua");
+    alias.put ("Gas","gas");
+    alias.put ("Luz","luz");
     alias.put("Beneficios", "beneficios");   
     alias.put("Baja B", "bajaBeneficio");   
     alias.put("Max Nivel Educativo", "maxNivelEstudios");
@@ -130,12 +143,13 @@ public class ReporteObservatorioView extends Composite<VerticalLayout> {
         
         // --- Crear todas las columnas ---
         VerticalLayout colPersonales = crearColumna.apply("Datos Personales",
-                java.util.List.of("Departamento", "Localidad", "Nro Ficha", "Genero","Orientacion Sexual","Cambio registral", "Fecha Fallec","Baja Pers"));
+                java.util.List.of("Departamento", "Localidad", "Nro Ficha", "Genero","Orientacion Sexual","Cambio registral","Fecha nacimiento","Edad", "Fecha Fallec","Baja Pers"));
         VerticalLayout colSalud = crearColumna.apply("Salud",
-                java.util.List.of("Obra Social", "Cirugía modif corp", "Trat de hormonizacion","Persona con discapacidad",
-                "Atencion por salud mental","Consumo de sustancias","Tratamiento por consumo","Baja S"));
-        //VerticalLayout colVivienda = crearColumna.apply("Vivienda",
-        //        java.util.List.of("Tipo Vivienda", "Tenencia", "Servicios Básicos"));
+                java.util.List.of("Obra Social", "Cirugía modif corp", "Trat de hormonizacion","Cual Trat de hormonizacion","Persona con discapacidad",
+                "Cual Discapacidad","Tiene CUD","Atencion por salud mental","Consumo de sustancias","Tratamiento por consumo","Baja S"));
+        VerticalLayout colVivienda = crearColumna.apply("Vivienda",
+                java.util.List.of("Tipo Vivienda", "Condicion Vivienda", "Zona Vivienda",
+        "Condicion Baño","Agua","Gas","Luz"));
         VerticalLayout colBeneficios = crearColumna.apply("Beneficios",
                 java.util.List.of("Beneficios","Baja B"));
         VerticalLayout colEducacion = crearColumna.apply("Educación",
@@ -148,12 +162,12 @@ public class ReporteObservatorioView extends Composite<VerticalLayout> {
                 java.util.List.of("Motivo de contacto", "Fecha de contacto", "Equipo","Baja Sit"));
         
         // --- Agregar columnas a la fila ---
-        row.add(colPersonales, colSalud, colBeneficios,
+        row.add(colPersonales, colSalud, colVivienda,colBeneficios,
                 colEducacion, colTrabajo, colRedAfectiva, colSituaciones);
     
  
         // Aplicar a todas tus columnas
-        for (VerticalLayout col : List.of(colPersonales, colSalud, colBeneficios, colEducacion,
+        for (VerticalLayout col : List.of(colPersonales, colSalud, colVivienda,colBeneficios, colEducacion,
                 colTrabajo, colRedAfectiva, colSituaciones)) {
                     
                     agregarTodosCheckbox(col);

@@ -1,6 +1,8 @@
 
 package ar.gov.santafe.miydh.smgyd.data;
 
+import java.time.LocalDate;
+import java.time.Period;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -27,6 +29,22 @@ public class CamposExportables {
         CAMPOS.put("genero", s -> s.getFicha().getPersonaPersona().getGeneroNomencladora().getDescripcion());
         CAMPOS.put("orientacionSexual", s -> s.getFicha().getPersonaPersona().getOrientacionSexualNomencladora().getDescripcion());
         CAMPOS.put("cambioRegistral", s -> s.getFicha().getPersonaPersona().getCambioRegistral());
+        CAMPOS.put("estadoCivil", s -> s.getFicha().getPersonaPersona().getEstadoCivil());
+        CAMPOS.put("fNac", s -> {
+            if (s.getFicha().getPersonaPersona().getFNac() != null) {
+                return s.getFicha().getPersonaPersona().getFNac().format(
+                        java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")
+                );
+            }
+            return "";            
+        });     
+        CAMPOS.put("edad", s -> {
+            LocalDate fechaNacimiento = s.getFicha().getPersonaPersona().getFNac();
+            if (fechaNacimiento == null) {
+                return "Sin dato";
+            }
+            return String.valueOf(Period.between(fechaNacimiento, LocalDate.now()).getYears());
+        });
         CAMPOS.put("fechaFallecimiento", s -> {
             if (s.getFicha().getPersonaPersona().getFFallec() != null) {
                 return s.getFicha().getPersonaPersona().getFFallec().format(
@@ -60,6 +78,7 @@ public class CamposExportables {
             }
             return "Sin dato";
         });      
+        CAMPOS.put("cualTratHormonizacion", s -> s.getFicha().getPrimerSalud().getTratCual());
         CAMPOS.put("personaDiscapacidad", s -> {
             if (s.getFicha() != null 
                 && s.getFicha().getPrimerSalud() != null
@@ -68,6 +87,8 @@ public class CamposExportables {
             }
             return "Sin dato";
         });    
+        CAMPOS.put("cualDiscapacidad", s -> s.getFicha().getPrimerSalud().getDiscapacidadCual());
+        CAMPOS.put("tieneCud", s -> s.getFicha().getPrimerSalud().getCertificadoCud());
         CAMPOS.put("atencionSaludMental", s -> {
             if (s.getFicha() != null 
                 && s.getFicha().getPrimerSalud() != null
@@ -93,6 +114,13 @@ public class CamposExportables {
             return "Sin dato";
         });    
         //vivienda
+        CAMPOS.put("tipoVivienda",s -> s.getFicha().getPrimerVivienda().getTipoViviendaNomencladora().getDescripcion());
+        CAMPOS.put("zonaVivienda",s -> s.getFicha().getPrimerVivienda().getZonaVivienda());
+        CAMPOS.put("condicionVivienda",s -> s.getFicha().getPrimerVivienda().getCondicionViviendaNomencladora().getDescripcion());
+        CAMPOS.put("condicionBanio",s -> s.getFicha().getPrimerVivienda().getCondicionBaO());
+        CAMPOS.put("agua",s -> s.getFicha().getPrimerVivienda().getAgua());
+        CAMPOS.put("gas",s -> s.getFicha().getPrimerVivienda().getGas());
+        CAMPOS.put("luz",s -> s.getFicha().getPrimerVivienda().getLuz());
         
         // Beneficios
         CAMPOS.put("beneficios", s -> {
