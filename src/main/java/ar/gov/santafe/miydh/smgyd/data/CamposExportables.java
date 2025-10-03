@@ -11,7 +11,8 @@ public class CamposExportables {
     static {// 👉 acá vas sumando todos los campos que quieras exponer
         //Datos personales
         CAMPOS.put("departamento", s -> 
-        s.getFicha().getPersonaPersona().getLocalidadReal() != null &&
+        s.getFicha().getPersonaPersona().getLocalidadReal() != null 
+        && s.getFicha().getPersonaPersona().getFechaBaja() !=null &&
         s.getFicha().getPersonaPersona().getLocalidadReal().getDepartamento() != null
             ? s.getFicha().getPersonaPersona().getLocalidadReal().getDepartamento()
             : "Sin departamento"
@@ -23,6 +24,8 @@ public class CamposExportables {
                 : "Sin localidad"
         );
         CAMPOS.put("nroFicha", s -> s.getFicha().getFichaId());
+        CAMPOS.put("genero", s -> s.getFicha().getPersonaPersona().getGeneroNomencladora().getDescripcion());
+        CAMPOS.put("orientacionSexual", s -> s.getFicha().getPersonaPersona().getOrientacionSexualNomencladora().getDescripcion());
         CAMPOS.put("cambioRegistral", s -> s.getFicha().getPersonaPersona().getCambioRegistral());
         CAMPOS.put("fechaFallecimiento", s -> {
             if (s.getFicha().getPersonaPersona().getFFallec() != null) {
@@ -30,8 +33,15 @@ public class CamposExportables {
                         java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")
                 );
             }
-            return "";
+            return "";            
         });      
+        CAMPOS.put("bajaPersona", s -> {
+            var fecha = s.getFicha().getPersonaPersona().getFechaBaja();
+         //   if (fecha == null) return "Sin dato";
+        
+            return fecha.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        });
+
         //salud
         CAMPOS.put("obraSocial", s -> {
             if (s.getFicha() != null 

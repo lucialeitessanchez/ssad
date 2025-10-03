@@ -22,6 +22,8 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.StreamResource;
 import jakarta.annotation.security.RolesAllowed;
+
+//import org.hibernate.mapping.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import ar.gov.santafe.miydh.smgyd.data.Situacion;
 import ar.gov.santafe.miydh.smgyd.services.SituacionExportService;
@@ -35,10 +37,11 @@ import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.HashMap;
+import java.util.Set;       // ✅ este es el correcto
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.stream.Collectors;
-
 
 @PageTitle("Reportes")
 @Route(value = "reporteObservatorio", layout = MainLayout.class)
@@ -62,7 +65,10 @@ public class ReporteObservatorioView extends Composite<VerticalLayout> {
     alias = new HashMap<>();
     alias.put("Departamento", "departamento");
     alias.put("Localidad", "localidad");
+    alias.put("Baja Pers", "bajaPersona");
     alias.put("Nro Ficha", "nroFicha");
+    alias.put("Genero","genero");
+    alias.put("Orientacion sexual","orientacionSexual");
     alias.put("Cambio registral", "cambioRegistral");
     alias.put("Fecha Fallec", "fechaFallecimiento");
     alias.put("Obra Social", "obraSocial");
@@ -72,14 +78,20 @@ public class ReporteObservatorioView extends Composite<VerticalLayout> {
     alias.put("Atencion por salud mental", "atencionSaludMental");
     alias.put("Consumo de sustancias", "consumoSustancias");
     alias.put("Tratamiento por consumo", "tratConsumo");
-    alias.put("Beneficios", "beneficios");    
+    alias.put("Baja S", "bajaSalud");
+    alias.put("Beneficios", "beneficios");   
+    alias.put("Baja B", "bajaBeneficio");   
     alias.put("Max Nivel Educativo", "maxNivelEstudios");
     alias.put("Cursa", "cursa");
+    alias.put("Baja E", "bajaEducacion");   
     alias.put("Trabajos", "trabajos");
+    alias.put("Baja T", "bajaTrabajo");   
     alias.put("Red afectiva", "redAfectiva");
+    alias.put("Baja RA", "bajaRedA");   
     alias.put("Motivo de contacto", "motivoContacto");
     alias.put("Fecha de contacto", "fechaContacto");
     alias.put("Equipo", "equipo");
+    alias.put("Baja Sit", "bajaSituacion");   
     // agregá los demás campos si hace falta
 
         HorizontalLayout layoutTitulo = new HorizontalLayout();
@@ -118,52 +130,94 @@ public class ReporteObservatorioView extends Composite<VerticalLayout> {
         
         // --- Crear todas las columnas ---
         VerticalLayout colPersonales = crearColumna.apply("Datos Personales",
-                java.util.List.of("Departamento", "Localidad", "Nro Ficha", "Cambio registral", "Fecha Fallec"));
+                java.util.List.of("Departamento", "Localidad", "Nro Ficha", "Genero","Orientacion Sexual","Cambio registral", "Fecha Fallec","Baja Pers"));
         VerticalLayout colSalud = crearColumna.apply("Salud",
                 java.util.List.of("Obra Social", "Cirugía modif corp", "Trat de hormonizacion","Persona con discapacidad",
-                "Atencion por salud mental","Consumo de sustancias","Tratamiento por consumo"));
+                "Atencion por salud mental","Consumo de sustancias","Tratamiento por consumo","Baja S"));
         //VerticalLayout colVivienda = crearColumna.apply("Vivienda",
         //        java.util.List.of("Tipo Vivienda", "Tenencia", "Servicios Básicos"));
         VerticalLayout colBeneficios = crearColumna.apply("Beneficios",
-                java.util.List.of("Beneficios"));
+                java.util.List.of("Beneficios","Baja B"));
         VerticalLayout colEducacion = crearColumna.apply("Educación",
-                java.util.List.of("Max Nivel Educativo", "Cursa"));
+                java.util.List.of("Max Nivel Educativo", "Cursa","Baja E"));
         VerticalLayout colTrabajo = crearColumna.apply("Trabajo",
-                java.util.List.of("Trabajos"));
+                java.util.List.of("Trabajos","Baja T"));
         VerticalLayout colRedAfectiva = crearColumna.apply("Red Afectiva",
-                java.util.List.of("Red afectiva"));
+                java.util.List.of("Red afectiva","Baja RA"));
         VerticalLayout colSituaciones = crearColumna.apply("Situaciones",
-                java.util.List.of("Motivo de contacto", "Fecha de contacto", "Equipo"));
+                java.util.List.of("Motivo de contacto", "Fecha de contacto", "Equipo","Baja Sit"));
         
         // --- Agregar columnas a la fila ---
         row.add(colPersonales, colSalud, colBeneficios,
                 colEducacion, colTrabajo, colRedAfectiva, colSituaciones);
-        
-
-// Aplicar a todas tus columnas
-for (VerticalLayout col : List.of(colPersonales, colSalud, colBeneficios, colEducacion,
-        colTrabajo, colRedAfectiva, colSituaciones)) {
-    agregarTodosCheckbox(col);
-}
+    
+ 
+        // Aplicar a todas tus columnas
+        for (VerticalLayout col : List.of(colPersonales, colSalud, colBeneficios, colEducacion,
+                colTrabajo, colRedAfectiva, colSituaciones)) {
+                    
+                    agregarTodosCheckbox(col);
+                    List<String> seleccionados = new ArrayList<>();
+                    col.getChildren()
+                    .filter(c -> c instanceof CheckboxGroup<?>)
+                    .map(c -> (CheckboxGroup<String>) c)
+                    .findFirst()
+                    .ifPresent(cg -> {
+                        // Detectar item Baja de esta columna
+                        String bajaItem = cg.getListDataView().getItems()
+                                .filter(i -> i.startsWith("Baja"))
+                                .findFirst()
+                                .orElse(null);
+            
+                        // Todos los items seleccionados menos Baja
+                        Set<String> seleccionSinBaja = cg.getSelectedItems().stream()
+                                .filter(i -> !i.equals(bajaItem))
+                                .collect(Collectors.toSet());
+            
+                        if (!seleccionSinBaja.isEmpty() && bajaItem != null) {
+                            // Si seleccionó al menos un item (sin Baja), agregamos los items y la Baja
+                            seleccionados.addAll(seleccionSinBaja);
+                            seleccionados.add(bajaItem);
+                        }
+                    });
+           
+        }
 
         // --- Botón Exportar ---
         Button exportButton = new Button("Exportar CSV", e -> {
-            List<String> seleccionados = new ArrayList<>();
-        
-            for (VerticalLayout col : java.util.List.of(
-                    colPersonales, colSalud, colBeneficios,
-                    colEducacion, colTrabajo, colRedAfectiva, colSituaciones)) {
-        
-                for (Component comp : col.getChildren().toList()) {
-                    if (comp instanceof CheckboxGroup<?> cg) {
-                        cg.getSelectedItems().forEach(item -> {
-                            // Mapeo usando ALIAS
-                            String key = alias.getOrDefault(item.toString(), item.toString());
-                            seleccionados.add(key);
+            LinkedHashSet<String> seleccionados = new LinkedHashSet<>();
+
+        // --- Recorre todas las columnas en el orden natural ---
+        for (VerticalLayout col : List.of(
+                colPersonales, colSalud, colBeneficios, colEducacion,
+                colTrabajo, colRedAfectiva, colSituaciones)) {
+
+            col.getChildren()
+                .filter(c -> c instanceof CheckboxGroup<?>)
+                .map(c -> (CheckboxGroup<String>) c)
+                .findFirst()
+                .ifPresent(cg -> {
+                    String bajaItem = cg.getListDataView().getItems()
+                            .filter(i -> i.startsWith("Baja"))
+                            .findFirst()
+                            .orElse(null);
+
+                    // 🔹 Agregar ítems en el orden en que aparecen en el CheckboxGroup
+                    cg.getListDataView().getItems()
+                        .filter(i -> !"Todos".equals(i) && !i.equals(bajaItem))
+                        .forEach(item -> {
+                            if (cg.getSelectedItems().contains(item)) {
+                                String key = alias.getOrDefault(item, item);
+                                seleccionados.add(key);
+                            }
                         });
+
+                    // 🔹 Al final de la columna, agregamos la Baja (si estaba seleccionada)
+                    if (bajaItem != null && cg.getSelectedItems().contains(bajaItem)) {
+                        seleccionados.add(bajaItem);
                     }
-                }
-            }
+                });
+        }
         
             BusquedaSituacionesDTO dto = new BusquedaSituacionesDTO();
            // List<Situacion> situaciones = situacionService.obtenerPorParametros(dto);
@@ -171,7 +225,7 @@ for (VerticalLayout col : List.of(colPersonales, colSalud, colBeneficios, colEdu
             //ByteArrayInputStream csvStream = CsvExporter.exportar(situaciones, seleccionados);
 
               // Usamos el service transaccional
-            ByteArrayInputStream csvStream = situacionExportService.exportarCSV(dto, seleccionados);
+            ByteArrayInputStream csvStream = situacionExportService.exportarCSV(dto,  new ArrayList<>(seleccionados));
         
             StreamResource resource = new StreamResource("reporte.csv", () -> csvStream);
           // --- Crear el Anchor con botón dentro ---
@@ -206,36 +260,61 @@ for (VerticalLayout col : List.of(colPersonales, colSalud, colBeneficios, colEdu
     }        
 
      // Función recursiva usando getComponentCount() / getComponentAt()
-private void marcarCheckboxes(Component c, boolean marcado) {
-    if (c instanceof Checkbox cb) {
-        cb.setValue(marcado);
-    } else if (c instanceof com.vaadin.flow.component.orderedlayout.FlexComponent hc) {
-        int count = ((FlexComponent) hc).getComponentCount();
-        for (int i = 0; i < count; i++) {
-            marcarCheckboxes(((FlexComponent) hc).getComponentAt(i), marcado);
+        private void marcarCheckboxes(Component c, boolean marcado) {
+            if (c instanceof Checkbox cb) {
+                cb.setValue(marcado);
+            } else if (c instanceof com.vaadin.flow.component.orderedlayout.FlexComponent hc) {
+                int count = ((FlexComponent) hc).getComponentCount();
+                for (int i = 0; i < count; i++) {
+                    marcarCheckboxes(((FlexComponent) hc).getComponentAt(i), marcado);
+                }
+            }
         }
-    }
-}
 
-// Función para agregar checkbox "Todos" a la columna
-private void agregarTodosCheckbox(VerticalLayout columna) {
-    Checkbox todos = new Checkbox("Todos");
+        // Función para agregar checkbox "Todos" a la columna
+        private void agregarTodosCheckbox(VerticalLayout columna) {
+            Checkbox todos = new Checkbox("Todos");
 
-    columna.getChildren()
-            .filter(c -> c instanceof CheckboxGroup<?>)
-            .map(c -> (CheckboxGroup<String>) c)   // cast controlado
-            .findFirst()
-            .ifPresent(cg -> {
-                todos.addValueChangeListener(event -> {
-                    if (event.getValue()) {
-                        cg.setValue(new HashSet<>(cg.getListDataView().getItems().toList()));
-                    } else {
-                        cg.clear();
+            columna.getChildren()
+                .filter(c -> c instanceof CheckboxGroup<?>)
+                .map(c -> (CheckboxGroup<String>) c)
+                .findFirst()
+                .ifPresent(cg -> {
+                    // Detectar item Baja
+                    String bajaItem = cg.getListDataView().getItems()
+                            .filter(i -> i.startsWith("Baja"))
+                            .findFirst()
+                            .orElse(null);
+
+                    if (bajaItem != null) {
+                        // Deshabilitar Baja para que no se pueda tocar manualmente
+                        cg.setItemEnabledProvider(item -> !item.equals(bajaItem));
+
+                        // Escuchar cambios de selección para marcar/destildar Baja automáticamente
+                        cg.addValueChangeListener(event -> {
+                            Set<String> selected = new HashSet<>(event.getValue());
+                            if (selected.isEmpty()) {
+                                cg.deselect(bajaItem);
+                            } else {
+                                cg.select(bajaItem);
+                            }
+                        });
                     }
-                });
-            });
 
-    columna.add(todos); // o columna.addComponentAtIndex(1, todos);
-}
+                    // Lógica del checkbox "Todos"
+                    todos.addValueChangeListener(event -> {
+                        Set<String> itemsAMarcar = cg.getListDataView().getItems()
+                                .filter(item -> !item.equals(bajaItem))
+                                .collect(Collectors.toSet());
+                        if (event.getValue()) {
+                            cg.setValue(itemsAMarcar); // marcar todos los items (Baja se tildará automáticamente)
+                        } else {
+                            cg.clear(); // destildar todos (Baja se destildará automáticamente)
+                        }
+                    });
+                });
+
+        columna.add(todos);
+        }
 
 }

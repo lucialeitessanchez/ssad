@@ -12,7 +12,7 @@ public class CsvExporter {
 
             // Encabezados
             writer.println(String.join(";", camposSeleccionados));
-            System.out.println("Claves en CAMPOS: " + CamposExportables.CAMPOS.keySet());
+           
             // Filas
             for (Situacion s : situaciones) {
                 List<String> fila = camposSeleccionados.stream()
@@ -25,7 +25,7 @@ public class CsvExporter {
                                 "' para situacion ID=" + s.getSituacionId() + 
                                 " -> " + e.getClass().getSimpleName() + ": " + e.getMessage());
                                 e.printStackTrace(System.err);
-                                return "Error1";
+                                return " ";
                             }
                         })
                         .toList();
