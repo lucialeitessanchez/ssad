@@ -18,8 +18,7 @@ public class CamposExportables {
         s.getFicha().getPersonaPersona().getLocalidadReal().getDepartamento() != null
             ? s.getFicha().getPersonaPersona().getLocalidadReal().getDepartamento()
             : "Sin departamento"
-        );
-    
+        );    
         CAMPOS.put("localidad", s -> 
             s.getFicha().getPersonaPersona().getLocalidadReal() != null
                 ? s.getFicha().getPersonaPersona().getLocalidadReal().getLocalidad()
@@ -28,7 +27,14 @@ public class CamposExportables {
         CAMPOS.put("nroFicha", s -> s.getFicha().getFichaId());
         CAMPOS.put("genero", s -> s.getFicha().getPersonaPersona().getGeneroNomencladora().getDescripcion());
         CAMPOS.put("orientacionSexual", s -> s.getFicha().getPersonaPersona().getOrientacionSexualNomencladora().getDescripcion());
-        CAMPOS.put("cambioRegistral", s -> s.getFicha().getPersonaPersona().getCambioRegistral());
+        //CAMPOS.put("cambioRegistral", s -> s.getFicha().getPersonaPersona().getCambioRegistral());
+        CAMPOS.put("cambioRegistral", s -> {
+            if (s.getFicha() != null 
+                && s.getFicha().getPersonaPersona().getCambioRegistral() != null) {
+                return s.getFicha().getPersonaPersona().getCambioRegistral()? "Sí" : "No";
+            }
+            return "Sin dato";
+        });  
         CAMPOS.put("estadoCivil", s -> s.getFicha().getPersonaPersona().getEstadoCivil());
         CAMPOS.put("fNac", s -> {
             if (s.getFicha().getPersonaPersona().getFNac() != null) {
@@ -89,6 +95,14 @@ public class CamposExportables {
         });    
         CAMPOS.put("cualDiscapacidad", s -> s.getFicha().getPrimerSalud().getDiscapacidadCual());
         CAMPOS.put("tieneCud", s -> s.getFicha().getPrimerSalud().getCertificadoCud());
+        CAMPOS.put("tieneCud", s -> {
+            if (s.getFicha() != null 
+                && s.getFicha().getPrimerSalud() != null
+                && s.getFicha().getPrimerSalud().getCertificadoCud() != null) {
+                return s.getFicha().getPrimerSalud().getCertificadoCud() ? "Sí" : "No";
+            }
+            return "Sin dato";
+        });
         CAMPOS.put("atencionSaludMental", s -> {
             if (s.getFicha() != null 
                 && s.getFicha().getPrimerSalud() != null
@@ -126,9 +140,19 @@ public class CamposExportables {
         CAMPOS.put("beneficios", s -> {
                 if (s.getFicha() != null && s.getFicha().getfichaBeneficios() != null) {
                     return s.getFicha().getfichaBeneficios().stream()
-                            .map(b -> b.getTipoBeneficioNomencladora() != null
-                                    ? b.getTipoBeneficioNomencladora().getDescripcion()
-                                    : "Sin tipo")
+                            .map(b  ->{
+                                String tipo = (b.getTipoBeneficioNomencladora() != null)
+                                        ? b.getTipoBeneficioNomencladora().getDescripcion()
+                                        : "Sin tipo";
+                                String sino = (b.getBeneficioSino() != null)
+                                        ? b.getBeneficioSino()
+                                        : "Sin dato";
+                                String fecha = (b.getFechaInicioCobro() != null)
+                                        ? b.getFechaInicioCobro().toString()
+                                        : "Sin fecha";
+                                // Ejemplo de formato: "TUC (Sí - 2024-05-10)"
+                                return tipo + " (" + sino + " - " + fecha + ")";
+                            })
                             .filter(desc -> !desc.isBlank())
                             .collect(Collectors.toCollection(LinkedHashSet::new)) // <-- elimina duplicados manteniendo orden
                             .stream()
@@ -136,9 +160,16 @@ public class CamposExportables {
                 }
                 return "Sin dato";
         });
-
+      
            //educacion
      //   CAMPOS.put("maxNivelEstudios",s -> s.getFicha().getPrimerEducacion().getMaxNivelEstudiosNomencladora().getDescripcion());
+        CAMPOS.put("nivelEstudios", s -> {
+            Educacion edu = s.getFicha().getPrimerEducacion();
+            if (edu != null && edu.getNivelEstudiosNomencladora() != null) {
+                return edu.getNivelEstudiosNomencladora().getDescripcion();
+            }
+            return ""; // vacío si no hay datos
+        }); 
         CAMPOS.put("maxNivelEstudios", s -> {
             Educacion edu = s.getFicha().getPrimerEducacion();
             if (edu != null && edu.getMaxNivelEstudiosNomencladora() != null) {
@@ -146,8 +177,16 @@ public class CamposExportables {
             }
             return ""; // vacío si no hay datos
         }); 
+        CAMPOS.put("tallerCapacitacion",s->s.getFicha().getPrimerEducacion().getTallerCual());
         CAMPOS.put("cursa",s -> s.getFicha().getPrimerEducacion().getCursaActualmente());
-       
+        CAMPOS.put("cursa", s -> {
+            if (s.getFicha() != null 
+                && s.getFicha().getPrimerEducacion() != null
+                && s.getFicha().getPrimerEducacion().getCursaActualmente() != null) {
+                return s.getFicha().getPrimerEducacion().getCursaActualmente() ? "Sí" : "No";
+            }
+            return "Sin dato";
+        });    
       // Trabajos
         CAMPOS.put("trabajos", s -> {
             if (s.getFicha() != null && s.getFicha().getfichaTrabajoes() != null) {

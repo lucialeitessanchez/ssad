@@ -92,10 +92,12 @@ public class ReporteObservatorioView extends Composite<VerticalLayout> {
     alias.put ("Agua","agua");
     alias.put ("Gas","gas");
     alias.put ("Luz","luz");
-    alias.put("Beneficios", "beneficios");   
+    alias.put("Beneficios", "beneficios");
     alias.put("Baja B", "bajaBeneficio");   
-    alias.put("Max Nivel Educativo", "maxNivelEstudios");
-    alias.put("Cursa", "cursa");
+    alias.put("Nivel Educativo", "nivelEstudios");
+    alias.put("Taller de capacitacion", "tallerCapacitacion");
+    alias.put("Cursa actualmente", "cursa");
+    alias.put("Max Nivel Educativo", "maxNivelEstudios"); 
     alias.put("Baja E", "bajaEducacion");   
     alias.put("Trabajos", "trabajos");
     alias.put("Baja T", "bajaTrabajo");   
@@ -153,7 +155,7 @@ public class ReporteObservatorioView extends Composite<VerticalLayout> {
         VerticalLayout colBeneficios = crearColumna.apply("Beneficios",
                 java.util.List.of("Beneficios","Baja B"));
         VerticalLayout colEducacion = crearColumna.apply("Educación",
-                java.util.List.of("Max Nivel Educativo", "Cursa","Baja E"));
+                java.util.List.of("Nivel Educativo","Taller de capacitacion","Max Nivel Educativo", "Cursa actualmente","Baja E"));
         VerticalLayout colTrabajo = crearColumna.apply("Trabajo",
                 java.util.List.of("Trabajos","Baja T"));
         VerticalLayout colRedAfectiva = crearColumna.apply("Red Afectiva",

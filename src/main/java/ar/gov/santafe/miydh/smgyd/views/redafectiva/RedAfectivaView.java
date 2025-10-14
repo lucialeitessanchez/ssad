@@ -155,7 +155,7 @@ public class RedAfectivaView extends Composite<VerticalLayout> {
         tipoRedAfectivaComboBox.setWidthFull();
 
         relacionRedAfectivo = new ComboBox<String>("Relación con la persona");
-        relacionRedAfectivo.setItems(List.of("Amiga/o/ue", "Familiar", "Vecina/o/e"));
+        relacionRedAfectivo.setItems(List.of("Amiga/o/ue", "Familiar", "Vecina/o/e","Pareja"));
         relacionRedAfectivo.setAllowCustomValue(true);
         relacionRedAfectivo.setWidthFull();
 
