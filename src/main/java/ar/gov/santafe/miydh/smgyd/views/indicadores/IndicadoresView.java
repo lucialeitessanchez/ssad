@@ -1,5 +1,15 @@
 package ar.gov.santafe.miydh.smgyd.views.indicadores;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import com.vaadin.flow.component.charts.Chart;
+import com.vaadin.flow.component.charts.model.ChartType;
+import com.vaadin.flow.component.charts.model.Configuration;
+import com.vaadin.flow.component.charts.model.DataSeries;
+import com.vaadin.flow.component.charts.model.DataSeriesItem;
+import com.vaadin.flow.component.charts.model.XAxis;
+import com.vaadin.flow.component.charts.model.YAxis;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H3;
@@ -25,9 +35,34 @@ public class IndicadoresView extends VerticalLayout {
         Span total = new Span("Total personas: " + service.totalPersonas());
 
         Grid<IndicadorDTO> gridGenero = new Grid<>(IndicadorDTO.class);
-        gridGenero.setAllRowsVisible(true); // altura según contenido
+        gridGenero.setAllRowsVisible(true);
+        gridGenero.getColumns().forEach(col -> col.setAutoWidth(true));
         gridGenero.setItems(service.porGenero());
 
         add(titulo, subtituloGenero, gridGenero, total);
+
+        // 📊 GRÁFICO DINÁMICO
+        Chart chart = new Chart(ChartType.COLUMN);
+        chart.setWidthFull();
+
+        Configuration conf = chart.getConfiguration();
+        conf.setTitle("Cantidad por Departamento");
+
+        List<IndicadorDTO> datos = service.porDepartamento();
+
+        List<String> categorias = new ArrayList<>();
+        DataSeries series = new DataSeries();
+        series.setName("Cantidad");
+
+        for (IndicadorDTO dto : datos) {
+            categorias.add(dto.getDescripcion());
+            series.add(new DataSeriesItem(dto.getDescripcion(), dto.getCantidad()));
+        }
+
+        conf.getxAxis().setCategories(categorias.toArray(new String[0]));
+        conf.getyAxis().setTitle("Cantidad");
+        conf.addSeries(series);
+
+        add(chart);
     }
 }
