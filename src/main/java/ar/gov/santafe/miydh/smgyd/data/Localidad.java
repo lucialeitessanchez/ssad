@@ -33,19 +33,7 @@ public class Localidad {
 
     @Column
     private String departamento;
-/*
-    @OneToMany(mappedBy = "localidadLocalidad")
-    private Set<Institucion> localidadLocalidadInstitucions;
 
-    @OneToMany(mappedBy = "localidad_real_id")
-    private Set<Persona> localidadLocalidadIdResidenciaPersonae;
-
-    @OneToMany(mappedBy = "localidadLocalidad")
-    private Set<Persona> localidadLocalidadPersonae;
-
-    @OneToMany(mappedBy = "localidadLocalidad")
-    private Set<Equipo> localidadLocalidadEquipoes;
-*/
     public Integer getLocalidadId() {
         return localidadId;
     }
@@ -69,39 +57,5 @@ public class Localidad {
     public void setDepartamento(final String departamento) {
         this.departamento = departamento;
     }
-/*
-    public Set<Institucion> getLocalidadLocalidadInstitucions() {
-        return localidadLocalidadInstitucions;
-    }
 
-    public void setLocalidadLocalidadInstitucions(
-            final Set<Institucion> localidadLocalidadInstitucions) {
-        this.localidadLocalidadInstitucions = localidadLocalidadInstitucions;
-    }
-
-    public Set<Persona> getLocalidadLocalidadIdResidenciaPersonae() {
-        return localidadLocalidadIdResidenciaPersonae;
-    }
-
-    public void setLocalidadLocalidadIdResidenciaPersonae(
-            final Set<Persona> localidadLocalidadIdResidenciaPersonae) {
-        this.localidadLocalidadIdResidenciaPersonae = localidadLocalidadIdResidenciaPersonae;
-    }
-
-    public Set<Persona> getLocalidadLocalidadPersonae() {
-        return localidadLocalidadPersonae;
-    }
-
-    public void setLocalidadLocalidadPersonae(final Set<Persona> localidadLocalidadPersonae) {
-        this.localidadLocalidadPersonae = localidadLocalidadPersonae;
-    }
-
-    public Set<Equipo> getLocalidadLocalidadEquipoes() {
-        return localidadLocalidadEquipoes;
-    }
-
-    public void setLocalidadLocalidadEquipoes(final Set<Equipo> localidadLocalidadEquipoes) {
-        this.localidadLocalidadEquipoes = localidadLocalidadEquipoes;
-    }
-*/
 }
