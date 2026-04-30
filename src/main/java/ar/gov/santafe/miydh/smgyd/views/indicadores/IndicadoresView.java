@@ -3,6 +3,7 @@ package ar.gov.santafe.miydh.smgyd.views.indicadores;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.vaadin.flow.component.Html;
 import com.vaadin.flow.component.charts.Chart;
 import com.vaadin.flow.component.charts.model.ChartType;
 import com.vaadin.flow.component.charts.model.Configuration;
@@ -11,6 +12,7 @@ import com.vaadin.flow.component.charts.model.DataSeriesItem;
 import com.vaadin.flow.component.charts.model.XAxis;
 import com.vaadin.flow.component.charts.model.YAxis;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
@@ -42,27 +44,65 @@ public class IndicadoresView extends VerticalLayout {
         add(titulo, subtituloGenero, gridGenero, total);
 
         // 📊 GRÁFICO DINÁMICO
-        Chart chart = new Chart(ChartType.COLUMN);
-        chart.setWidthFull();
-
-        Configuration conf = chart.getConfiguration();
-        conf.setTitle("Cantidad por Departamento");
-
-        List<IndicadorDTO> datos = service.porDepartamento();
-
-        List<String> categorias = new ArrayList<>();
-        DataSeries series = new DataSeries();
-        series.setName("Cantidad");
-
-        for (IndicadorDTO dto : datos) {
-            categorias.add(dto.getDescripcion());
-            series.add(new DataSeriesItem(dto.getDescripcion(), dto.getCantidad()));
+        Div chartContainer = new Div();
+        chartContainer.setWidth("600px");
+        
+        Div canvasWrapper = new Div();
+        canvasWrapper.getElement().setProperty("innerHTML", 
+            "<canvas id='generoChart'></canvas>");
+        
+        chartContainer.add(canvasWrapper);
+        add(chartContainer);
+        
+        // Cargar Chart.js
+        getElement().executeJs(
+            "if (!window.Chart) {" +
+            "  var script = document.createElement('script');" +
+            "  script.src = 'https://cdn.jsdelivr.net/npm/chart.js';" +
+            "  document.head.appendChild(script);" +
+            "}"
+        );
+        
+        // Preparar datos
+        List<IndicadorDTO> datosGenero = service.porGenero();
+        
+        List<String> labels = new ArrayList<>();
+        List<Number> values = new ArrayList<>();
+        
+        for (IndicadorDTO dto : datosGenero) {
+            labels.add(dto.getDescripcion());
+            values.add(dto.getCantidad());
         }
+        
+        // Ejecutar gráfico cuando esté cargado
+       // Convertimos a JSON manualmente
+            String labelsJson = labels.stream()
+            .map(s -> "'" + s + "'")
+            .reduce((a, b) -> a + "," + b)
+            .map(s -> "[" + s + "]")
+            .orElse("[]");
 
-        conf.getxAxis().setCategories(categorias.toArray(new String[0]));
-        conf.getyAxis().setTitle("Cantidad");
-        conf.addSeries(series);
+            String valuesJson = values.stream()
+            .map(Object::toString)
+            .reduce((a, b) -> a + "," + b)
+            .map(s -> "[" + s + "]")
+            .orElse("[]");
 
-        add(chart);
+            getElement().executeJs("""
+            setTimeout(() => {
+            const ctx = document.getElementById('generoChart');
+            if (!ctx) return;
+
+            new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: %s,
+                    datasets: [{
+                        data: %s
+                    }]
+                }
+            });
+            }, 500);
+            """.formatted(labelsJson, valuesJson));
     }
 }
