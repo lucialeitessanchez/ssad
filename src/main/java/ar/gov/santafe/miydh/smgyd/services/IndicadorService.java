@@ -1,5 +1,6 @@
 package ar.gov.santafe.miydh.smgyd.services;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -14,9 +15,6 @@ public class IndicadorService {
 
     public IndicadorService(FichaRepository fichaRepository) {
         this.fichaRepository = fichaRepository;
-    }
-    public List<IndicadorDTO> beneficiosPorEdad() {
-        return fichaRepository.beneficiosPorRangoEtario();
     }
 
     public Long totalPersonas() {
@@ -55,7 +53,19 @@ public class IndicadorService {
         return fichaRepository.beneficiosPorTipo();
     }
 
-    public List<IndicadorDTO> beneficiosPorRangoEtario() {
-        return fichaRepository.beneficiosPorRangoEtario();
+   public List<IndicadorDTO> beneficiosPorRangoEtario() {
+
+    List<Object[]> resultados = fichaRepository.beneficiosPorRangoEtario();
+
+    List<IndicadorDTO> lista = new ArrayList<>();
+
+    for (Object[] fila : resultados) {
+        String nombre = (String) fila[0];
+        Long cantidad = ((Number) fila[1]).longValue();
+
+        lista.add(new IndicadorDTO(nombre, cantidad));
     }
+
+    return lista;
+}
 }

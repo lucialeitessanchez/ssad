@@ -130,54 +130,53 @@ public interface FichaRepository extends JpaRepository<Ficha, Long>, JpaSpecific
         //beneficio por genero
         @Query("""
         SELECT new ar.gov.santafe.miydh.smgyd.dto.IndicadorDTO(
-            g.descripcion,
-            COUNT(b)
+            COALESCE(ng.descripcion, 'Sin especificar'),
+            COUNT(DISTINCT p.id)
         )
-        FROM Beneficio b
-        JOIN b.personaPersona p
-        JOIN p.generoNomencladora g
+        FROM Ficha f
+        JOIN f.persona p
+        JOIN f.fichaBeneficios b
+        LEFT JOIN p.generoNomencladora ng
         WHERE b.beneficioSino = 'Otorgado'
-        GROUP BY g.descripcion
+        GROUP BY ng.descripcion
+        ORDER BY COUNT(DISTINCT p.id) DESC
         """)
-        List<IndicadorDTO> beneficiosPorGenero();
+    List<IndicadorDTO> beneficiosPorGenero();
 
         //beneficio por orientacion
         @Query("""
             SELECT new ar.gov.santafe.miydh.smgyd.dto.IndicadorDTO(
-                o.descripcion,
-                COUNT(b)
+                COALESCE(no.descripcion, 'Sin especificar'),
+                COUNT(DISTINCT p.id)
             )
-            FROM Beneficio b
-            JOIN b.personaPersona p
-            JOIN p.orientacionSexualNomencladora o
+            FROM Ficha f
+            JOIN f.persona p
+            JOIN f.fichaBeneficios b
+            LEFT JOIN p.orientacionSexualNomencladora no
             WHERE b.beneficioSino = 'Otorgado'
-            GROUP BY o.descripcion
+            GROUP BY no.descripcion
+            ORDER BY COUNT(DISTINCT p.id) DESC
             """)
-            List<IndicadorDTO> beneficiosPorOrientacion();
-
+        List<IndicadorDTO> beneficiosPorOrientacion();
         //beneficio por edad
-        @Query("""
-    SELECT new ar.gov.santafe.miydh.smgyd.dto.IndicadorDTO(
-            CASE 
-                WHEN FUNCTION('TIMESTAMPDIFF', YEAR, p.fNac, CURRENT_DATE) < 18 THEN '0-17'
-                WHEN FUNCTION('TIMESTAMPDIFF', YEAR, p.fNac, CURRENT_DATE) BETWEEN 18 AND 29 THEN '18-29'
-                WHEN FUNCTION('TIMESTAMPDIFF', YEAR, p.fNac, CURRENT_DATE) BETWEEN 30 AND 59 THEN '30-59'
-                ELSE '60+'
-            END,
-            COUNT(b)
-        )
-        FROM Beneficio b
-        JOIN b.personaPersona p
-        WHERE b.beneficioSino = 'Otorgado'
-        AND p.fNac IS NOT NULL
-        GROUP BY 
-            CASE 
-                WHEN FUNCTION('TIMESTAMPDIFF', YEAR, p.fNac, CURRENT_DATE) < 18 THEN '0-17'
-                WHEN FUNCTION('TIMESTAMPDIFF', YEAR, p.fNac, CURRENT_DATE) BETWEEN 18 AND 29 THEN '18-29'
-                WHEN FUNCTION('TIMESTAMPDIFF', YEAR, p.fNac, CURRENT_DATE) BETWEEN 30 AND 59 THEN '30-59'
-                ELSE '60+'
-            END
-    """)
-    List<IndicadorDTO> beneficiosPorRangoEtario();
+        @Query(value = """
+            SELECT 
+                CASE 
+                    WHEN TIMESTAMPDIFF(YEAR, p.f_nac, CURDATE()) < 18              THEN 'Menor de 18'
+                    WHEN TIMESTAMPDIFF(YEAR, p.f_nac, CURDATE()) BETWEEN 18 AND 29 THEN '18-29'
+                    WHEN TIMESTAMPDIFF(YEAR, p.f_nac, CURDATE()) BETWEEN 30 AND 44 THEN '30-44'
+                    WHEN TIMESTAMPDIFF(YEAR, p.f_nac, CURDATE()) BETWEEN 45 AND 59 THEN '45-59'
+                    WHEN TIMESTAMPDIFF(YEAR, p.f_nac, CURDATE()) >= 60             THEN '60 o más'
+                    ELSE 'Sin dato'
+                END AS rango,
+                COUNT(DISTINCT p.id) AS cantidad
+            FROM persona p
+            INNER JOIN ficha f     ON f.persona_id = p.id
+            INNER JOIN beneficio b ON b.ficha_id = f.ficha_id
+            WHERE b.beneficio_sino = 'Otorgado'
+            GROUP BY rango
+            ORDER BY FIELD(rango, 'Menor de 18','18-29','30-44','45-59','60 o más','Sin dato')
+            """, nativeQuery = true)
+        List<Object[]> beneficiosPorRangoEtario();
 
 }
