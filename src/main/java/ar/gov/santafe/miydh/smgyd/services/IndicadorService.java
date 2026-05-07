@@ -15,6 +15,9 @@ public class IndicadorService {
     public IndicadorService(FichaRepository fichaRepository) {
         this.fichaRepository = fichaRepository;
     }
+    public List<IndicadorDTO> beneficiosPorEdad() {
+        return fichaRepository.beneficiosPorRangoEtario();
+    }
 
     public Long totalPersonas() {
         return fichaRepository.contarPersonasConFichaActiva();
@@ -34,5 +37,25 @@ public class IndicadorService {
 
     public List<IndicadorDTO> porDepartamento() {
         return fichaRepository.cantidadPorDepartamento();
+    }
+    //desde aca los de beneficios
+    public Long totalBeneficiosOtorgados() {
+        return fichaRepository.totalBeneficiosOtorgados();
+    }
+
+    public List<IndicadorDTO> beneficiosPorGenero() {
+        return fichaRepository.beneficiosPorGenero();
+    }
+
+    public List<IndicadorDTO> beneficiosPorOrientacion() {
+        return fichaRepository.beneficiosPorOrientacion();
+    }
+
+    public List<IndicadorDTO> beneficiosPorTipo() {
+        return fichaRepository.beneficiosPorTipo();
+    }
+
+    public List<IndicadorDTO> beneficiosPorRangoEtario() {
+        return fichaRepository.beneficiosPorRangoEtario();
     }
 }

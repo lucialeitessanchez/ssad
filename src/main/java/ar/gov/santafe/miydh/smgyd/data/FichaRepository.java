@@ -97,4 +97,87 @@ public interface FichaRepository extends JpaRepository<Ficha, Long>, JpaSpecific
         GROUP BY l.departamento
         """)
         List<IndicadorDTO> cantidadPorDepartamento();
+
+        //total con beneficio
+        @Query("""
+            SELECT COUNT(DISTINCT f)
+            FROM Ficha f
+            JOIN f.fichaBeneficios b
+            """)
+            Long totalConBeneficio();
+
+        //por tipo de beneficio - solo otorgados agrupa por descripcion
+        @Query("""
+        SELECT new ar.gov.santafe.miydh.smgyd.dto.IndicadorDTO(
+            b.tipoBeneficioNomencladora.descripcion,
+            COUNT(b)
+        )
+        FROM Beneficio b
+        WHERE b.beneficioSino = 'Otorgado'
+        AND b.tipoBeneficioNomencladora.tipoNomenclador = 'TIPO_BENEFICIO'
+        GROUP BY b.tipoBeneficioNomencladora.descripcion
+        """)
+        List<IndicadorDTO> beneficiosPorTipo();
+
+        //total con beneficio otorgado
+        @Query("""
+        SELECT COUNT(b)
+        FROM Beneficio b
+        WHERE b.beneficioSino = 'Otorgado'
+        """)
+        Long totalBeneficiosOtorgados();
+
+        //beneficio por genero
+        @Query("""
+        SELECT new ar.gov.santafe.miydh.smgyd.dto.IndicadorDTO(
+            g.descripcion,
+            COUNT(b)
+        )
+        FROM Beneficio b
+        JOIN b.personaPersona p
+        JOIN p.generoNomencladora g
+        WHERE b.beneficioSino = 'Otorgado'
+        GROUP BY g.descripcion
+        """)
+        List<IndicadorDTO> beneficiosPorGenero();
+
+        //beneficio por orientacion
+        @Query("""
+            SELECT new ar.gov.santafe.miydh.smgyd.dto.IndicadorDTO(
+                o.descripcion,
+                COUNT(b)
+            )
+            FROM Beneficio b
+            JOIN b.personaPersona p
+            JOIN p.orientacionSexualNomencladora o
+            WHERE b.beneficioSino = 'Otorgado'
+            GROUP BY o.descripcion
+            """)
+            List<IndicadorDTO> beneficiosPorOrientacion();
+
+        //beneficio por edad
+        @Query("""
+    SELECT new ar.gov.santafe.miydh.smgyd.dto.IndicadorDTO(
+            CASE 
+                WHEN FUNCTION('TIMESTAMPDIFF', YEAR, p.fNac, CURRENT_DATE) < 18 THEN '0-17'
+                WHEN FUNCTION('TIMESTAMPDIFF', YEAR, p.fNac, CURRENT_DATE) BETWEEN 18 AND 29 THEN '18-29'
+                WHEN FUNCTION('TIMESTAMPDIFF', YEAR, p.fNac, CURRENT_DATE) BETWEEN 30 AND 59 THEN '30-59'
+                ELSE '60+'
+            END,
+            COUNT(b)
+        )
+        FROM Beneficio b
+        JOIN b.personaPersona p
+        WHERE b.beneficioSino = 'Otorgado'
+        AND p.fNac IS NOT NULL
+        GROUP BY 
+            CASE 
+                WHEN FUNCTION('TIMESTAMPDIFF', YEAR, p.fNac, CURRENT_DATE) < 18 THEN '0-17'
+                WHEN FUNCTION('TIMESTAMPDIFF', YEAR, p.fNac, CURRENT_DATE) BETWEEN 18 AND 29 THEN '18-29'
+                WHEN FUNCTION('TIMESTAMPDIFF', YEAR, p.fNac, CURRENT_DATE) BETWEEN 30 AND 59 THEN '30-59'
+                ELSE '60+'
+            END
+    """)
+    List<IndicadorDTO> beneficiosPorRangoEtario();
+
 }

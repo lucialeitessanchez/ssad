@@ -49,7 +49,7 @@ public class IndicadoresView extends VerticalLayout {
         
         Div canvasWrapper = new Div();
         canvasWrapper.getElement().setProperty("innerHTML", 
-            "<canvas id='generoChart'></canvas>");
+            "<canvas id='generoChart'></canvas>"); //aca es donde dibuja sin esto no hay grafico
         
         chartContainer.add(canvasWrapper);
         add(chartContainer);
@@ -64,8 +64,8 @@ public class IndicadoresView extends VerticalLayout {
         );
         
         // Preparar datos
-        List<IndicadorDTO> datosGenero = service.porGenero();
-        
+        List<IndicadorDTO> datosGenero = service.porGenero(); //aca traigo los datos asi repository, query, dt, servicio y lo pone en la vista
+        //aca con las siguientes dos se convierten los datos en listas
         List<String> labels = new ArrayList<>();
         List<Number> values = new ArrayList<>();
         
