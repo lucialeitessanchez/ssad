@@ -41,6 +41,10 @@ public class IndicadorService {
         return fichaRepository.totalBeneficiosOtorgados();
     }
 
+    public Long totalConBeneficio() {
+        return fichaRepository.totalConBeneficio();
+    }
+
     public List<IndicadorDTO> beneficiosPorGenero() {
         return fichaRepository.beneficiosPorGenero();
     }

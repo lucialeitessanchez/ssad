@@ -2,12 +2,21 @@ package ar.gov.santafe.miydh.smgyd.services;
 
 import ar.gov.santafe.miydh.smgyd.dto.IndicadorDTO;
 
-import com.lowagie.text.*;
-import com.lowagie.text.pdf.*;
+import com.lowagie.text.Chunk;
+import com.lowagie.text.Document;
+import com.lowagie.text.DocumentException;
+import com.lowagie.text.Element;
+import com.lowagie.text.Font;
+import com.lowagie.text.FontFactory;
+import com.lowagie.text.Paragraph;
+import com.lowagie.text.Phrase;
+import com.lowagie.text.Rectangle;
+import com.lowagie.text.pdf.PdfPCell;
+import com.lowagie.text.pdf.PdfPTable;
+import com.lowagie.text.pdf.PdfWriter;
 
 import org.springframework.stereotype.Service;
 
-import java.awt.Color;
 import java.io.ByteArrayOutputStream;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -16,36 +25,6 @@ import java.util.List;
 @Service
 public class InformeBeneficioPdfService {
 
-    // ── Colores ───────────────────────────────────────────────────────────
-    private static final Color COLOR_HEADER    = new Color(52,  73,  94);
-    private static final Color COLOR_FILA_PAR  = new Color(240, 244, 248);
-    private static final Color COLOR_GRIS      = new Color(180, 180, 180);
-    private static final Color COLOR_BLANCO    = Color.WHITE;
-
-    // ── Fuentes ───────────────────────────────────────────────────────────
-    private static Font fontTitulo() {
-        return FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18, new Color(60, 60, 60));
-    }
-    private static Font fontSubtitulo() {
-        return FontFactory.getFont(FontFactory.HELVETICA_BOLD, 13, new Color(60, 60, 60));
-    }
-    private static Font fontTotal() {
-        return FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11, new Color(60, 60, 60));
-    }
-    private static Font fontHeader() {
-        return FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10, Color.WHITE);
-    }
-    private static Font fontCelda() {
-        return FontFactory.getFont(FontFactory.HELVETICA, 10, new Color(60, 60, 60));
-    }
-    private static Font fontFecha() {
-        return FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE, 9, new Color(120, 120, 120));
-    }
-    static Font fontPie() {
-        return FontFactory.getFont(FontFactory.HELVETICA, 8, new Color(120, 120, 120));
-    }
-
-    // ── Método principal ──────────────────────────────────────────────────
     public byte[] generarInformeBeneficios(
             Long totalOtorgados,
             Long totalConBeneficio,
@@ -54,160 +33,128 @@ public class InformeBeneficioPdfService {
             List<IndicadorDTO> porOrientacion,
             List<IndicadorDTO> porEdad
     ) {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+
         try {
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            Document document = new Document(PageSize.A4, 40, 40, 60, 40);
-            PdfWriter writer = PdfWriter.getInstance(document, baos);
-
-            writer.setPageEvent(new HeaderFooterPageEvent());
-
+            Document document = new Document();
+            PdfWriter.getInstance(document, baos);
             document.open();
 
-            // Título
-            Paragraph titulo = new Paragraph("Informe de Beneficios", fontTitulo());
-            titulo.setAlignment(Element.ALIGN_CENTER);
-            titulo.setSpacingAfter(4);
-            document.add(titulo);
+            Font boldFont   = FontFactory.getFont(FontFactory.HELVETICA_BOLD,    14);
+            Font boldiFont  = FontFactory.getFont(FontFactory.HELVETICA_BOLD,    11);
+            Font italicFont = FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE,  9);
+            Font normalFont = FontFactory.getFont(FontFactory.HELVETICA,          10);
 
-            // Fecha
-            String fecha = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-            Paragraph fechaPar = new Paragraph("Generado el " + fecha, fontFecha());
-            fechaPar.setAlignment(Element.ALIGN_CENTER);
-            fechaPar.setSpacingAfter(16);
-            document.add(fechaPar);
+            String fechaHoy = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
 
-            // Totales generales
-            PdfPTable tablaTotales = new PdfPTable(2);
-            tablaTotales.setWidthPercentage(100);
-            tablaTotales.setWidths(new float[]{1f, 1f});
-            tablaTotales.setSpacingAfter(20);
-            agregarCeldaTotal(tablaTotales, "Personas con beneficio",     String.valueOf(totalConBeneficio));
-            agregarCeldaTotal(tablaTotales, "Total beneficios otorgados", String.valueOf(totalOtorgados));
-            document.add(tablaTotales);
+            // ── Título ────────────────────────────────────────────────────
+            document.add(new Paragraph("Informe de Beneficios", boldFont));
+            document.add(new Paragraph("Generado el " + fechaHoy, italicFont));
+            document.add(new Paragraph("____________________________________________________________________________"));
+            document.add(new Paragraph("\n"));
 
-            // Secciones
-            agregarSeccion(document, "Desglose por Tipo de Beneficio",  porTipo);
-            agregarSeccion(document, "Desglose por Género",             porGenero);
-            agregarSeccion(document, "Desglose por Orientación Sexual", porOrientacion);
-            agregarSeccion(document, "Desglose por Rango Etario",       porEdad);
+            // ── Totales ───────────────────────────────────────────────────
+            Phrase p1 = new Phrase();
+            p1.add(new Chunk("Personas con beneficio: ", boldiFont));
+            p1.add(new Chunk(String.valueOf(totalConBeneficio), normalFont));
+            document.add(p1);
+            document.add(new Paragraph("\n"));
+
+            Phrase p2 = new Phrase();
+            p2.add(new Chunk("Total beneficios otorgados: ", boldiFont));
+            p2.add(new Chunk(String.valueOf(totalOtorgados), normalFont));
+            document.add(p2);
+            document.add(new Paragraph("\n"));
+
+            // ── Secciones ─────────────────────────────────────────────────
+            agregarSeccion(document, "Desglose por Tipo de Beneficio",  porTipo,        boldiFont, normalFont);
+            agregarSeccion(document, "Desglose por Género",             porGenero,      boldiFont, normalFont);
+            agregarSeccion(document, "Desglose por Orientación Sexual", porOrientacion, boldiFont, normalFont);
+            agregarSeccion(document, "Desglose por Rango Etario",       porEdad,        boldiFont, normalFont);
 
             document.close();
-            return baos.toByteArray();
 
-        } catch (Exception e) {
+        } catch (DocumentException e) {
             throw new RuntimeException("Error generando PDF de beneficios", e);
         }
+
+        return baos.toByteArray();
     }
 
-    // ── Sección ───────────────────────────────────────────────────────────
-    private void agregarSeccion(Document document, String titulo, List<IndicadorDTO> datos)
-            throws DocumentException {
+    private void agregarSeccion(Document document,
+                                String titulo,
+                                List<IndicadorDTO> datos,
+                                Font boldiFont,
+                                Font normalFont) throws DocumentException {
 
-        Paragraph subtitulo = new Paragraph(titulo, fontSubtitulo());
-        subtitulo.setSpacingBefore(16);
-        subtitulo.setSpacingAfter(6);
-        document.add(subtitulo);
+        document.add(new Paragraph(titulo, boldiFont));
+        document.add(new Paragraph("\n"));
 
         if (datos == null || datos.isEmpty()) {
-            document.add(new Paragraph("Sin datos disponibles.", fontCelda()));
+            document.add(new Paragraph("Sin datos disponibles.", normalFont));
+            document.add(new Paragraph("\n"));
             return;
         }
 
         PdfPTable tabla = new PdfPTable(2);
-        tabla.setWidthPercentage(100);
+        tabla.setWidthPercentage(60);
         tabla.setWidths(new float[]{3f, 1f});
-        tabla.setKeepTogether(true);
+        tabla.setHorizontalAlignment(Element.ALIGN_LEFT);
 
-        agregarCeldaHeader(tabla, "Descripción");
-        agregarCeldaHeader(tabla, "Cantidad");
+        // Encabezados
+        PdfPCell hDesc = new PdfPCell(new Phrase("Descripción", boldiFont));
+        hDesc.setBorder(Rectangle.BOTTOM);
+        hDesc.setPadding(5);
 
+        PdfPCell hCant = new PdfPCell(new Phrase("Cantidad", boldiFont));
+        hCant.setBorder(Rectangle.BOTTOM);
+        hCant.setPadding(5);
+        hCant.setHorizontalAlignment(Element.ALIGN_CENTER);
+
+        tabla.addCell(hDesc);
+        tabla.addCell(hCant);
+
+        // Filas de datos
         long total = 0;
-        int fila = 0;
         for (IndicadorDTO dto : datos) {
-            Color fondo = (fila % 2 == 0) ? COLOR_BLANCO : COLOR_FILA_PAR;
             String desc     = dto.getDescripcion() != null ? dto.getDescripcion() : "Sin especificar";
             long   cantidad = dto.getCantidad()    != null ? dto.getCantidad()    : 0;
 
-            agregarCeldaFila(tabla, desc,                     fondo, Element.ALIGN_LEFT);
-            agregarCeldaFila(tabla, String.valueOf(cantidad),  fondo, Element.ALIGN_CENTER);
+            PdfPCell cDesc = new PdfPCell(new Phrase(desc, normalFont));
+            cDesc.setBorder(Rectangle.NO_BORDER);
+            cDesc.setPadding(4);
+
+            PdfPCell cCant = new PdfPCell(new Phrase(String.valueOf(cantidad), normalFont));
+            cCant.setBorder(Rectangle.NO_BORDER);
+            cCant.setPadding(4);
+            cCant.setHorizontalAlignment(Element.ALIGN_CENTER);
+
+            tabla.addCell(cDesc);
+            tabla.addCell(cCant);
 
             total += cantidad;
-            fila++;
         }
 
         // Fila TOTAL
-        PdfPCell cl = new PdfPCell(new Phrase("TOTAL", fontTotal()));
-        cl.setBackgroundColor(COLOR_FILA_PAR);
-        cl.setPadding(6);
-        cl.setHorizontalAlignment(Element.ALIGN_LEFT);
+        PdfPCell tDesc = new PdfPCell(new Phrase("TOTAL", boldiFont));
+        tDesc.setBorderWidthTop(0.5f);
+        tDesc.setBorderWidthBottom(Rectangle.NO_BORDER);
+        tDesc.setBorderWidthLeft(Rectangle.NO_BORDER);
+        tDesc.setBorderWidthRight(Rectangle.NO_BORDER);
+        tDesc.setPadding(5);
 
-        PdfPCell cv = new PdfPCell(new Phrase(String.valueOf(total), fontTotal()));
-        cv.setBackgroundColor(COLOR_FILA_PAR);
-        cv.setPadding(6);
-        cv.setHorizontalAlignment(Element.ALIGN_CENTER);
+        PdfPCell tCant = new PdfPCell(new Phrase(String.valueOf(total), boldiFont));
+        tCant.setBorderWidthTop(0.5f);
+        tCant.setBorderWidthBottom(Rectangle.NO_BORDER);
+        tCant.setBorderWidthLeft(Rectangle.NO_BORDER);
+        tCant.setBorderWidthRight(Rectangle.NO_BORDER);
+        tCant.setPadding(5);
+        tCant.setHorizontalAlignment(Element.ALIGN_CENTER);
 
-        tabla.addCell(cl);
-        tabla.addCell(cv);
+        tabla.addCell(tDesc);
+        tabla.addCell(tCant);
 
         document.add(tabla);
-    }
-
-    // ── Helpers ───────────────────────────────────────────────────────────
-
-    private void agregarCeldaHeader(PdfPTable tabla, String texto) {
-        PdfPCell celda = new PdfPCell(new Phrase(texto, fontHeader()));
-        celda.setBackgroundColor(COLOR_HEADER);
-        celda.setPadding(8);
-        celda.setHorizontalAlignment(Element.ALIGN_CENTER);
-        tabla.addCell(celda);
-    }
-
-    private void agregarCeldaFila(PdfPTable tabla, String texto, Color fondo, int align) {
-        PdfPCell celda = new PdfPCell(new Phrase(texto, fontCelda()));
-        celda.setBackgroundColor(fondo);
-        celda.setPadding(6);
-        celda.setHorizontalAlignment(align);
-        tabla.addCell(celda);
-    }
-
-    private void agregarCeldaTotal(PdfPTable tabla, String label, String valor) {
-        PdfPCell cl = new PdfPCell(new Phrase(label, fontCelda()));
-        cl.setPadding(10);
-        cl.setBackgroundColor(COLOR_FILA_PAR);
-
-        PdfPCell cv = new PdfPCell(new Phrase(valor, fontTotal()));
-        cv.setPadding(10);
-        cv.setBackgroundColor(COLOR_FILA_PAR);
-        cv.setHorizontalAlignment(Element.ALIGN_CENTER);
-
-        tabla.addCell(cl);
-        tabla.addCell(cv);
-    }
-
-    // ── Pie de página ─────────────────────────────────────────────────────
-    static class HeaderFooterPageEvent extends PdfPageEventHelper {
-
-        @Override
-        public void onEndPage(PdfWriter writer, Document document) {
-            PdfContentByte cb = writer.getDirectContent();
-            Rectangle page = document.getPageSize();
-
-            // Línea separadora
-            cb.setLineWidth(0.5f);
-            cb.setColorStroke(new GrayColor(0.75f));
-            cb.moveTo(document.leftMargin(), document.bottomMargin() - 5);
-            cb.lineTo(page.width() - document.rightMargin(), document.bottomMargin() - 5);
-            cb.stroke();
-
-            // Texto izquierdo
-            ColumnText.showTextAligned(cb, Element.ALIGN_LEFT,
-                new Phrase("Ministerio de Igualdad y Desarrollo Humano - Santa Fe", fontPie()),
-                document.leftMargin(), document.bottomMargin() - 18, 0);
-
-            // Número de página
-            ColumnText.showTextAligned(cb, Element.ALIGN_RIGHT,
-                new Phrase("Página " + writer.getPageNumber(), fontPie()),
-                page.width() - document.rightMargin(), document.bottomMargin() - 18, 0);
-        }
+        document.add(new Paragraph("\n"));
     }
 }
