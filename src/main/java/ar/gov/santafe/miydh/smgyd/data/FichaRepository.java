@@ -179,4 +179,99 @@ public interface FichaRepository extends JpaRepository<Ficha, Long>, JpaSpecific
             """, nativeQuery = true)
         List<Object[]> beneficiosPorRangoEtario();
 
-}
+        // Total personas con beneficio filtrado por localidad
+        @Query("""
+            SELECT COUNT(DISTINCT p.id)
+            FROM Ficha f
+            JOIN f.persona p
+            JOIN f.fichaBeneficios b
+            WHERE b.beneficioSino = 'Otorgado'
+            AND p.localidadReal.localidad = :localidad
+            """)
+        Long totalConBeneficioPorLocalidad(@Param("localidad") String localidad);
+ 
+// Total beneficios otorgados filtrado por localidad
+        @Query("""
+            SELECT COUNT(b)
+            FROM Beneficio b
+            JOIN b.ficha f
+            JOIN f.persona p
+            WHERE b.beneficioSino = 'Otorgado'
+            AND p.localidadReal.localidad = :localidad
+            """)
+        Long totalBeneficiosOtorgadosPorLocalidad(@Param("localidad") String localidad);
+        
+// Por tipo de beneficio filtrado por localidad
+        @Query("""
+            SELECT new ar.gov.santafe.miydh.smgyd.dto.IndicadorDTO(
+                b.tipoBeneficioNomencladora.descripcion,
+                COUNT(b)
+            )
+            FROM Beneficio b
+            JOIN b.ficha f
+            JOIN f.persona p
+            WHERE b.beneficioSino = 'Otorgado'
+            AND b.tipoBeneficioNomencladora.tipoNomenclador = 'TIPO_BENEFICIO'
+            AND p.localidadReal.localidad = :localidad
+            GROUP BY b.tipoBeneficioNomencladora.descripcion
+            """)
+        List<IndicadorDTO> beneficiosPorTipoPorLocalidad(@Param("localidad") String localidad);
+ 
+// Por género filtrado por localidad
+        @Query("""
+            SELECT new ar.gov.santafe.miydh.smgyd.dto.IndicadorDTO(
+                COALESCE(ng.descripcion, 'Sin especificar'),
+                COUNT(DISTINCT p.id)
+            )
+            FROM Ficha f
+            JOIN f.persona p
+            JOIN f.fichaBeneficios b
+            LEFT JOIN p.generoNomencladora ng
+            WHERE b.beneficioSino = 'Otorgado'
+            AND p.localidadReal.localidad = :localidad
+            GROUP BY ng.descripcion
+            ORDER BY COUNT(DISTINCT p.id) DESC
+            """)
+        List<IndicadorDTO> beneficiosPorGeneroPorLocalidad(@Param("localidad") String localidad);
+        
+// Por orientación filtrado por localidad
+        @Query("""
+            SELECT new ar.gov.santafe.miydh.smgyd.dto.IndicadorDTO(
+                COALESCE(ori.descripcion, 'Sin especificar'),
+                COUNT(DISTINCT p.id)
+            )
+            FROM Ficha f
+            JOIN f.persona p
+            JOIN f.fichaBeneficios b
+            LEFT JOIN p.orientacionSexualNomencladora ori
+            WHERE b.beneficioSino = 'Otorgado'
+            AND p.localidadReal.localidad = :localidad
+            GROUP BY ori.descripcion
+            ORDER BY COUNT(DISTINCT p.id) DESC
+            """)
+        List<IndicadorDTO> beneficiosPorOrientacionPorLocalidad(@Param("localidad") String localidad);
+ 
+// Por rango etario filtrado por localidad
+        @Query(value = """
+            SELECT
+                CASE
+                    WHEN TIMESTAMPDIFF(YEAR, p.f_nac, CURDATE()) < 18              THEN 'Menor de 18'
+                    WHEN TIMESTAMPDIFF(YEAR, p.f_nac, CURDATE()) BETWEEN 18 AND 29 THEN '18-29'
+                    WHEN TIMESTAMPDIFF(YEAR, p.f_nac, CURDATE()) BETWEEN 30 AND 44 THEN '30-44'
+                    WHEN TIMESTAMPDIFF(YEAR, p.f_nac, CURDATE()) BETWEEN 45 AND 59 THEN '45-59'
+                    WHEN TIMESTAMPDIFF(YEAR, p.f_nac, CURDATE()) >= 60             THEN '60 o más'
+                    ELSE 'Sin dato'
+                END AS rango,
+                COUNT(DISTINCT p.id) AS cantidad
+            FROM persona p
+            INNER JOIN ficha f     ON f.persona_id = p.id
+            INNER JOIN beneficio b ON b.ficha_id = f.ficha_id
+            INNER JOIN localidad l ON l.localidad_id = p.localidad_real_id
+            WHERE b.beneficio_sino = 'Otorgado'
+            AND l.localidad = :localidad
+            GROUP BY rango
+            ORDER BY FIELD(rango, 'Menor de 18','18-29','30-44','45-59','60 o más','Sin dato')
+            """, nativeQuery = true)
+        List<Object[]> beneficiosPorRangoEtarioPorLocalidad(@Param("localidad") String localidad);
+
+        }
