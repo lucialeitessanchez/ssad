@@ -1,13 +1,13 @@
 package ar.gov.santafe.miydh.smgyd.views.indicadores;
 
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
@@ -15,6 +15,7 @@ import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.PageTitle;
@@ -26,6 +27,7 @@ import com.vaadin.flow.server.VaadinSession;
 import ar.gov.santafe.miydh.smgyd.dto.IndicadorDTO;
 import ar.gov.santafe.miydh.smgyd.services.IndicadorService;
 import ar.gov.santafe.miydh.smgyd.services.InformeBeneficioPdfService;
+import ar.gov.santafe.miydh.smgyd.services.LocalidadService;
 import ar.gov.santafe.miydh.smgyd.views.MainLayout;
 import jakarta.annotation.security.RolesAllowed;
 
@@ -34,7 +36,19 @@ import jakarta.annotation.security.RolesAllowed;
 @RolesAllowed({ "USER", "ADMIN" })
 public class InformeBeneficiosView extends VerticalLayout {
 
-    public InformeBeneficiosView(IndicadorService service, InformeBeneficioPdfService pdfService) {
+    // Contenedores de cada bloque para poder refrescarlos
+    private final Div bloqueGenero      = new Div();
+    private final Div bloqueOrientacion = new Div();
+    private final Div bloqueTipo        = new Div();
+    private final Div bloqueEdad        = new Div();
+    private final Span totalSpan        = new Span();
+
+    private final IndicadorService service;
+
+    public InformeBeneficiosView(IndicadorService service,
+                                  InformeBeneficioPdfService pdfService,
+                                  LocalidadService localidadService) {
+        this.service = service;
 
         // ── Cargar Chart.js ───────────────────────────────────────────────
         getElement().executeJs("""
@@ -45,39 +59,55 @@ public class InformeBeneficiosView extends VerticalLayout {
             }
         """);
 
-        // ── Datos (se cargan una sola vez) ────────────────────────────────
-        Long totalOtorgados    = service.totalBeneficiosOtorgados();
-        Long totalConBeneficio = service.totalConBeneficio();
-        List<IndicadorDTO> porGenero      = service.beneficiosPorGenero();
-        List<IndicadorDTO> porOrientacion = service.beneficiosPorOrientacion();
-        List<IndicadorDTO> porTipo        = service.beneficiosPorTipo();
-        List<IndicadorDTO> porEdad        = service.beneficiosPorRangoEtario();
+        // ── Encabezado ────────────────────────────────────────────────────
+        H1 titulo = new H1("Informe de Beneficios");
+
+        // ── ComboBox localidad ────────────────────────────────────────────
+        ComboBox<String> comboLocalidad = new ComboBox<>("Filtrar por localidad");
+        comboLocalidad.setItems(localidadService.obtenerNombresLocalidades());
+        comboLocalidad.setPlaceholder("Todas las localidades");
+        comboLocalidad.setClearButtonVisible(true);
+        comboLocalidad.setWidth("280px");
 
         // ── Botón exportar PDF ────────────────────────────────────────────
         Button exportarPdf = new Button("Exportar PDF", VaadinIcon.DOWNLOAD.create());
         exportarPdf.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+
         exportarPdf.addClickListener(e -> {
+            String localidad = comboLocalidad.getValue();
             try {
+                Long totalOtorgados    = localidad != null
+                    ? service.totalBeneficiosOtorgadosPorLocalidad(localidad)
+                    : service.totalBeneficiosOtorgados();
+                Long totalConBeneficio = localidad != null
+                    ? service.totalConBeneficioPorLocalidad(localidad)
+                    : service.totalConBeneficio();
+                List<IndicadorDTO> porTipo        = localidad != null
+                    ? service.beneficiosPorTipoPorLocalidad(localidad)
+                    : service.beneficiosPorTipo();
+                List<IndicadorDTO> porGenero      = localidad != null
+                    ? service.beneficiosPorGeneroPorLocalidad(localidad)
+                    : service.beneficiosPorGenero();
+                List<IndicadorDTO> porOrientacion = localidad != null
+                    ? service.beneficiosPorOrientacionPorLocalidad(localidad)
+                    : service.beneficiosPorOrientacion();
+                List<IndicadorDTO> porEdad        = localidad != null
+                    ? service.beneficiosPorRangoEtarioPorLocalidad(localidad)
+                    : service.beneficiosPorRangoEtario();
+
                 byte[] pdf = pdfService.generarInformeBeneficios(
-                    totalOtorgados,
-                    totalConBeneficio,
-                    porTipo,
-                    porGenero,
-                    porOrientacion,
-                    porEdad
+                    totalOtorgados, totalConBeneficio,
+                    porTipo, porGenero, porOrientacion, porEdad
                 );
 
                 StreamResource resource = new StreamResource(
                     "informe-beneficios.pdf",
                     () -> new ByteArrayInputStream(pdf)
                 );
-
                 StreamRegistration registration =
                     VaadinSession.getCurrent().getResourceRegistry().registerResource(resource);
-
                 String url = registration.getResourceUri().toString();
 
-                // Igual que en ReportesView: descarga directa via XHR
                 String script =
                     "var xhr=new XMLHttpRequest();" +
                     "xhr.open('GET','" + url + "',true);" +
@@ -103,35 +133,73 @@ public class InformeBeneficiosView extends VerticalLayout {
             }
         });
 
-        // ── Encabezado ────────────────────────────────────────────────────
-        H1 titulo = new H1("Informe de Beneficios");
+        // ── Barra superior ────────────────────────────────────────────────
+        HorizontalLayout barraTop = new HorizontalLayout();
+        barraTop.setWidthFull();
+        barraTop.setAlignItems(FlexComponent.Alignment.CENTER);
 
-        HorizontalLayout encabezado = new HorizontalLayout(titulo, exportarPdf);
-        encabezado.setAlignItems(Alignment.CENTER);
-        encabezado.setWidthFull();
-        encabezado.setJustifyContentMode(JustifyContentMode.BETWEEN);
+        HorizontalLayout acciones = new HorizontalLayout(comboLocalidad, exportarPdf);
+        acciones.setAlignItems(FlexComponent.Alignment.END);
 
-        Span totalSpan = new Span(
-            "Personas con beneficio: " + totalConBeneficio +
-            "   |   Total beneficios otorgados: " + totalOtorgados
-        );
+        barraTop.add(titulo, acciones);
+        barraTop.expand(titulo); // empuja acciones a la derecha
+
         totalSpan.getStyle().set("font-weight", "bold");
 
-        add(encabezado, totalSpan);
+        add(barraTop, totalSpan);
 
-        // ── Bloques ───────────────────────────────────────────────────────
-        crearBloque(porGenero,      "Por Género",            "pie", "generoChart");
-        crearBloque(porOrientacion, "Por Orientación",       "pie", "orientacionChart");
-        crearBloque(porTipo,        "Por Tipo de Beneficio", "bar", "tipoChart");
-        crearBloque(porEdad,        "Por Rango Etario",      "bar", "edadChart");
+        // Contenedores de bloques (se refrescan al cambiar localidad)
+        add(bloqueGenero, bloqueOrientacion, bloqueTipo, bloqueEdad);
+
+        // ── Carga inicial sin filtro ──────────────────────────────────────
+        actualizarDatos(null);
+
+        // ── Listener del ComboBox ─────────────────────────────────────────
+        comboLocalidad.addValueChangeListener(e -> actualizarDatos(e.getValue()));
     }
 
-    private void crearBloque(List<IndicadorDTO> datos,
-                             String titulo,
-                             String tipo,
-                             String chartId) {
+    // ── Actualiza todos los bloques según la localidad seleccionada ───────
+    private void actualizarDatos(String localidad) {
 
-        Div bloque = new Div();
+        Long totalOtorgados    = localidad != null
+            ? service.totalBeneficiosOtorgadosPorLocalidad(localidad)
+            : service.totalBeneficiosOtorgados();
+        Long totalConBeneficio = localidad != null
+            ? service.totalConBeneficioPorLocalidad(localidad)
+            : service.totalConBeneficio();
+
+        totalSpan.setText(
+            "Personas con beneficio: " + totalConBeneficio +
+            "   |   Total beneficios otorgados: " + totalOtorgados +
+            (localidad != null ? "   |   Localidad: " + localidad : "")
+        );
+
+        List<IndicadorDTO> porGenero      = localidad != null
+            ? service.beneficiosPorGeneroPorLocalidad(localidad)
+            : service.beneficiosPorGenero();
+        List<IndicadorDTO> porOrientacion = localidad != null
+            ? service.beneficiosPorOrientacionPorLocalidad(localidad)
+            : service.beneficiosPorOrientacion();
+        List<IndicadorDTO> porTipo        = localidad != null
+            ? service.beneficiosPorTipoPorLocalidad(localidad)
+            : service.beneficiosPorTipo();
+        List<IndicadorDTO> porEdad        = localidad != null
+            ? service.beneficiosPorRangoEtarioPorLocalidad(localidad)
+            : service.beneficiosPorRangoEtario();
+
+        renderizarBloque(bloqueGenero,      porGenero,      "Por Género",            "pie", "generoChart");
+        renderizarBloque(bloqueOrientacion, porOrientacion, "Por Orientación",       "pie", "orientacionChart");
+        renderizarBloque(bloqueTipo,        porTipo,        "Por Tipo de Beneficio", "bar", "tipoChart");
+        renderizarBloque(bloqueEdad,        porEdad,        "Por Rango Etario",      "bar", "edadChart");
+    }
+
+    // ── Renderiza un bloque limpiando el contenido anterior ──────────────
+    private void renderizarBloque(Div bloque,
+                                  List<IndicadorDTO> datos,
+                                  String titulo,
+                                  String tipo,
+                                  String chartId) {
+        bloque.removeAll();
         bloque.setWidthFull();
 
         H3 subtitulo = new H3(titulo);
@@ -150,8 +218,8 @@ public class InformeBeneficiosView extends VerticalLayout {
 
         chartContainer.add(canvasWrapper);
         bloque.add(subtitulo, grid, chartContainer);
-        add(bloque);
 
+        // Preparar datos para Chart.js
         List<String> labels = new ArrayList<>();
         List<Number> values = new ArrayList<>();
 
@@ -172,10 +240,14 @@ public class InformeBeneficiosView extends VerticalLayout {
             .map(s -> "[" + s + "]")
             .orElse("[]");
 
+        // Destruir gráfico anterior si existe y renderizar el nuevo
         getElement().executeJs("""
             function renderChart() {
                 const ctx = document.getElementById($0);
                 if (!ctx || !window.Chart) { setTimeout(renderChart, 300); return; }
+                // Destruir instancia previa para evitar conflictos al refrescar
+                const existing = Chart.getChart(ctx);
+                if (existing) existing.destroy();
                 new Chart(ctx, {
                     type: $1,
                     data: {
