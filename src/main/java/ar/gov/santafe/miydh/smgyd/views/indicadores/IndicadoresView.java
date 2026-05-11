@@ -16,6 +16,8 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -41,7 +43,7 @@ public class IndicadoresView extends VerticalLayout {
         gridGenero.getColumns().forEach(col -> col.setAutoWidth(true));
         gridGenero.setItems(service.porGenero());
 
-        add(titulo, subtituloGenero, gridGenero, total);
+    
 
         // 📊 GRÁFICO DINÁMICO
         Div chartContainer = new Div();
@@ -52,7 +54,23 @@ public class IndicadoresView extends VerticalLayout {
             "<canvas id='generoChart'></canvas>"); //aca es donde dibuja sin esto no hay grafico
         
         chartContainer.add(canvasWrapper);
-        add(chartContainer);
+        
+        HorizontalLayout contenido = new HorizontalLayout();
+        contenido.setWidthFull();
+        contenido.setSpacing(true);
+        contenido.setAlignItems(FlexComponent.Alignment.START);
+
+        // achica el gráfico
+        chartContainer.setWidth("400px");
+
+        //  la grid que ocupe el resto
+        gridGenero.setWidthFull();
+        contenido.expand(gridGenero); // la grid ocupa el espacio disponible
+
+        contenido.add(gridGenero, chartContainer);
+
+        // layout
+        add(titulo, subtituloGenero, contenido, total);
         
         // Cargar Chart.js
         getElement().executeJs(
