@@ -122,5 +122,95 @@ public class IndicadoresView extends VerticalLayout {
             });
             }, 500);
             """.formatted(labelsJson, valuesJson));
+
+    //por orientacion
+    H3 subtituloOrientacion = new H3("Indicadores por orientación");
+    Grid<IndicadorDTO> gridOrientacion = new Grid<>(IndicadorDTO.class);
+ 
+    gridOrientacion.setAllRowsVisible(true);
+    gridOrientacion.getColumns().forEach(col -> col.setAutoWidth(true));
+    gridOrientacion.setItems(service.porOrientacion());
+
+
+
+    // 📊 GRÁFICO DINÁMICO
+    Div chartContainerOrientacionDiv = new Div();
+    chartContainerOrientacionDiv.setWidth("600px");
+    
+    Div canvasWrapperOrientacion = new Div();
+    canvasWrapperOrientacion.getElement().setProperty("innerHTML", 
+        "<canvas id='OrientacionChart'></canvas>"); //aca es donde dibuja sin esto no hay grafico
+    
+    chartContainerOrientacionDiv.add(canvasWrapperOrientacion);
+    
+    HorizontalLayout contenidoOrientacion = new HorizontalLayout();
+    contenidoOrientacion.setWidthFull();
+    contenidoOrientacion.setSpacing(true);
+    contenidoOrientacion.setAlignItems(FlexComponent.Alignment.START);
+
+    // achica el gráfico
+    chartContainerOrientacionDiv.setWidth("400px");
+
+    //  la grid que ocupe el resto
+    gridOrientacion.setWidthFull();
+    contenidoOrientacion.expand(gridOrientacion); // la grid ocupa el espacio disponible
+
+    contenidoOrientacion.add(gridOrientacion, chartContainerOrientacionDiv);
+
+    // layout
+    add(subtituloOrientacion, contenidoOrientacion, total);
+    
+    // Cargar Chart.js
+    getElement().executeJs(
+        "if (!window.Chart) {" +
+        "  var script = document.createElement('script');" +
+        "  script.src = 'https://cdn.jsdelivr.net/npm/chart.js';" +
+        "  document.head.appendChild(script);" +
+        "}"
+    );
+    
+    // Preparar datos
+    List<IndicadorDTO> datosOrientacion = service.porOrientacion(); //aca traigo los datos asi repository, query, dt, servicio y lo pone en la vista
+    //aca con las siguientes dos se convierten los datos en listas
+    List<String> labelsO = new ArrayList<>();
+    List<Number> valuesO = new ArrayList<>();
+    
+    for (IndicadorDTO dto : datosOrientacion) {
+        labelsO.add(dto.getDescripcion());
+        valuesO.add(dto.getCantidad());
     }
+    
+    // Ejecutar gráfico cuando esté cargado
+   // Convertimos a JSON manualmente
+        String labelsJsonOrientacion = labelsO.stream()
+        .map(s -> "'" + s + "'")
+        .reduce((a, b) -> a + "," + b)
+        .map(s -> "[" + s + "]")
+        .orElse("[]");
+
+        String valuesJsonO = valuesO.stream()
+        .map(Object::toString)
+        .reduce((a, b) -> a + "," + b)
+        .map(s -> "[" + s + "]")
+        .orElse("[]");
+
+        getElement().executeJs("""
+        setTimeout(() => {
+        const ctx = document.getElementById('OrientacionChart');
+        if (!ctx) return;
+
+        new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: %s,
+                datasets: [{
+                    data: %s
+                }]
+            }
+        });
+        }, 500);
+        """.formatted(labelsJsonOrientacion, valuesJsonO));    
+    }
+
+
 }
