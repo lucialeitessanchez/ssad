@@ -181,7 +181,7 @@ public interface FichaRepository extends JpaRepository<Ficha, Long>, JpaSpecific
 
         // Total personas con beneficio filtrado por localidad
         @Query("""
-            SELECT COUNT(DISTINCT p.id)
+            SELECT COUNT(p.id)
             FROM Ficha f
             JOIN f.persona p
             JOIN f.fichaBeneficios b

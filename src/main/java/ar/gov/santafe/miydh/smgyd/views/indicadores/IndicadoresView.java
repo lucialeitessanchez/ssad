@@ -34,7 +34,7 @@ public class IndicadoresView extends VerticalLayout {
 
     public IndicadoresView(IndicadorService service) {
 
-        H1 titulo = new H1("Indicadores SSAD");
+        H1 titulo = new H1("Indicadores población");
         H3 subtituloGenero = new H3("Indicadores por género");
         Span total = new Span("Total personas: " + service.totalPersonas());
 
